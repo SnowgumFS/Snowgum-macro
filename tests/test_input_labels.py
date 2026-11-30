@@ -27,7 +27,7 @@ CAPEX = [L([("M1", "Actual Expenditure"), ("M2", "Short Term Expected Expenditur
          L([("AUS", "Australia"), ("1", "New South Wales")]), ["Q: Quarterly"], ["AUD: Australian Dollars"]]
 
 @pytest.mark.parametrize("name,grid", [("building_commenced", BUILDING), ("dwelling_commencements", BUILDING),
-                                      ("capex_actual", CAPEX), ("capex_expected_short", CAPEX)])
+                                      ("capex_actual", CAPEX)])
 def test_each_new_input_matches_exactly_one_series(name, grid):
     spec = yaml.safe_load(open("config/nowcast_inputs.yaml"))["abs"][name]
     s, ident = abs_api.select_series(csv_for(grid), spec["match"], spec.get("exclude", []), spec["freq"])
@@ -35,5 +35,14 @@ def test_each_new_input_matches_exactly_one_series(name, grid):
 
 def test_new_inputs_are_in_their_own_group_and_have_lags():
     cfg = yaml.safe_load(open("config/nowcast_inputs.yaml"))["abs"]
-    for k in ("building_commenced", "dwelling_commencements", "capex_actual", "capex_expected_short"):
+    for k in ("building_commenced", "dwelling_commencements", "capex_actual"):
         assert cfg[k]["group"] == "investment" and cfg[k]["lag_days"] >= 60 and cfg[k]["transform"] == "dlog"
+
+def test_unadjusted_expected_capex_is_not_in_the_model_inputs():
+    """Validation showed ABS publishes expected capex only as Original (not seasonally adjusted); it must not be bridged with dlog."""
+    cfg = yaml.safe_load(open("config/nowcast_inputs.yaml"))
+    assert "capex_expected_short" not in cfg["abs"]
+
+def test_credit_uses_the_live_series_not_the_discontinued_one():
+    spec = yaml.safe_load(open("config/nowcast_inputs.yaml"))["rba"]["credit_growth"]
+    assert spec["series"][0][0] == "DLCACFS" and "DLCACS" not in str(spec["series"])

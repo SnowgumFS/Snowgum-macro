@@ -1,0 +1,196 @@
+"""Offline tests for the survey parsers. The fixtures are INVENTED numbers in the publishers' layouts (no third-party text is committed).
+Tests marked real_sample run against the genuine reports saved in reference/survey_samples/ when that private folder exists."""
+import glob, os, pytest
+import pandas as pd
+from pipeline import surveys as S
+
+# ---------- Westpac-Melbourne Institute (invented values, real layout) ----------
+def wp_text(rows, cols="Item avg* Mar 2028 Mar 2029 Feb 2030 Mar 2030 %mth %yr", title="Consumer Sentiment – March 2030"):
+    return "chart text\nConsumer Sentiment Index\n70\n80\n12 March 2030\n" + title + "\n" + cols + "\n" + "\n".join(rows) + "\nSource: Westpac–Melbourne Institute.\n"
+
+WP_OK = ["Consumer Sentiment Index 100.0 90.0 95.0 100.0 105.0 5.0 10.5",
+         "Unemployment Expectations Index 129.0 110.0 120.0 130.0 126.1 -3.0 5.1",
+         "Interest Rate Expectations Index 154.0 n.a. 180.0 160.0 144.0 -10.0 -20.0"]
+
+def test_westpac_table_gives_four_months_per_report():
+    rows, problems = S.parse_westpac(wp_text(WP_OK))
+    csi = {r["period"]: r["value"] for r in rows if r["field"] == "csi"}
+    assert csi == {"2028-03": 90.0, "2029-03": 95.0, "2030-02": 100.0, "2030-03": 105.0}
+    assert [r["release"] for r in rows if r["field"] == "csi" and r["period"] == "2030-03"] == ["2030-03-12"]
+    assert not any(r["field"] == "rate_exp" and r["period"] == "2028-03" for r in rows)       # 'n.a.' is skipped, not zero
+
+def test_westpac_header_year_typo_is_noted_but_positions_are_used():
+    rows, problems = S.parse_westpac(wp_text(WP_OK, cols="Item avg* Mar 2028 Mar 2029 Feb 2031 Mar 2030 %mth %yr"))
+    assert any(r["period"] == "2030-02" for r in rows) and any("publisher typo" in p for p in problems)
+
+def test_westpac_wrong_header_month_rejects_the_report():
+    rows, problems = S.parse_westpac(wp_text(WP_OK, cols="Item avg* Mar 2028 Mar 2029 Jan 2030 Mar 2030 %mth %yr"))
+    assert rows == [] and "does not match" in problems[0]
+
+def test_westpac_headline_that_disagrees_with_its_own_percent_change_rejects_everything():
+    bad = ["Consumer Sentiment Index 100.0 90.0 95.0 100.0 105.0 9.0 10.5"] + WP_OK[1:]
+    rows, problems = S.parse_westpac(wp_text(bad))
+    assert rows == [] and any("whole report rejected" in p for p in problems)
+
+def test_westpac_other_field_failing_only_drops_that_field():
+    bad = [WP_OK[0], "Unemployment Expectations Index 129.0 110.0 120.0 130.0 126.1 -9.0 5.1"]
+    rows, problems = S.parse_westpac(wp_text(bad))
+    assert {r["field"] for r in rows} == {"csi"} and any("unemp_exp" in p for p in problems)
+
+# ---------- NAB (invented values, real layouts) ----------
+NAB_TABLE = """NAB Monthly Business Survey Mar-30
+Summary
+Business confidence rose 2pts to +4 index points in March. Business conditions eased by 1pt to +6 index points.
+Capacity utilisation rose to 83.5% in the month.
+Jan-30 Feb-30 Mar-30
+Net balance
+Business confidence 1 2 4
+Business conditions 7 7 6
+Trading 9 8 7
+Profitability 3 4 4
+Employment 8 9 7
+Forw ard Orders -2 -1 0
+% change at quarterly rate
+Labour costs 1.6 1.7 1.8
+Percent
+Capacity utilisation rate 82.0 83.0 83.5
+Embargoed until 11:30am AEDT, 12 April 2030
+NAB Monthly Business Survey March 2030
+"""
+
+def nab(t): return S.parse_nab(t)
+
+def test_nab_table_gives_three_months_and_agrees_with_narrative():
+    rows, problems = nab(NAB_TABLE)
+    by = {(r["field"], r["period"]): r for r in rows}
+    assert by[("confidence", "2030-03")]["value"] == 4 and by[("confidence", "2030-01")]["value"] == 1
+    assert by[("confidence", "2030-03")]["evidence"] == "table+narrative" and by[("fwd_orders", "2030-03")]["value"] == 0   # 'Forw ard' PDF artefact handled
+    assert by[("confidence", "2030-03")]["release"] == "2030-04-12" and problems == []
+
+def test_nab_narrative_disagreeing_with_table_drops_the_field():
+    rows, problems = nab(NAB_TABLE.replace("rose 2pts to +4 index", "rose 2pts to +5 index"))
+    assert any("says confidence 5" in p for p in problems)
+    assert rows == []                      # headline confidence is then missing, so the whole report is refused (no guessing)
+
+def test_nab_conditions_must_match_average_of_components():
+    rows, problems = nab(NAB_TABLE.replace("Business conditions 7 7 6", "Business conditions 7 7 12").replace("eased by 1pt to +6", "eased by 1pt to +12"))
+    assert rows == [] and any("not the average" in p for p in problems)
+
+def test_nab_ambiguous_report_month_is_rejected():
+    rows, problems = S.parse_nab("NAB Monthly Business Survey Mar-30\nNAB Monthly Business Survey April 2030\nBusiness confidence rose to +4 index points. Business conditions were at +6 index points.")
+    assert rows == [] and "single report month" in problems[0]
+
+def test_nab_embargo_line_date_is_not_mistaken_for_the_report_month():
+    t = "Embargoed until 11:30am AEDT, 12 April 2030\nNAB Monthly Business Survey March 2030\nBusiness confidence rose 1pt to +4 index points. Business conditions were at +6 index points."
+    rows, problems = S.parse_nab(t)
+    assert {r["period"] for r in rows} == {"2030-03"}
+
+def test_nab_new_layout_monthly_moves_and_cost_table():
+    t = ("Business confidence rose 9pts to -5 index points. Business conditions were flat at 3 index points for the third month.\n"
+         "June 2030\n \nNAB Monthly Business Survey\n -1pt \nEmployment \nTo 1 index point \n 0pt \nTrading \nTo 7 index points \n +2pts \nProfitability \nTo 0 index points\n"
+         "+0.1ppts \nCapacity utilisation \nTo 82.0% \n+0.5ppts \nLabour costs \nTo 2.0% at quarterly rate\n"
+         "Apr-30 May-30 Jun-30\n% change at quarterly rate\nLabour costs 1.6 1.5 2.0\n")
+    rows, problems = S.parse_nab(t)
+    by = {(r["field"], r["period"]): r for r in rows}
+    assert by[("employment", "2030-06")]["value"] == 1 and by[("employment", "2030-06")]["evidence"] == "moves"
+    assert by[("labour_costs", "2030-06")]["evidence"] == "table+moves" and by[("labour_costs", "2030-04")]["value"] == 1.6
+    assert by[("confidence", "2030-06")]["value"] == -5 and problems == []
+
+def test_nab_table_must_end_on_the_report_month():
+    t = NAB_TABLE.replace("NAB Monthly Business Survey March 2030", "NAB Monthly Business Survey April 2030").replace("NAB Monthly Business Survey Mar-30", "NAB Monthly Business Survey Apr-30")
+    rows, problems = nab(t)
+    assert rows == [] and "does not match the report month" in problems[-1]
+
+# ---------- Ai Group (invented values, real wording pattern) ----------
+AI = ("Australian Industry Group Australian Industry Index - March 2030 1300 x The Australian Industry Index&reg; rose 6.4 points in March to -19.1 (seasonally adjusted). "
+      "While the activity/sales indicator improved by 3.2 points to -28.2 in March, it remains low. The employment indicator edged higher by 4.8 points in March but remained in contraction at -10.9 seasonally adjusted. "
+      "The new orders indicator rose by 12.8 points to -22.0 on a seasonally adjusted basis. Input volumes slightly increased by 6.1 in March to -6.8. "
+      "The Australian PMI&reg; (manufacturing) declined by 13.4 points to -20.1 in March. The Australian PCI&reg; (Construction) improved modestly by 8 points to -26.9. "
+      "The input price index rose to 69.3, its highest level. The sales price index rose very slightly to 15.4 leading to a gap. The average wages index eased slightly by 1.5 points to 47.2 in March. "
+      "Capacity utilisation in Australian industry moved slightly downward to 76.1% (seasonally adjusted) in March. About the index.")
+
+def test_ai_group_page_values_come_from_their_own_sentences():
+    rows, problems = S.parse_ai_index(AI)
+    v = {r["field"]: r["value"] for r in rows}
+    assert v["aii"] == -19.1 and v["aii_employment"] == -10.9 and v["aii_pmi"] == -20.1 and v["aii_capacity"] == 76.1 and v["aii_wages"] == 47.2 and problems == []
+    assert {r["period"] for r in rows} == {"2030-03"}
+
+def test_ai_group_page_without_headline_is_rejected():
+    rows, problems = S.parse_ai_index(AI.replace("The Australian Industry Index&reg; rose", "Index marker rose"))
+    assert rows == [] and any("headline" in p for p in problems)
+
+def test_ai_group_old_pmi_pdf_layout():
+    t = "dropping 0.6 points to 49.6 points in October 2030. KEY NUMBERS\nAustralian PMI® 49.6 -0.6  50.9 Australian PMI® trend 49.2 -0.8  50.8\n"
+    rows, problems = S.parse_ai_pmi_pdf(t)
+    assert {(r["field"], r["value"]) for r in rows} == {("pmi_old", 49.6), ("pmi_old_trend", 49.2)}
+    rows, problems = S.parse_ai_pmi_pdf(t.replace("to 49.6 points", "to 48.1 points"))
+    assert rows == []
+
+# ---------- store, vintages and release timing ----------
+def test_store_merges_reports_and_flags_conflicts(tmp_path):
+    path = tmp_path / "v.csv"
+    r1 = [S.row("westpac_mi", "csi", "2030-02", 100.0, "2030-02", "a", "table", "2030-02-11"), S.row("westpac_mi", "csi", "2030-02", 100.4, "2030-03", "b", "table")]
+    assert S.add(r1, path) == (2, [])
+    n, conflicts = S.add([S.row("westpac_mi", "csi", "2030-02", 99.0, "2030-02", "c", "table")], path)
+    assert n == 0 and len(conflicts) == 1 and len(S.load(path)) == 2
+    assert S.add(r1, path) == (0, [])          # re-ingesting the same report changes nothing
+
+def test_series_respects_release_timing_and_vintage():
+    df = pd.DataFrame([S.row("westpac_mi", "csi", "2030-02", 100.0, "2030-02", "a", "table", "2030-02-11"),
+                       S.row("westpac_mi", "csi", "2030-02", 100.4, "2030-03", "b", "table", "2030-03-12"),
+                       S.row("westpac_mi", "csi", "2030-03", 105.0, "2030-03", "b", "table", "2030-03-12")])
+    assert S.series(df, "westpac_mi", "csi", asof="2030-02-20").to_dict() == {pd.Period("2030-02"): 100.0}
+    best = S.series(df, "westpac_mi", "csi", asof="2030-03-20")
+    assert best[pd.Period("2030-02")] == 100.4 and best[pd.Period("2030-03")] == 105.0
+    assert S.series(df, "westpac_mi", "csi", asof="2030-03-20", basis="first")[pd.Period("2030-02")] == 100.0
+    assert S.series(df, "westpac_mi", "csi", asof="2030-01-01").empty
+
+def test_release_date_is_assumed_from_month_end_only_when_missing():
+    assert str(S.available_from("nab", "2030-03", "")) == "2030-04-14" and str(S.available_from("nab", "2030-03", "2030-04-09")) == "2030-04-09"
+    assert str(S.available_from("westpac_mi", "2030-03", "")) == "2030-03-15"
+
+def test_consistency_flags_reports_that_disagree_about_one_month():
+    df = pd.DataFrame([S.row("nab", "confidence", "2030-02", 3, "2030-02", "a", "table"), S.row("nab", "confidence", "2030-02", 9, "2030-04", "b", "table"),
+                       S.row("nab", "labour_costs", "2030-02", 1.6, "2030-02", "a", "table"), S.row("nab", "labour_costs", "2030-02", 1.7, "2030-03", "b", "table")])
+    p = S.consistency(df)
+    assert len(p) == 1 and "confidence" in p[0]
+
+def test_ingest_folder_reports_unrecognised_files(tmp_path):
+    (tmp_path / "x.txt").write_text("nothing recognisable here")
+    (tmp_path / "w.txt").write_text(wp_text(WP_OK))
+    out = S.ingest(tmp_path, tmp_path / "store.csv")
+    assert "added" in out and "x.txt" in out and "layout not recognised" in out and "westpac_mi" in out
+
+# ---------- real reports (private; skipped when absent) ----------
+REF = "reference/survey_samples/"
+real = pytest.mark.skipif(not os.path.isdir(REF), reason="private sample reports not present")
+def sample(name): return open(glob.glob(REF + name)[0]).read()
+
+@real
+def test_real_westpac_bulletins_match_the_published_numbers():
+    rows, problems = S.parse_westpac(sample("westpac*2023-11.txt"))
+    v = {(r["field"], r["period"]): r["value"] for r in rows}
+    assert v[("csi", "2023-11")] == 79.9 and v[("csi", "2023-10")] == 82.0 and v[("unemp_exp", "2023-11")] == 130.4 and ("rate_exp", "2021-11") not in v
+    rows, problems = S.parse_westpac(sample("westpac*2024-01.txt"))
+    v = {(r["field"], r["period"]): r["value"] for r in rows}
+    assert v[("csi", "2024-01")] == 81.0 and v[("csi", "2023-12")] == 82.1 and v[("csi", "2023-01")] == 84.3
+
+@real
+def test_real_nab_reports_match_the_published_numbers():
+    rows, problems = S.parse_nab(sample("nab*2025-04.txt"))
+    v = {(r["field"], r["period"]): r["value"] for r in rows}
+    assert (v[("confidence", "2025-04")], v[("conditions", "2025-03")], v[("capex", "2025-04")], v[("capacity_util", "2025-04")]) == (-1, 3, 1, 81.4) and problems == []
+    rows, problems = S.parse_nab(sample("nab*2025-09.txt"))
+    v = {(r["field"], r["period"]): r["value"] for r in rows}
+    assert (v[("confidence", "2025-09")], v[("conditions", "2025-09")], v[("capacity_util", "2025-09")]) == (7, 7, 83.4)
+    rows, problems = S.parse_nab(sample("nab*mnb__2026-06.txt"))
+    v = {(r["field"], r["period"]): r["value"] for r in rows}
+    assert (v[("confidence", "2026-06")], v[("conditions", "2026-06")], v[("trading", "2026-06")], v[("labour_costs", "2026-05")]) == (-5, 3, 7, 1.5)
+
+@real
+def test_real_ai_group_page_matches_the_published_numbers():
+    rows, problems = S.parse_ai_index(sample("aigroup*industry-index_.txt"))
+    v = {r["field"]: r["value"] for r in rows}
+    assert (v["aii"], v["aii_pmi"], v["aii_pci"], v["aii_capacity"]) == (-19.1, -20.1, -26.9, 76.1) and len(v) == 11
+    rows, _ = S.parse_ai_pmi_pdf(sample("aigroup*pmi_pdf_old_site__2022-10.txt"))
+    assert {r["field"]: r["value"] for r in rows}["pmi_old"] == 49.6

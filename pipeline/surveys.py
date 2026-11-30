@@ -1,0 +1,346 @@
+"""Survey values parsed from the publishers' own free reports: NAB Monthly Business Survey, Westpac-Melbourne Institute
+Consumer Sentiment (via Westpac's free bulletin) and the Australian Industry Group index.
+
+INTERNAL USE ONLY. The values are third-party data. They live in data/surveys/survey_values.csv, which is git-ignored and must
+never be committed to a public repository or shown on a public page.
+
+Standing rule: no guessing. A report is parsed only when its layout is recognised, its month is unambiguous and its own numbers
+agree with each other (percentage changes match the levels, NAB's conditions index matches the average of its components,
+a table agrees with the narrative). A report that fails is reported as a problem and contributes nothing."""
+import datetime as dt, html, pathlib, re, sys
+import pandas as pd
+
+MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"]
+MONTH_NO = {m.lower(): i + 1 for i, m in enumerate(MONTHS)}
+MON3_NO = {m[:3].lower(): i + 1 for i, m in enumerate(MONTHS)}
+MONTH_RE = "|".join(MONTHS)
+COLUMNS = ["survey", "field", "period", "value", "report", "release", "source", "evidence"]
+STORE = pathlib.Path("data/surveys/survey_values.csv")
+NUM = r"-?\d+(?:\.\d+)?"
+
+# Days after the end of the survey month when a report is usually public. ASSUMPTIONS, not verified release-calendar facts.
+# Westpac publishes in the second week of the survey month itself (so a negative number). Used only when a report has no release date.
+AVAILABLE_AFTER_MONTH_END = {"westpac_mi": -16, "nab": 14, "ai_group": 7}
+# Largest believable difference between two vintages of the same month (revisions, seasonal re-estimation, rounding).
+REVISION_TOL = {"westpac_mi": 1.5, "nab": 2.1, "ai_group": 2.1}
+REVISION_TOL_PCT = 0.31          # NAB cost and capacity-utilisation fields are in percent with one decimal
+
+def _f(tok):
+    return float(tok.replace("−", "-").replace("–", "-"))
+
+def shift(period, n):
+    y, m = int(period[:4]), int(period[5:7])
+    k = y * 12 + (m - 1) + n
+    return f"{k // 12:04d}-{k % 12 + 1:02d}"
+
+def month_end(period):
+    y, m = int(period[:4]), int(period[5:7])
+    return dt.date(y + (m == 12), m % 12 + 1, 1) - dt.timedelta(days=1)
+
+def clean(text):
+    return html.unescape(text).replace("®", "").replace(" ", " ")
+
+def row(survey, field, period, value, report, source, evidence, release=""):
+    return dict(survey=survey, field=field, period=period, value=value, report=report, release=release, source=source, evidence=evidence)
+
+# ======================= Westpac-Melbourne Institute =======================
+WP_ROWS = {"Consumer Sentiment Index": "csi", "Family finances vs a year ago": "fin_vs_year", "Family finances next 12mths": "fin_next12",
+           "Economic conditions next 12mths": "econ_next12", "Economic conditions next 5yrs": "econ_next5y",
+           "Time to buy a major household item": "buy_item", "Time to buy a dwelling": "buy_dwelling",
+           "Unemployment Expectations Index": "unemp_exp", "House Price Expectations Index": "houseprice_exp",
+           "Interest Rate Expectations Index": "rate_exp"}
+# Per the bulletin's own footnote every index is seasonally adjusted EXCEPT these three. Only SA fields are model-eligible.
+WP_NOT_SA = {"buy_dwelling", "unemp_exp", "houseprice_exp"}
+WP_CELL = rf"(?:{NUM}|n\.a\.)"
+
+def _pct_ok(new, old, printed, what, problems):
+    """A printed % change must match the printed levels (levels carry one decimal, so allow for their rounding)."""
+    if old == 0: return True
+    calc = (new / old - 1) * 100
+    tol = 0.2 + 0.002 * abs(printed)
+    if abs(calc - printed) > tol:
+        problems.append(f"{what}: printed change {printed} but the printed levels imply {calc:.2f}")
+        return False
+    return True
+
+def parse_westpac(text, source=""):
+    """Returns (rows, problems). Each bulletin table gives the month, the month before, a year earlier and two years earlier."""
+    t, problems, rows = clean(text), [], []
+    m = re.search(rf"Consumer Sentiment\s*[–—-]\s*({MONTH_RE})\s+(\d{{4}})", t)
+    if not m: return [], ["westpac: could not find the 'Consumer Sentiment – <Month> <Year>' table title"]
+    p0 = f"{int(m.group(2)):04d}-{MONTH_NO[m.group(1).lower()]:02d}"
+    h = re.search(r"Item\s+avg\*?\s+" + r"\s+".join([r"([A-Z][a-z]{2})\s+(\d{4})"] * 4) + r"\s+%\s?mth\s+%\s?yr", t)
+    if not h: return [], [f"westpac {p0}: could not find the column header row"]
+    cols = [(h.group(i).lower(), int(h.group(i + 1))) for i in (1, 3, 5, 7)]
+    want = [shift(p0, -24), shift(p0, -12), shift(p0, -1), p0]
+    for (mon, yr), p in zip(cols, want):
+        if MON3_NO.get(mon) != int(p[5:7]):
+            return [], [f"westpac {p0}: column header month '{mon} {yr}' does not match the expected {p}"]
+    if cols[3][1] != int(p0[:4]):
+        return [], [f"westpac {p0}: last column year {cols[3][1]} does not match the report year"]
+    for (mon, yr), p in zip(cols, want):     # the publisher's headers carry typos (e.g. 'Dec 2024' for Dec 2023): months are checked, years only noted
+        if yr != int(p[:4]): problems.append(f"note: header says '{mon} {yr}' where {p} is implied by the report month (publisher typo; positions used)")
+    body = t[h.end():]
+    release = ""
+    for d in re.finditer(rf"^(\d{{1,2}}) ({MONTH_RE}) (\d{{4}})\s*$", t, re.M):
+        if f"{int(d.group(3)):04d}-{MONTH_NO[d.group(2).lower()]:02d}" == p0:
+            release = dt.date(int(d.group(3)), MONTH_NO[d.group(2).lower()], int(d.group(1))).isoformat(); break
+    for label, field in WP_ROWS.items():
+        r = re.search(rf"^{re.escape(label)}\s+((?:{WP_CELL}\s+){{6}}{WP_CELL})\s*$", body, re.M)
+        if not r:
+            problems.append(f"westpac {p0}: no table row for '{label}'"); continue
+        cells = r.group(1).split()
+        if "n.a." in cells[1:5]:
+            vals = {p: (None if c == "n.a." else _f(c)) for p, c in zip(want, cells[1:5])}
+        else:
+            vals = dict(zip(want, [_f(c) for c in cells[1:5]]))
+        pm, py = _f(cells[5]) if cells[5] != "n.a." else None, _f(cells[6]) if cells[6] != "n.a." else None
+        ok, probs = True, []
+        if vals[p0] is None: continue
+        if pm is not None and vals[shift(p0, -1)] is not None: ok &= _pct_ok(vals[p0], vals[shift(p0, -1)], pm, f"westpac {p0} {field} month-on-month", probs)
+        if py is not None and vals[shift(p0, -12)] is not None: ok &= _pct_ok(vals[p0], vals[shift(p0, -12)], py, f"westpac {p0} {field} year-on-year", probs)
+        problems += probs
+        if not ok:
+            if field == "csi": return [], problems + [f"westpac {p0}: headline index failed its own checks, whole report rejected"]
+            continue
+        for p, v in vals.items():
+            if v is not None: rows.append(row("westpac_mi", field, p, v, p0, source, "table", release if p == p0 else ""))
+    if not any(r["field"] == "csi" for r in rows): return [], problems + [f"westpac {p0}: headline index missing"]
+    return rows, problems
+
+# ======================= NAB Monthly Business Survey =======================
+NAB_LABELS = [("Business confidence", "confidence"), ("Business conditions", "conditions"), ("Trading", "trading"), ("Profitability", "profitability"),
+              ("Employment", "employment"), (r"Forw\s?ard Orders", "fwd_orders"), ("Capex", "capex"), ("Stocks", "stocks"), ("Exports", "exports"),
+              ("Labour costs", "labour_costs"), ("Purchase costs", "purchase_costs"), ("Final products prices", "product_prices"),
+              ("Retail prices", "retail_prices"), ("Capacity utilisation rate", "capacity_util")]
+NAB_PCT_FIELDS = {"labour_costs", "purchase_costs", "product_prices", "retail_prices", "capacity_util"}
+NAB_COMPONENTS = ("trading", "profitability", "employment")
+TOK = r"([A-Z][a-z]{2})-(\d{2})"
+
+def nab_report_month(text):
+    c = set()
+    for r in re.finditer(rf"NAB Monthly Business Survey\s+{TOK}\b", text):
+        if r.group(1).lower() in MON3_NO: c.add(f"20{r.group(2)}-{MON3_NO[r.group(1).lower()]:02d}")
+    for r in re.finditer(rf"NAB Monthly Business Survey\s+({MONTH_RE})\s+(\d{{4}})", text):
+        c.add(f"{int(r.group(2)):04d}-{MONTH_NO[r.group(1).lower()]:02d}")
+    for r in re.finditer(rf"^[ \t]*({MONTH_RE})[ \t]+(\d{{4}})[ \t]*\n\s*NAB Monthly Business Survey", text, re.M):
+        c.add(f"{int(r.group(2)):04d}-{MONTH_NO[r.group(1).lower()]:02d}")
+    return c.pop() if len(c) == 1 else None
+
+def nab_table(text, problems):
+    """The 3-month key-statistics table (older layout) and the 3-month costs table (2026 layout). {(field, period): value}"""
+    out, lines = {}, text.split("\n")
+    for i, ln in enumerate(lines):
+        h = re.fullmatch(rf"\s*{TOK}\s+{TOK}\s+{TOK}\s*", ln)
+        if not h: continue
+        try:
+            ps = [f"20{h.group(k + 1)}-{MON3_NO[h.group(k).lower()]:02d}" for k in (1, 3, 5)]
+        except KeyError:
+            continue
+        if not (shift(ps[0], 1) == ps[1] and shift(ps[1], 1) == ps[2]): continue
+        for ln2 in lines[i + 1:i + 32]:
+            for lab, field in NAB_LABELS:
+                r = re.fullmatch(rf"\s*{lab}\s+({NUM})\s+({NUM})\s+({NUM})\s*", ln2)
+                if r:
+                    for p, v in zip(ps, r.groups()):
+                        if out.get((field, p), _f(v)) != _f(v): problems.append(f"nab: table repeats {field} {p} with different values")
+                        out[(field, p)] = _f(v)
+    return out
+
+def _first(rx, t):
+    r = re.search(rx, t)
+    return _f(r.group(1)) if r else None
+
+def nab_narrative(text):
+    """Headline values for the report month from the summary sentences (used when the table is an image, as in some reports)."""
+    t, out = re.sub(r"\s+", " ", text), {}
+    gap = r"(?:[^.]|\.(?=\d)){0,90}?"
+    v = _first(rf"Business confidence{gap}\b(?:to|at)\s+(?:sit at\s+)?([+\-−–]?\d+)\s+index points?", t)
+    if v is not None: out["confidence"] = v
+    v = _first(rf"Business conditions{gap}\b(?:to|at)\s+([+\-−–]?\d+)\s+index points?", t)
+    if v is not None: out["conditions"] = v
+    v = _first(rf"Capacity utilisation(?:[^.]|\.(?=\d)){{0,60}}?\bto\s+(\d+(?:\.\d+)?)%", t)
+    if v is not None: out["capacity_util"] = v
+    return out
+
+NAB_MOVES = {"Employment": "employment", "Trading": "trading", "Profitability": "profitability", "Forward orders": "fwd_orders",
+             "Capacity utilisation": "capacity_util", "Labour costs": "labour_costs", "Purchase costs": "purchase_costs", "Product prices": "product_prices"}
+
+def nab_moves(text):
+    """2026 layout 'Monthly Moves' panel: '<move> <label> To <level> ...'. Returns {field: (level, move)}."""
+    t, out = re.sub(r"\s+", " ", text), {}
+    for lab, field in NAB_MOVES.items():
+        r = re.search(rf"([+\-−–]?\d+(?:\.\d+)?)\s*(?:ppts?|pts?)\s+{lab}\s+To\s+({NUM})", t)
+        if r: out[field] = (_f(r.group(2)), _f(r.group(1)))
+    return out
+
+def parse_nab(text, source=""):
+    problems, rows = [], []
+    t = clean(text)
+    rep = nab_report_month(t)
+    if not rep: return [], ["nab: could not identify a single report month"]
+    rel = ""
+    r = re.search(rf"Embargoed until[^\n]*?(\d{{1,2}}) ({MONTH_RE}) (\d{{4}})", t)
+    if r: rel = dt.date(int(r.group(3)), MONTH_NO[r.group(2).lower()], int(r.group(1))).isoformat()
+    table = nab_table(t, problems)
+    if table and max(p for _, p in table) != rep:
+        return [], problems + [f"nab {rep}: table's last month {max(p for _, p in table)} does not match the report month"]
+    vals = {k: (v, "table") for k, v in table.items()}
+    srcs = {"narrative": {(f, rep): v for f, v in nab_narrative(t).items()}, "moves": {(f, rep): lv for f, (lv, mv) in nab_moves(t).items()}}
+    for ev, d in srcs.items():
+        for k, v in d.items():
+            if k in vals:
+                tol = 0.051 if k[0] in NAB_PCT_FIELDS else 0.01
+                if abs(vals[k][0] - v) > tol:
+                    problems.append(f"nab {rep}: {ev} says {k[0]} {v} but the table says {vals[k][0]}; field dropped")
+                    vals[k] = (None, "conflict")
+                else:
+                    vals[k] = (vals[k][0], vals[k][1] + "+" + ev)
+            else:
+                vals[k] = (v, ev)
+    for k in [k for k, (v, e) in vals.items() if v is None]: del vals[k]
+    # NAB defines business conditions as the average of trading, profitability and employment (each a rounded integer)
+    for p in sorted({p for _, p in vals}):
+        c = [vals.get((f, p), (None,))[0] for f in NAB_COMPONENTS]
+        if all(x is not None for x in c) and vals.get(("conditions", p), (None,))[0] is not None:
+            if abs(sum(c) / 3 - vals[("conditions", p)][0]) > 1.0:
+                problems.append(f"nab {rep}: conditions {vals[('conditions', p)][0]} in {p} is not the average of its components {c}; report rejected")
+                return [], problems
+    if ("conditions", rep) not in vals or ("confidence", rep) not in vals:
+        return [], problems + [f"nab {rep}: headline confidence/conditions not both found, report rejected"]
+    for (f, p), (v, ev) in sorted(vals.items()):
+        rows.append(row("nab", f, p, v, rep, source, ev, rel if p == rep else ""))
+    return rows, problems
+
+# ======================= Australian Industry Group =======================
+AI_VERB = r"(?:rose|fell|declined|eased|improved|increased|dropped|lifted|edged|moved|was|remained|slipped|dipped|jumped|gained|slumped|stood)"
+AI_ITEMS = [("aii", rf"The Australian Industry Index\s+{AI_VERB}", False), ("aii_activity", r"activity/sales indicator", False),
+            ("aii_employment", r"The employment indicator", False), ("aii_new_orders", r"The new orders indicator", False),
+            ("aii_input_volumes", r"Input volumes", False), ("aii_pmi", r"The Australian PMI(?:\s*\(manufacturing\))?\s+" + AI_VERB, False),
+            ("aii_pci", r"The Australian PCI(?:\s*\(Construction\))?\s+" + AI_VERB, False), ("aii_input_prices", r"The input price index", False),
+            ("aii_sales_prices", r"The sales price index", False), ("aii_wages", r"The average wages index", False),
+            ("aii_capacity", r"Capacity utilisation in Australian industry", True)]
+
+def parse_ai_index(text, source=""):
+    """The Australian Industry Index page: one month of headline values, each from its own sentence. A month's values are only
+    in this page until the next release replaces it, so these have to be captured as they are published."""
+    t = re.sub(r"\s+", " ", clean(text))
+    m = re.search(rf"Australian Industry Index - ({MONTH_RE}) (\d{{4}})", t)
+    if not m: return [], ["ai_group: could not find the 'Australian Industry Index - <Month> <Year>' title"]
+    p0 = f"{int(m.group(2)):04d}-{MONTH_NO[m.group(1).lower()]:02d}"
+    rows, problems = [], []
+    for field, anchor, pct in AI_ITEMS:
+        a = re.search(anchor, t)
+        if not a:
+            problems.append(f"ai_group {p0}: no sentence for {field}"); continue
+        sent = re.split(r"\.\s", t[a.start():a.start() + 400], maxsplit=1)[0]
+        v = re.search(rf"\b(?:to|at)\s+({NUM})%?", sent) if not pct else re.search(rf"\bto\s+({NUM})%", sent)
+        if not v:
+            problems.append(f"ai_group {p0}: {field} sentence has no level: '{sent[:90]}'"); continue
+        val = _f(v.group(1))
+        if not -100 <= val <= 100:
+            problems.append(f"ai_group {p0}: {field} value {val} outside the believable range"); continue
+        rows.append(row("ai_group", field, p0, val, p0, source, "page"))
+    if not any(r["field"] == "aii" for r in rows): return [], problems + [f"ai_group {p0}: headline index missing, page rejected"]
+    return rows, problems
+
+def parse_ai_pmi_pdf(text, source=""):
+    """Old-style Ai Group PMI report (50 = no change). Do NOT splice this onto the newer Australian Industry Index series:
+    the new PMI is published as a net balance centred on 0 and no conversion has been verified."""
+    t = re.sub(r"\s+", " ", clean(text))
+    s = re.search(rf"to ({NUM}) points in ({MONTH_RE}) (\d{{4}})", t)
+    k = re.search(rf"Australian PMI ({NUM}) ({NUM}) ({NUM}) Australian PMI trend ({NUM}) ({NUM})", t)
+    if not s or not k: return [], ["ai_group pmi pdf: layout not recognised"]
+    if abs(_f(s.group(1)) - _f(k.group(1))) > 0.001: return [], ["ai_group pmi pdf: summary level and table level disagree"]
+    p0 = f"{int(s.group(3)):04d}-{MONTH_NO[s.group(2).lower()]:02d}"
+    return [row("ai_group", "pmi_old", p0, _f(k.group(1)), p0, source, "pdf"), row("ai_group", "pmi_old_trend", p0, _f(k.group(4)), p0, source, "pdf")], []
+
+# ======================= detection, storage, access =======================
+def parse_any(text, source=""):
+    t = clean(text)
+    if re.search(r"Consumer Sentiment\s*[–—-]\s*(?:" + MONTH_RE + ")", t): return parse_westpac(text, source)
+    if "NAB Monthly Business Survey" in t: return parse_nab(text, source)
+    if re.search(r"Australian Industry Index - ", t): return parse_ai_index(text, source)
+    if re.search(r"Australian PMI trend", re.sub(r"\s+", " ", t)): return parse_ai_pmi_pdf(text, source)
+    return [], [f"{source or 'text'}: layout not recognised"]
+
+def load(path=STORE):
+    p = pathlib.Path(path)
+    if not p.exists() or p.stat().st_size == 0: return pd.DataFrame(columns=COLUMNS)
+    df = pd.read_csv(p, dtype={"period": str, "report": str, "release": str, "source": str, "evidence": str}, keep_default_na=False)
+    return df[COLUMNS]
+
+def add(rows, path=STORE):
+    """Merges rows into the store. The same (survey, field, period, report) with a different value is a conflict: kept as first seen and reported."""
+    df, conflicts = load(path), []
+    key = lambda r: (r["survey"], r["field"], r["period"], r["report"])
+    have = {key(r): r for r in df.to_dict("records")}
+    new = []
+    for r in rows:
+        k = key(r)
+        if k in have:
+            if abs(float(have[k]["value"]) - float(r["value"])) > 1e-9: conflicts.append(f"{k}: stored {have[k]['value']} vs new {r['value']}")
+            continue
+        have[k] = r; new.append(r)
+    if new:
+        out = pd.concat([df, pd.DataFrame(new)[COLUMNS]], ignore_index=True).sort_values(["survey", "field", "period", "report"])
+        pathlib.Path(path).parent.mkdir(parents=True, exist_ok=True)
+        out.to_csv(path, index=False)
+    return len(new), conflicts
+
+def available_from(survey, report, release):
+    if release: return dt.date.fromisoformat(release)
+    return month_end(report) + dt.timedelta(days=AVAILABLE_AFTER_MONTH_END[survey])
+
+def series(df, survey, field, asof=None, basis="best"):
+    """Monthly series (index = pandas Period 'M'). basis 'best': latest report available at `asof` that carries the month; 'first':
+    only the report for that month itself (first print). With asof=None every report counts."""
+    d = df[(df["survey"] == survey) & (df["field"] == field)].copy()
+    if d.empty: return pd.Series(dtype=float)
+    d["avail"] = [available_from(survey, r, rel) for r, rel in zip(d["report"], d["release"])]
+    if asof is not None: d = d[d["avail"] <= pd.Timestamp(asof).date()]
+    if basis == "first": d = d[d["period"] == d["report"]]
+    if d.empty: return pd.Series(dtype=float)
+    d = d.sort_values(["period", "report"]).groupby("period").tail(1)
+    return pd.Series(d["value"].astype(float).values, index=pd.PeriodIndex(d["period"], freq="M")).sort_index()
+
+def consistency(df):
+    """Two reports that carry the same month must agree to within what revisions and rounding allow."""
+    problems = []
+    for (s, f, p), g in df.groupby(["survey", "field", "period"]):
+        if g["report"].nunique() < 2: continue
+        tol = REVISION_TOL_PCT if f in NAB_PCT_FIELDS else REVISION_TOL[s]
+        spread = g["value"].astype(float).max() - g["value"].astype(float).min()
+        if spread > tol: problems.append(f"{s} {f} {p}: reports {sorted(g['report'])} differ by {spread:.2f} (tolerance {tol})")
+    return problems
+
+def report(df, problems=()):
+    out = ["SURVEY VALUES (internal use only)", f"rows: {len(df)}"]
+    for (s, f), g in df.groupby(["survey", "field"]):
+        per = sorted(g["period"].unique())
+        full = pd.period_range(per[0], per[-1], freq="M")
+        miss = [str(x) for x in full if str(x) not in set(per)]
+        out.append(f"  {s:11s} {f:18s} {len(per):3d} months {per[0]} to {per[-1]}" + (f"   gaps: {len(miss)}" if miss else ""))
+    out += ["", "PROBLEMS"] + [f"  {p}" for p in problems] if problems else ["", "no problems"]
+    return "\n".join(out)
+
+def ingest(folder, path=STORE):
+    """Parses every .txt and .pdf in a folder, merges what passes its checks, and returns the report text."""
+    from pipeline.survey_discover import pdf_text
+    rows, problems = [], []
+    for f in sorted(pathlib.Path(folder).glob("*")):
+        if f.suffix.lower() == ".pdf":
+            try: text = pdf_text(f.read_bytes(), pages=8)
+            except Exception as e: problems.append(f"{f.name}: PDF text extraction failed ({str(e)[:80]})"); continue
+        elif f.suffix.lower() == ".txt": text = f.read_text(errors="replace")
+        else: continue
+        r, p = parse_any(text, f.name)
+        rows += r; problems += [f"{f.name}: {x}" for x in p]
+    n, conflicts = add(rows, path)
+    df = load(path)
+    return f"added {n} new rows from {folder}\n" + report(df, problems + [f"CONFLICT {c}" for c in conflicts] + consistency(df))
+
+if __name__ == "__main__":
+    if len(sys.argv) >= 3 and sys.argv[1] == "ingest": print(ingest(sys.argv[2]))
+    elif len(sys.argv) >= 2 and sys.argv[1] == "report": df = load(); print(report(df, consistency(df)))
+    else: print("usage: python -m pipeline.surveys ingest <folder> | report")

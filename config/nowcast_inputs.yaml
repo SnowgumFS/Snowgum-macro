@@ -72,8 +72,8 @@ abs:
     note: "2026Q3 fall reflects a federal budget tax-setting change (genuine, per Snowgum 2026-12-01; not independently verified)"
   # --- Added 2026-12-01 from the ABS flows listed in docs/data/candidate_series.txt. Labels below use the exact dimension codes
   # shown there. Group "investment" lets the factor model treat leading construction/capex signals as their own block.
-  # capex_expected_short is a LABEL GUESS for the expected-expenditure series (the listing sample showed actuals only);
-  # if validate-inputs reports it ambiguous or missing it is dropped, never silently substituted.
+  # capex_expected_short was dropped 2026-12-01: validation showed the ABS publishes short-term expected capex only as 10: Original
+  # (not seasonally adjusted), and dlog on an unadjusted series would load its seasonality into the bridge. Not substituted.
   building_commenced:
     group: investment
     dataflow_id: BUILDING_ACTIVITY
@@ -92,13 +92,6 @@ abs:
     group: investment
     dataflow_id: CAPEX
     match: ["M1: Actual Expenditure |", "| CVM: Chain Volume Measures |", "| TOT: Total |", "| TOT: Total, including Education and Health |", "| 20: Seasonally Adjusted |", "| AUS: Australia |"]
-    freq: Q
-    lag_days: 65
-    transform: dlog
-  capex_expected_short:
-    group: investment
-    dataflow_id: CAPEX
-    match: ["M2: Short Term Expected Expenditure |", "| CUR: Current Price |", "| TOT: Total |", "| TOT: Total, including Education and Health |", "| 20: Seasonally Adjusted |", "| AUS: Australia |"]
     freq: Q
     lag_days: 65
     transform: dlog
@@ -134,9 +127,11 @@ rba:
     freq: M
   credit_growth:
     group: financial
-    # RBA table D1 stopped in 2019 (series DGFACM), so total credit comes from table D2: seasonally adjusted level.
+    # RBA table D1 stopped in 2019 and DLCACS (Credit; Total; SA) stopped in June 2019 (validation: 2709 days stale). Validation of the live
+    # table D2 listed DLCACFS (Credit; Total excluding financial businesses; SA, last obs 31/10/2026) as the current headline total.
+    # NOTE: this is a different definition from DLCACS (financial businesses excluded), so the two are NOT stitched.
     url: https://www.rba.gov.au/statistics/tables/csv/d2-data.csv
-    series: [["DLCACS", "Credit; Total; Seasonally adjusted"]]
+    series: [["DLCACFS", "Credit; Total excluding financial businesses; Seasonally adjusted"]]
     op: single
     lag_days: 40
     transform: dlog

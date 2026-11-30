@@ -71,7 +71,8 @@ def crawl(f, spec, max_pages=80, keep=None):
         log.append((url, "page", status if not note else note))
         if status != 200 or depth >= max_depth: continue
         html = content.decode("utf-8", errors="replace")
-        if save and keep is not None and save.search(url): keep.append((url, html_text(html)))
+        if save and keep is not None and save.search(url):
+            keep.append((url, html_text(html), [u for u in links(html, url) if re.search(r"\.pdf(\?|$)|download", u, re.I)]))
         for u in links(html, url):
             if doc.search(u) and u not in docs: docs.append(u)
             elif follow.search(u) and u not in seen: queue.append((u, depth + 1))
@@ -107,13 +108,14 @@ def probe(f, sid, spec, outdir, keep=2):
         rep.append(f"   probe {p['name']}: {p['template']}")
         found = verified = saved = requests_made = 0
         for period in spec["probe_periods"]:
-            hit = None
+            hit, why = None, {}
             for url in expand(p["template"], period, p.get("days")):
                 requests_made += 1
                 status, content, note = f.get(url)
                 if status == 200 and content: hit = (url, content); break
+                k = f"HTTP {status}" if status else (note or "no response"); why[k] = why.get(k, 0) + 1
             if not hit:
-                rep.append(f"      {period}: not found"); continue
+                rep.append(f"      {period}: not found ({', '.join(f'{k} x{n}' for k, n in sorted(why.items()))})"); continue
             url, content = hit; found += 1
             try:
                 text = doc_text(content)
@@ -160,11 +162,12 @@ def run(cfg, f=None, n_docs=8, outdir=OUT):
         for u, k, st in log:
             if k == "page": rep.append(f"     page {st}: {u}")
         for i, u in enumerate(sorted(docs)[:6]): rep.append(f"     doc  {u}")
-        for u, text in kept[:6]:
+        for u, text, pdfs in kept[:6]:
             name = re.sub(r"[^A-Za-z0-9._-]+", "_", u.split("//", 1)[-1])[-110:]
             (outdir / "text" / f"{sid}__page__{name}.txt").write_text(text[:20000])
             rep.append(f"   [saved page text, {len(text):,} chars] {u}")
             rep += [f"        > {x}" for x in snippets(text, spec["keywords"], limit=4)]
+            rep += [f"        pdf/download link: {x}" for x in pdfs[:10]]
         if len(docs) > 6: rep.append(f"     ... and {len(docs) - 6} more (first/last above are alphabetical, not by date)")
         for u in sample(docs, n_docs):
             status, content, note = f.get(u)
