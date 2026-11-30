@@ -29,8 +29,16 @@ def review_text(out, S, sh, inputs):
     for p, r in sh.tail(14).iterrows():
         L.append(f"  {p}   avg {r['avg']:.2f}   low {r['low']:.2f}   sahm {r['sahm']:.2f}")
     c = out["sahm"]["calibrated"]
-    L.append(f"calibrated threshold {c['thr']:.2f} (near-best range {c['range'][0]:.2f} to {c['range'][1]:.2f}); episodes {c['episodes']}; "
-             f"leave-one-out detected {c['leave_one_out_detected']}; fit {c['params']}")
+    L.append(f"calibrated threshold (standard 3-month vs 12-month definition): {c['thr']:.2f}; near-best range {c['range'][0]:.2f} to {c['range'][1]:.2f}; "
+             f"episodes {c['episodes']}; leave-one-out caught {c['leave_one_out_detected']} of {c['episodes']}; "
+             f"fit: {c['params']['misses']:.0f} missed, {c['params']['false']:.0f} false alarms")
+    e = out["sahm"]["episodes"]
+    L.append(f"episodes used: GDP technical recessions {e['gdp_technical_recessions']}; unemployment surges {e['unemployment_surges']}; merged {e['merged']}")
+    L.append("what each threshold would have done (standard definition): caught / missed / false alarms")
+    for r in out["sahm"]["threshold_table"]:
+        L.append(f"  {r['thr']:.2f}: {r['caught']} / {r['missed']} / {r['false_alarms']}   alarms at {', '.join(r['alarms']) or 'none'}")
+    s = out["sahm"]["sensitivity"]
+    L.append(f"sensitivity only: best over other smoothing/lookback choices = {s['best_any_definition']}; leave-one-out caught {s['leave_one_out_detected']}")
     L.append("unemployment needed for next print(s) to reach each threshold (None = cannot):")
     for t, d in out["sahm"]["trigger_levels"].items():
         L.append(f"  threshold {t}: " + ", ".join(f"{h}: {('%.2f' % v) if v is not None else 'None'}" for h, v in d.items()))
@@ -119,8 +127,12 @@ def run(cfg, ass):
     ons_g, ons_u = models.onsets_from_gdp(g), models.onsets_from_unemployment(u)
     union = sorted(set(ons_g) | set(ons_u))
     union = [o for i, o in enumerate(union) if i == 0 or (o - union[i - 1]).n > 12]
-    cal = models.calibrate(u, union, include_current=inc)
+    # Headline threshold: calibrated on the SAME definition the dashboard displays (3-month average vs 12-month low).
+    cal = models.calibrate(u, union, ks=(3,), lbs=(12,), include_current=inc)
     thr = cal["best"]["thr"]
+    # Sensitivity only: other smoothing/lookback choices. Never mixed into the headline threshold.
+    sens = models.calibrate(u, union, include_current=inc)
+    ttab = models.threshold_table(u, union, include_current=inc)
     neg, rec, start = (g < 0).values, [], None
     for i, n in enumerate(neg):
         if n and start is None: start = i
@@ -136,6 +148,11 @@ def run(cfg, ass):
                     "calibrated": {"thr": thr, "range": cal["thr_range"], "episodes": cal["n_episodes"],
                                    "leave_one_out_detected": cal["loeo_detected"],
                                    "params": {k: cal["best"][k] for k in ("k", "lb", "misses", "false")}},
+                    "episodes": {"gdp_technical_recessions": [str(o) for o in ons_g],
+                                 "unemployment_surges": [str(o) for o in ons_u], "merged": [str(o) for o in union]},
+                    "threshold_table": ttab,
+                    "sensitivity": {"best_any_definition": {k: (float(v) if k != "table" else None) for k, v in sens["best"].items()},
+                                    "leave_one_out_detected": sens["loeo_detected"]},
                     "watch": dict(us=float(u.iloc[-2]), uo=float(u.iloc[-1]), av=float(sh["avg"].iloc[-1]),
                                   la=float(sh["low"].iloc[-1]), lb=float(sh["low"].iloc[-1]), ct=thr),
                     "trigger_levels": trig},
