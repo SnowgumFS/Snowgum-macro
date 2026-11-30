@@ -1,96 +1,41 @@
-"""Daily build: fetch -> verify -> model -> write docs/data/dashboard.json. Any critical failure exits non-zero
-and leaves the last good file untouched."""
-import argparse, datetime as dt, io, json, pathlib, sys
-import pandas as pd, yaml
-from . import abs_api, rba, models, verify
-from .http import provenance, archive
-
-OUT, PIN, AR = pathlib.Path("docs/data/dashboard.json"), pathlib.Path("config/pinned.json"), pathlib.Path("archive")
-
-def xm(p): return p.year + (p.month - 1) / 12
-def xq(p): return p.year + (p.quarter - 1) / 4
-
-def discover(cfg):
-    flows = abs_api.list_dataflows()
-    for name, spec in cfg["abs"].items():
-        hits = [(i, n) for i, n in flows if spec["dataflow_name"].lower() in n.lower()]
-        print(f"\n[{name}] dataflows matching '{spec['dataflow_name']}': {hits}")
-        if len(hits) == 1:
-            _, raw = abs_api.fetch_csv(hits[0][0])
-            df = pd.read_csv(io.BytesIO(raw), dtype=str)
-            dims = [c for c in df.columns if not c.upper().startswith(("TIME_PERIOD", "OBS_"))]
-            ids = df[dims].fillna("").agg(" | ".join, axis=1).unique()
-            near = [i for i in ids if spec["match"][0].lower() in i.lower()]
-            print(f"  {len(ids)} series; {len(near)} contain '{spec['match'][0]}':")
-            for i in near[:20]: print("   ", i)
-
-def run(cfg, ass):
-    today, prov, checks, S = pd.Timestamp.today().normalize(), {}, [], {}
-    pins = json.loads(PIN.read_text()) if PIN.exists() else {}
-    flows, cache = abs_api.list_dataflows(), {}
-    for name, spec in cfg["abs"].items():
-        flow = abs_api.resolve_flow(spec, flows)
-        if flow not in cache: cache[flow] = abs_api.fetch_csv(flow)
-        url, raw = cache[flow]
-        s, ident = abs_api.select_series(raw, spec["match"], spec["exclude"], spec["freq"])
-        S[name] = s; prov[name] = {**provenance(url, raw), "series": ident, "dataflow": flow}
-        archive(name, raw, AR); pins_new = {"flow": flow, "identity": ident}
-        checks.append(verify._res(f"{name}: identity matches pinned", name not in pins or pins[name] == pins_new, ident))
-        pins[name] = pins.get(name, pins_new)
-    for name, spec in cfg["rba"].items():
-        raw, s, ident = rba.fetch_series(spec["url"], spec["series_id"], spec["title_contains"])
-        S[name] = s; prov[name] = {**provenance(spec["url"], raw), "series": ident}; archive(name, raw, AR)
-    for name, s in S.items():
-        spec = cfg["abs"].get(name) or cfg["rba"][name]
-        checks += verify.check_series(name, s, {**spec, "freq": spec.get("freq")}, today)
-        prev = AR / name / "series.json"
-        if prev.exists():
-            old = pd.Series(json.loads(prev.read_text()))
-            checks.append(verify.check_revisions(name, pd.Series({str(k): v for k, v in s.items()}), old, spec.get("revision_tol", 1.0)))
-    fred_check, inc = verify.check_sahm_vs_fred()
-    checks.append(fred_check)
-    bad = [c for c in checks if c["critical"] and not c["ok"]]
-    if bad:
-        for c in checks: print(("PASS " if c["ok"] else "FAIL ") + c["check"], "-", c["detail"])
-        sys.exit("Integrity checks failed; nothing published.")
-
-    u, g, tm, cash = S["unemployment_rate"], S["gdp_qoq"], S["trimmed_mean_annual"], S["cash_rate_target"]
-    A = {k: v["value"] for k, v in ass.items()}
-    inputs = dict(cash=float(cash.iloc[-1]), pi=float(tm.iloc[-1]), u=float(u.iloc[-1]), **A)
-    sh = models.sahm(u, include_current=inc)
-    ons_g, ons_u = models.onsets_from_gdp(g), models.onsets_from_unemployment(u)
-    union = sorted(set(ons_g) | set(ons_u))
-    union = [o for i, o in enumerate(union) if i == 0 or (o - union[i - 1]).n > 12]
-    cal = models.calibrate(u, union, include_current=inc)
-    thr = cal["best"]["thr"]
-    neg, rec, start = (g < 0).values, [], None
-    for i, n in enumerate(neg):
-        if n and start is None: start = i
-        if (not n or i == len(neg) - 1) and start is not None:
-            end = i if n else i - 1
-            if end - start >= 1: rec.append([xq(g.index[start]), xq(g.index[end]) + .25])
-            start = None
-    trig = {f"{t}": {f"h{h}": models.trigger_level(u, t, h, include_current=inc) for h in (1, 2, 3)} for t in (0.5, 0.75, thr)}
-    out = {"generated_at": dt.datetime.now(dt.timezone.utc).isoformat(timespec="minutes"), "status": "ok",
-           "taylor": {"inputs": inputs, "assumptions": ass},
-           "sahm": {"u": [[round(xm(p), 4), round(float(v), 2)] for p, v in u.items()], "recessions": rec,
-                    "convention": {"include_current": inc},
-                    "calibrated": {"thr": thr, "range": cal["thr_range"], "episodes": cal["n_episodes"],
-                                   "leave_one_out_detected": cal["loeo_detected"],
-                                   "params": {k: cal["best"][k] for k in ("k", "lb", "misses", "false")}},
-                    "watch": dict(us=float(u.iloc[-2]), uo=float(u.iloc[-1]), av=float(sh["avg"].iloc[-1]),
-                                  la=float(sh["low"].iloc[-1]), lb=float(sh["low"].iloc[-1]), ct=thr),
-                    "trigger_levels": trig},
-           "sources": prov, "checks": checks}
-    OUT.parent.mkdir(parents=True, exist_ok=True)
-    OUT.write_text(json.dumps(out, indent=1))
-    PIN.write_text(json.dumps(pins, indent=1))
-    for name, s in S.items():
-        (AR / name).mkdir(parents=True, exist_ok=True)
-        (AR / name / "series.json").write_text(json.dumps({str(k): float(v) for k, v in s.items()}))
-    print(f"Published {OUT}: {len(checks)} checks passed")
-
-if __name__ == "__main__":
-    ap = argparse.ArgumentParser(); ap.add_argument("--discover", action="store_true"); a = ap.parse_args()
-    cfg = yaml.safe_load(open("config/series.yaml")); ass = yaml.safe_load(open("config/assumptions.yaml"))
-    discover(cfg) if a.discover else run(cfg, ass)
+# Every series is selected by LABEL TERMS, never by guessed codes.
+# The first run resolves each spec against the live ABS/RBA catalogues, then pins the
+# resolved identity in config/pinned.json. If a pinned series later changes identity
+# or goes missing, the build fails instead of publishing.
+# Run `python -m pipeline.build --discover` first; it lists candidates so terms can be tightened.
+abs:
+  unemployment_rate:
+    dataflow_id: LF            # confirmed in the first discover run: LF = "Labour Force"
+    dataflow_name: "Labour Force"
+    # key: "..."               # optional SDMX key to shrink the download once dimensions are known
+    match: ["Unemployment rate", "Persons", "Seasonally Adjusted", "Australia"]
+    exclude: ["Trend", "Original"]
+    freq: M
+    max_age_days: 50
+    bounds: [0, 25]
+  gdp_qoq:
+    # The name below matched no ABS dataflow. Set dataflow_id after the next discover run lists candidates.
+    dataflow_name: "TO BE SET AFTER DISCOVERY"
+    search: ["national accounts", "gross domestic", "national income", "GDP", "expenditure"]
+    match: ["Gross domestic product", "Chain volume measures", "Seasonally Adjusted", "Percentage changes"]
+    exclude: ["Trend", "Original", "per capita"]
+    freq: Q
+    max_age_days: 130
+    bounds: [-12, 12]
+  trimmed_mean_annual:
+    # Three CPI dataflows exist (CPI, CPI_M monthly indicator, CPI_Q quarterly). Discover scans all three.
+    # Set dataflow_id to whichever one carries the series once confirmed.
+    dataflow_name: "TO BE SET AFTER DISCOVERY"
+    scan: ["CPI_M", "CPI_Q", "CPI"]
+    match: ["Trimmed mean", "Percentage change from corresponding period of previous year", "Australia"]
+    exclude: []
+    freq: M
+    max_age_days: 50
+    bounds: [-2, 15]
+rba:
+  cash_rate_target:
+    url: "https://www.rba.gov.au/statistics/tables/csv/f1.1-data.csv"
+    series_id: "FIRMMCRT"
+    title_contains: "Cash Rate Target"
+    max_age_days: 45
+    bounds: [0, 20]
