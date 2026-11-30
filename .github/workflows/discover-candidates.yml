@@ -14,9 +14,11 @@ jobs:
       - run: pip install -r requirements.txt
       - name: List candidates
         run: python -m pipeline.candidates
+      - name: List series inside the shortlisted ABS flows
+        run: python -m pipeline.candidates series
       - name: Save the list to the repository
         run: |
           git config user.name "snowgum-bot"
           git config user.email "bot@users.noreply.github.com"
-          git add docs/data/candidates.txt
+          git add docs/data/candidates.txt docs/data/candidate_series.txt
           if ! git diff --cached --quiet; then git commit -m "Nowcast candidate list"; git push; fi
