@@ -1,4 +1,4 @@
-SNOWGUM MACRO REVIEW  (generated 2026-11-30T05:52+00:00 UTC)
+SNOWGUM MACRO REVIEW  (generated 2026-11-30T06:00+00:00 UTC)
 
 LATEST OFFICIAL FIGURES
 
@@ -38,9 +38,10 @@ SAHM RULE (monthly: 3-month average, its 12-month low, and the gap)
 calibrated threshold (standard 3-month vs 12-month definition): 1.00; near-best range 0.60 to 1.15; episodes 4; leave-one-out caught 4 of 4; fit: 0 missed, 0 false alarms
 episodes used: GDP technical recessions ['1981-10', '1982-07', '1991-01', '2020-01']; unemployment surges ['1981-10', '1989-12', '2008-08', '2020-02']; merged ['1981-10', '1989-12', '2008-08', '2020-01']
 what each threshold would have done (standard definition): caught / missed / false alarms
+(alarms under 9 months old are PENDING: their outcome is not known yet, so they are not counted as false)
   0.30: 4 / 0 / 7   alarms at 1981-09, 1986-09, 1990-03, 1996-09, 2001-02, 2008-12, 2013-03, 2014-07, 2020-04, 2023-12, 2025-09
-  0.40: 4 / 0 / 6   alarms at 1981-12, 1986-09, 1990-04, 2001-04, 2009-01, 2013-04, 2014-07, 2020-04, 2023-12, 2026-09
-  0.50: 4 / 0 / 5   alarms at 1982-02, 1986-11, 1990-06, 2001-04, 2009-01, 2013-06, 2014-11, 2020-05, 2026-10
+  0.40: 4 / 0 / 5   alarms at 1981-12, 1986-09, 1990-04, 2001-04, 2009-01, 2013-04, 2014-07, 2020-04, 2023-12, 2026-09   PENDING: 2026-09
+  0.50: 4 / 0 / 4   alarms at 1982-02, 1986-11, 1990-06, 2001-04, 2009-01, 2013-06, 2014-11, 2020-05, 2026-10   PENDING: 2026-10
   0.60: 4 / 0 / 1   alarms at 1982-03, 1990-06, 2001-05, 2009-02, 2020-05
   0.70: 4 / 0 / 1   alarms at 1982-04, 1990-07, 2001-05, 2009-02, 2020-05
   0.75: 4 / 0 / 1   alarms at 1982-04, 1990-07, 2001-06, 2009-02, 2020-05
