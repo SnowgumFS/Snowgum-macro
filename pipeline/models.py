@@ -73,9 +73,21 @@ def alarms(s, thr, refractory=12):
             out.append(t); last = t
     return out
 
+def merge_episodes(onsets, window=24):
+    """One downturn can show up as both an unemployment surge and a GDP recession a year apart.
+    Keep the earliest onset and drop any later one within `window` months of the last one kept."""
+    kept = []
+    for o in sorted(onsets):
+        if not kept or (o - kept[-1]).n > window:
+            kept.append(o)
+    return kept
+
 def score(al, ons, lead=3, lag=9):
-    det = [any(-lead <= (a - o).n <= lag for a in al) for o in ons]
-    false = sum(not any(-lag <= (a - o).n <= lead for o in ons) for a in al)
+    """An alarm 'explains' an episode if it fires from `lead` months before to `lag` months after the onset.
+    The SAME window decides both a catch and whether an alarm is false."""
+    explained = lambda a, o: -lead <= (a - o).n <= lag
+    det = [any(explained(a, o) for a in al) for o in ons]
+    false = sum(not any(explained(a, o) for o in ons) for a in al)
     return sum(det), len(ons) - sum(det), false
 
 def calibrate(u, onsets, ks=(1, 2, 3), lbs=(6, 9, 12, 15, 18), thrs=np.arange(0.3, 1.25, 0.05),
