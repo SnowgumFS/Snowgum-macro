@@ -34,7 +34,10 @@ def select_series(csv_bytes, match, exclude, freq):
     df = pd.read_csv(io.BytesIO(csv_bytes), dtype=str)
     tcol = next(c for c in df.columns if c.upper().startswith("TIME_PERIOD"))
     vcol = next(c for c in df.columns if c.upper().startswith("OBS_VALUE"))
-    dims = [c for c in df.columns if c not in (tcol, vcol)]
+    # Version stamps, decimals and rebasing labels are left out of the identity so routine ABS updates
+    # do not trip the pin check; everything that defines WHAT the series measures stays in.
+    skip = ("DATAFLOW", "DECIMALS", "UNIT_MULT", "BASE_PERIOD")
+    dims = [c for c in df.columns if c not in (tcol, vcol) and not c.upper().startswith(skip)]
     df["_id"] = df[dims].fillna("").agg(" | ".join, axis=1)
     ids = [i for i in df["_id"].unique()
            if all(m.lower() in i.lower() for m in match) and not any(x.lower() in i.lower() for x in exclude)]
