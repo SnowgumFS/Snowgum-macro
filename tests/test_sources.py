@@ -57,6 +57,26 @@ def test_identity_ignores_dataflow_version_bumps():
     b = abs_api.select_series(_lf_csv("1.1.2"), spec["match"], spec["exclude"], spec["freq"])[1]
     assert a == b
 
+def test_configured_gdp_spec_resolves_to_exactly_one_series():
+    # Labels copied from the live ANA_AGG discovery run of 30 Nov 2026.
+    hdr = "DATAFLOW,MEASURE: Measure,DATA_ITEM: Data Item,TSEST: Adjustment Type,REGION: Region,FREQ: Frequency,UNIT_MEASURE: Unit of Measure,UNIT_MULT: Unit of Multiplier,TIME_PERIOD,OBS_VALUE\n"
+    rows = [("M2: Chain volume measures - Percentage changes", "20: Seasonally Adjusted", "AUS: Australia", "0.4"),
+            ("M2: Chain volume measures - Percentage changes", "30: Trend", "AUS: Australia", "0.5"),
+            ("M2: Chain volume measures - Percentage changes", "10: Original", "AUS: Australia", "0.3"),
+            ("M1: Chain volume measures", "20: Seasonally Adjusted", "AUS: Australia", "700000"),
+            ("M6: Index - Percentage changes", "20: Seasonally Adjusted", "AUS: Australia", "1.1")]
+    csv = hdr + "".join(f"ABS:ANA_AGG(1.0.0),{m},GPM: Gross domestic product,{a},{r},Q: Quarterly,PCT: Percent,0: Units,2026-Q2,{v}\n" for m, a, r, v in rows)
+    spec = yaml.safe_load(open("config/series.yaml"))["abs"]["gdp_qoq"]
+    s, ident = abs_api.select_series(csv.encode(), spec["match"], spec["exclude"], spec["freq"])
+    assert list(s.values) == [0.4] and s.index[-1] == pd.Period("2026Q2", "Q") and "Seasonally Adjusted" in ident
+
+def test_freshness_limits_survive_the_gap_before_each_release():
+    cfg = yaml.safe_load(open("config/series.yaml"))["abs"]
+    # age of the latest published period on the day before the next release (conservative worst cases)
+    assert cfg["gdp_qoq"]["max_age_days"] >= 156            # quarter-end to ~2 months after next quarter-end
+    assert cfg["unemployment_rate"]["max_age_days"] >= 49   # Oct-31 to ~Dec 18
+    assert cfg["trimmed_mean_annual"]["max_age_days"] >= 66 # Oct-31 to ~Jan 5 (holiday-delayed)
+
 def test_revision_check():
     a = pd.Series([4.0, 4.1], index=["x", "y"]); b = pd.Series([4.0, 5.5], index=["x", "y"])
     assert not verify.check_revisions("u", b, a, 1.0)["ok"] and verify.check_revisions("u", a, a, 1.0)["ok"]
