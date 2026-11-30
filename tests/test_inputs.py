@@ -83,3 +83,34 @@ def test_assess_gives_reasons():
     raw = pd.Series(np.arange(1, 100, dtype=float), index=pd.period_range("2010-01", periods=99, freq="M"))     # ends 2018-03
     ok, why, age = i.assess(raw, raw, spec, pd.Timestamp("2026-11-30"))
     assert not ok and any("STALE" in w for w in why) and age > 2000
+
+
+# ---- added 2026-12-01: month completeness, near-miss diagnostic, extreme-latest flag, discontinued-series alternatives ----
+def test_month_in_progress_is_dropped_even_if_data_reach_its_last_days():
+    d = pd.date_range("2026-10-01", "2026-11-27")             # reaches within 4 days of month-end, but November is not over
+    assert str(i.monthly_mean(pd.Series(1.0, index=d)).index[-1]) == "2026-11"                        # old behaviour without `today`
+    assert str(i.monthly_mean(pd.Series(1.0, index=d), today="2026-11-30").index[-1]) == "2026-10"     # month still running
+    assert str(i.monthly_mean(pd.Series(1.0, index=d), today="2026-12-01").index[-1]) == "2026-11"     # month finished and data reach the end
+
+def test_zero_match_error_names_the_bad_term_and_shows_closest_labels():
+    import pytest
+    from pipeline import abs_api
+    csv = ("A,B,TIME_PERIOD,OBS_VALUE\n" + "\n".join(f'"M2: Expected","{b}",2025-Q1,1' for b in ("10: Original", "20: Seasonally Adjusted")) + "\n").encode()
+    with pytest.raises(RuntimeError) as e:
+        abs_api.select_series(csv, ["M2: Expected |", "| 30: Trend"], [], "Q")
+    msg = str(e.value)
+    assert "matched 0 series" in msg and "'| 30: Trend': 0" in msg and "closest labels (1 of 2 terms)" in msg and "20: Seasonally Adjusted" in msg
+
+def test_extreme_latest_flags_record_values_only():
+    import numpy as np
+    r = np.random.default_rng(0).normal(0, 1, 60)
+    assert i.extreme_latest(pd.Series(np.append(r, r.min() - 1))).startswith("latest value") and "LOWEST" in i.extreme_latest(pd.Series(np.append(r, r.min() - 1)))
+    assert "HIGHEST" in i.extreme_latest(pd.Series(np.append(r, r.max() + 1)))
+    assert i.extreme_latest(pd.Series(np.append(r, 0.0))) == "" and i.extreme_latest(pd.Series(r[:10])) == ""
+
+def test_live_alternatives_lists_only_still_updating_series_matching_hint():
+    rows = [["Title", "Credit; Old", "Credit; New", "Housing"], ["Description", "d", "d", "d"], ["Units", "$b", "$b", "$b"], ["Series ID", "OLD", "NEW", "H"]]
+    start = 4
+    data = [["01/01/2019", "1", "", "5"], ["31/10/2026", "", "9", "6"]]
+    out = i.live_alternatives(rows, start, data, "credit")
+    assert out == ["NEW = Credit; New [$b] last 31/10/2026"]
