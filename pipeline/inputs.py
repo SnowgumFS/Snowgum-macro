@@ -3,17 +3,21 @@ import calendar, io, pathlib, sys
 import numpy as np, pandas as pd, yaml
 from . import abs_api, rba
 
-MIN_Q_HISTORY = 40   # quarters of transformed history needed before a series can enter a backtest
+MIN_Q_HISTORY = 40   # quarters of transformed history needed before a series can enter a backtest (unless it sets its own min_quarters)
 
 def transform(s, how):
-    if how == "dlog":
-        if (s <= 0).any():
-            raise ValueError("dlog needs strictly positive values")
-        return (100 * np.log(s).diff()).dropna()
+    """Growth and change are computed on the full period range, so a missing period gives NaN for itself and the next
+    period instead of a change that silently spans the gap."""
+    s = s.reindex(pd.period_range(s.index[0], s.index[-1], freq=s.index.freq)) if hasattr(s.index, "freq") else s
+    if how in ("dlog", "dlog_neg"):
+        x = -s if how == "dlog_neg" else s
+        if (x.dropna() <= 0).any():
+            raise ValueError(f"{how} needs {'strictly negative' if how == 'dlog_neg' else 'strictly positive'} values")
+        return (100 * np.log(x).diff()).dropna()
     if how == "diff":
         return s.diff().dropna()
     if how == "level":
-        return s
+        return s.dropna()
     raise ValueError(f"unknown transform {how}")
 
 def monthly_mean(s):
@@ -48,7 +52,7 @@ def load(cfg, today=None):
             if spec["dataflow_id"] not in cache:
                 cache[spec["dataflow_id"]] = abs_api.fetch_csv(spec["dataflow_id"], "all", start="1970")[1]
             raw, ident = abs_api.select_series(cache[spec["dataflow_id"]], spec["match"], spec.get("exclude", []), spec["freq"])
-            s, ident = raw, ident
+            s = raw
             panel[name] = transform(s, spec["transform"]); specs[name] = spec
             rows.append((name, ident, s, panel[name], spec, None))
         except Exception as e:
@@ -63,6 +67,12 @@ def load(cfg, today=None):
             rows.append((name, None, None, None, spec, str(e)[:300]))
     return panel, specs, rows, today
 
+MAX_AGE = {"M": 100, "Q": 160}      # days since the end of the latest period; beyond this a series is not live
+
+def gap_periods(raw, freq):
+    full = pd.period_range(raw.index[0], raw.index[-1], freq=freq)
+    return [str(p) for p in full.difference(raw.index)]
+
 def report(rows, today):
     L = ["NOWCAST INPUT VALIDATION (discovery and data-quality report; nothing here feeds a model yet)", f"generated {today.date()}", ""]
     ok = 0
@@ -70,18 +80,24 @@ def report(rows, today):
         L.append(f"== {name}")
         if err:
             L.append(f"   FAILED: {err}"); L.append(""); continue
-        full = pd.period_range(s.index[0], s.index[-1], freq=spec["freq"])
-        gaps = len(full) - len(s)
-        last = s.index[-1]; age = (today - last.to_timestamp(how="end")).days
-        qh = len(s) / (3 if spec["freq"] == "M" else 1) / (1 if spec["freq"] == "Q" else 1)
-        usable = qh >= MIN_Q_HISTORY and gaps == 0
+        gaps = gap_periods(raw, spec["freq"])
+        last = raw.index[-1]; age = (today - last.to_timestamp(how="end")).days
+        qh = len(s) / (3 if spec["freq"] == "M" else 1)
+        why = []
+        if qh < MIN_Q_HISTORY: why.append(f"history under {MIN_Q_HISTORY} quarters" if "min_quarters" not in spec else None)
+        if "min_quarters" in spec and qh < spec["min_quarters"]: why.append(f"history under its minimum of {spec['min_quarters']} quarters")
+        if age > MAX_AGE[spec["freq"]]: why.append(f"STALE: latest observation is {age} days old (limit {MAX_AGE[spec['freq']]}); series appears discontinued or not updating")
+        if any(g >= str(last - 8) for g in gaps): why.append("gap in the last 8 periods")
+        why = [w for w in why if w]
+        usable = not why
         ok += usable
         L += [f"   identity: {ident}", f"   source frequency {spec['freq']}, transform {spec['transform']}, publication lag {spec['lag_days']} days (lag_verified: false)",
-              f"   transformed history {s.index[0]} to {s.index[-1]}: {len(s)} obs (~{qh:.0f} quarters), gaps {gaps}, latest is {age} days old",
+              f"   raw history {raw.index[0]} to {raw.index[-1]}; transformed {len(s)} obs (~{qh:.0f} quarters); latest is {age} days old",
+              f"   missing periods in the raw series: {len(gaps)}" + (f" ({', '.join(gaps[:12])}{' ...' if len(gaps) > 12 else ''})" if gaps else ""),
               f"   transformed range {s.min():.2f} to {s.max():.2f}, mean {s.mean():.2f}, sd {s.std():.2f}",
               f"   latest values: " + ", ".join(f"{p} {v:.2f}" for p, v in s.tail(4).items()),
-              f"   {'USABLE in a backtest' if usable else 'NOT USABLE YET: ' + ('history under %d quarters' % MIN_Q_HISTORY if qh < MIN_Q_HISTORY else '') + (' gaps' if gaps else '')}", ""]
-    L.insert(2, f"{ok} of {len(rows)} inputs usable in a backtest")
+              f"   {'USABLE in a backtest and live' if usable else 'NOT USABLE: ' + '; '.join(why)}", ""]
+    L.insert(2, f"{ok} of {len(rows)} inputs usable")
     return "\n".join(L)
 
 def main(path="docs/data/nowcast_inputs_report.txt", cfg_path="config/nowcast_inputs.yaml"):
