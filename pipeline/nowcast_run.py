@@ -26,54 +26,104 @@ def interval(bt, horizon_point, n=40, lo=0.1, hi=0.9):
     e = e[(e.index < COVID[0]) | (e.index > COVID[1])] if len(e) > 20 else e
     return float(horizon_point + e.quantile(lo)), float(horizon_point + e.quantile(hi)), int(len(e))
 
-def run_models(g, panel, specs, today, start=START, loo=("household_spending",)):
-    res = {"today": str(pd.Timestamp(today).date()), "inputs": sorted(panel), "horizons": {}}
-    for h in HORIZONS:
-        bt = nowcast.backtest(g, panel, specs, h, start=start)
-        info = {"scores": score_windows(bt), "n": len(bt),
-                "mean_weights": pd.DataFrame(list(bt["weights"])).fillna(0).mean().sort_values(ascending=False).round(3).to_dict() if len(bt) else {},
-                "recent": [(str(q), round(r.actual, 2), round(r.model, 2), round(r.bench, 2)) for q, r in bt.tail(12).iterrows()],
-                "without": {}}
-        for name in loo:
-            if name in panel and len(panel) > 1:
-                p2 = {k: v for k, v in panel.items() if k != name}
-                info["without"][name] = score_windows(nowcast.backtest(g, p2, specs, h, start=start))
-        res["horizons"][h] = (info, bt)
+VARIANTS = {"combo_plain": (None, "combo"), "combo_anchored": (12, "combo"),
+            "factor_anchored": (12, "factor"), "ridge_anchored": (12, "ridge")}
+AGE = {"prev": 1, "now": 1, "next": 2}      # quarters back from the target of the latest published GDP at each horizon
+PROFILE_OFFSETS = (-105, -75, -45, -15, 0, 15, 30, 45, 60)
+PROFILE_VARIANTS = ("combo_anchored", "factor_anchored")
+
+def yoy_scores(g, bt, bt_now, h):
+    y = nowcast.yoy_table(g, bt, bt_now, AGE[h])
+    out = {}
+    for name, d in {"all": y, "ex-pandemic": y[(y.index < COVID[0]) | (y.index > COVID[1] + 3)]}.items():
+        if len(d) >= 8:
+            e, eb = d["actual"] - d["model"], d["actual"] - d["bench"]
+            out[name] = dict(n=len(d), rmse=float(np.sqrt((e ** 2).mean())), rmse_persist=float(np.sqrt((eb ** 2).mean())),
+                             r2=1 - float((e ** 2).sum() / ((d["actual"] - d["actual"].mean()) ** 2).sum()),
+                             bias=float((d["model"] - d["actual"]).mean()))
+    return out
+
+def run_models(g, panel, specs, today, start=START, loo=("household_spending",), profile_offsets=PROFILE_OFFSETS):
+    res = {"today": str(pd.Timestamp(today).date()), "inputs": sorted(panel), "horizons": {}, "live": {}, "profile": {}}
+    for vname, (anc, meth) in VARIANTS.items():
+        res["horizons"][vname] = {}
+        for h in HORIZONS:
+            bt = nowcast.backtest(g, panel, specs, h, start=start, anchor=anc, method=meth)
+            info = {"scores": score_windows(bt), "n": len(bt),
+                    "mean_weights": pd.DataFrame(list(bt["weights"])).fillna(0).mean().sort_values(ascending=False).round(3).to_dict() if len(bt) else {},
+                    "recent": [(str(q), round(r.actual, 2), round(r.model, 2), round(r.bench_roll, 2) if r.bench_roll == r.bench_roll else float("nan")) for q, r in bt.tail(8).iterrows()],
+                    "without": {}}
+            if vname == "combo_anchored":
+                for name in loo:
+                    if name in panel and len(panel) > 1:
+                        p2 = {k: v for k, v in panel.items() if k != name}
+                        info["without"][name] = score_windows(nowcast.backtest(g, p2, specs, h, start=start, anchor=anc, method=meth))
+            res["horizons"][vname][h] = (info, bt)
+        for h in HORIZONS:
+            info, bt = res["horizons"][vname][h]
+            info["yoy"] = yoy_scores(g, bt, res["horizons"][vname]["now"][1], h)
     last = g.index[-1]
     targets = {"prev": (last + 1, 0), "now": (last + 2, 0), "next": (last + 3, 1)}
-    res["live"] = {}
-    for h, (t, back) in targets.items():
-        r = nowcast.live_nowcast(g, panel, specs, t, today, back=back)
-        if r:
-            lo, hi, n = interval(res["horizons"][h][1], r["point"])
-            res["live"][h] = {"target": str(t), "point": round(r["point"], 3), "lo80": round(lo, 3), "hi80": round(hi, 3), "n_errors": n,
-                              "off_days": r["off"], "weights": {k: round(float(v), 3) for k, v in sorted(r["weights"].items(), key=lambda kv: -kv[1])}}
+    for vname, (anc, meth) in VARIANTS.items():
+        res["live"][vname] = {}
+        for h, (t, back) in targets.items():
+            r = nowcast.live_nowcast(g, panel, specs, t, today, back=back, anchor=anc, method=meth)
+            if r:
+                lo, hi, n = interval(res["horizons"][vname][h][1], r["point"])
+                res["live"][vname][h] = {"target": str(t), "point": round(r["point"], 3), "lo80": round(lo, 3), "hi80": round(hi, 3), "n_errors": n,
+                                         "off_days": r["off"], "anchor": None if r["anchor"] is None else round(r["anchor"], 3),
+                                         "weights": {k: round(float(v), 3) for k, v in sorted(r["weights"].items(), key=lambda kv: -kv[1])}}
+        L = res["live"][vname]
+        pub = lambda q: float(g[q])
+        if "prev" in L:
+            L["prev"]["yoy"] = round(nowcast.compound([pub(last - 2), pub(last - 1), pub(last), L["prev"]["point"]]), 2)
+            if "now" in L:
+                L["now"]["yoy"] = round(nowcast.compound([pub(last - 1), pub(last), L["prev"]["point"], L["now"]["point"]]), 2)
+                if "next" in L:
+                    L["next"]["yoy"] = round(nowcast.compound([pub(last), L["prev"]["point"], L["now"]["point"], L["next"]["point"]]), 2)
+    for vname in PROFILE_VARIANTS:
+        if profile_offsets:
+            anc, meth = VARIANTS[vname]
+            res["profile"][vname] = nowcast.profile(g, panel, specs, profile_offsets, start=start, anchor=anc, method=meth, exclude=COVID)
     return res
 
+def _line(w, sc):
+    t = (f"  {w}: n {sc['n']}, RMSE {sc['rmse']:.2f}; vs long-run mean {sc['rmse_bench']:.2f} (ratio {sc['rel_rmse']:.2f}, DM p {sc['dm_p']:.3f})")
+    if "rmse_roll" in sc:
+        t += f"; vs 12-quarter rolling mean {sc['rmse_roll']:.2f} (ratio {sc['rel_rmse_roll']:.2f}, DM p {sc['dm_p_roll']:.3f})"
+    return t + f"; corr {sc['corr']:.2f}, bias {sc['bias']:+.2f}"
+
 def text(res, gdp_ident):
-    L = ["GDP NOWCAST: FIRST BACKTEST AND LIVE ESTIMATES (for review; not shown on the public dashboard)", f"run date {res['today']}",
+    L = ["GDP NOWCAST: BACKTEST AND LIVE ESTIMATES, ITERATION 3 (for review; not shown on the public dashboard)", f"run date {res['today']}",
          f"target: {gdp_ident}", f"inputs used ({len(res['inputs'])}): {', '.join(res['inputs'])}",
-         "Method: one-variable bridge regressions on quarterly averages of each input's PUBLISHED months, combined with inverse-error weights chosen inside each training window. "
-         "Expanding window, pseudo-real-time with publication lags (lags unverified), final-vintage data. Benchmark is the historical mean of GDP growth.", ""]
-    for h in HORIZONS:
-        info, _ = res["horizons"][h]
-        L += [f"===== {h.upper()}: {LABEL[h]}  ({info['n']} scored quarters)"]
-        for w, sc in info["scores"].items():
-            if sc: L.append(f"  {w}: n {sc['n']}, RMSE {sc['rmse']:.2f} vs benchmark {sc['rmse_bench']:.2f} (ratio {sc['rel_rmse']:.2f}), MAE {sc['mae']:.2f}, out-of-sample R2 {sc['oos_r2']:.2f}, corr {sc['corr']:.2f}, DM p {sc['dm_p']:.3f}")
-        for name, ws in info["without"].items():
-            for w, sc in ws.items():
-                if sc and w.startswith("all"):
-                    L.append(f"  WITHOUT {name}: RMSE {sc['rmse']:.2f} (ratio {sc['rel_rmse']:.2f}), R2 {sc['oos_r2']:.2f}")
-                elif sc and w.startswith("exclu"):
-                    L.append(f"  WITHOUT {name}, excluding pandemic: RMSE {sc['rmse']:.2f} (ratio {sc['rel_rmse']:.2f}), R2 {sc['oos_r2']:.2f}")
-        L.append("  average weight by input: " + ", ".join(f"{k} {v}" for k, v in info["mean_weights"].items()))
-        L.append("  latest scored quarters (quarter, actual, model, benchmark):")
-        L += [f"    {q}  actual {a:5.2f}  model {m:5.2f}  benchmark {b:5.2f}" for q, a, m, b in info["recent"]]
-        L.append("")
-    L.append("===== LIVE ESTIMATES (q/q %, with 80% range from recent out-of-sample errors, pandemic quarters excluded)")
-    for h, r in res["live"].items():
-        L.append(f"  {h}: {r['target']}  {r['point']:.2f}%  (range {r['lo80']:.2f} to {r['hi80']:.2f}, from {r['n_errors']} errors; as-of {r['off_days']} days vs quarter end)")
-        L.append("     weights: " + ", ".join(f"{k} {v}" for k, v in r["weights"].items()))
+         "Methods: COMBO = one-variable bridge regressions combined by inverse error; FACTOR = a diffusion index (first principal component of each indicator group: activity, labour, financial) regressed on growth; "
+         "RIDGE = all indicators in one shrunk regression. ANCHORED = growth relative to the mean of the last 12 published quarters. Expanding window, pseudo-real-time with publication lags (lags unverified), final-vintage data. "
+         "DM p tests the model against each benchmark (ratio below 1 = smaller error). Year-on-year figures compound the three earlier published quarters with the nowcast.", ""]
+    for vname in res["horizons"]:
+        for h in HORIZONS:
+            info, _ = res["horizons"][vname][h]
+            L += [f"===== {h.upper()} / {vname.upper()}: {LABEL[h]}  ({info['n']} scored quarters)"]
+            for w, sc in info["scores"].items():
+                if sc: L.append(_line(w, sc))
+            for w, y in info.get("yoy", {}).items():
+                L.append(f"  YEAR-ON-YEAR, {w}: n {y['n']}, RMSE {y['rmse']:.2f} vs carrying the last published YoY forward {y['rmse_persist']:.2f}; R2 {y['r2']:.2f}; bias {y['bias']:+.2f}")
+            for name, ws in info["without"].items():
+                for w, sc in ws.items():
+                    if sc and w.startswith("exclu"):
+                        L.append(f"  WITHOUT {name}, excluding pandemic: RMSE {sc['rmse']:.2f} (ratio vs long-run mean {sc['rel_rmse']:.2f})" + (f", vs rolling mean {sc['rel_rmse_roll']:.2f}" if "rel_rmse_roll" in sc else ""))
+            if info["mean_weights"]:
+                L.append("  average weight: " + ", ".join(f"{k} {v}" for k, v in info["mean_weights"].items()))
+            L.append("")
+    L.append("===== ACCURACY BY DATE: error against days relative to the end of the target quarter (pandemic quarters excluded)")
+    for vname, d in res["profile"].items():
+        L.append(f"  {vname}  (negative = before the quarter ends; GDP is published about 63 days after)")
+        L.append("    days  quarters  RMSE  rolling-mean RMSE  ratio  corr")
+        L += [f"    {off:5d}  {int(r["n"]):7d}  {r["rmse"]:.2f}  {r["rmse_roll_mean"]:.2f}              {r["ratio_vs_roll_mean"]:.2f}   {r["corr"]:.2f}" for off, r in d.iterrows()]
+    L.append("")
+    L.append("===== LIVE ESTIMATES (q/q %, 80% range from recent out-of-sample errors with pandemic quarters excluded; YoY compounds the published quarters)")
+    for vname, d in res["live"].items():
+        for h, r in d.items():
+            L.append(f"  {vname} {h}: {r['target']}  {r['point']:.2f}% q/q  YoY {r.get('yoy', float('nan')):.2f}%  (q/q range {r['lo80']:.2f} to {r['hi80']:.2f}, from {r['n_errors']} errors; as-of {r['off_days']} days vs quarter end" + (f"; anchor {r['anchor']:.2f}" if r["anchor"] is not None else "") + ")")
     return "\n".join(L)
 
 def main():
@@ -86,7 +136,7 @@ def main():
     out = pathlib.Path("docs/data"); out.mkdir(parents=True, exist_ok=True)
     t = text(res, ident); (out / "nowcast_backtest_report.txt").write_text(t); print(t)
     (out / "nowcast_live.json").write_text(json.dumps({"today": res["today"], "inputs": res["inputs"], "live": res["live"],
-        "scores": {h: res["horizons"][h][0]["scores"] for h in HORIZONS}}, default=float, indent=1))
+        "scores": {v: {h: res["horizons"][v][h][0]["scores"] for h in HORIZONS} for v in VARIANTS}}, default=float, indent=1))
 
 if __name__ == "__main__":
     main()
