@@ -13,19 +13,21 @@ surveys:
     terms_note: Copyright NAB. Single reference copy permitted; other reproduction needs written consent. Internal use only; consider asking NAB for the history file.
     seeds:
       - https://www.nab.com.au/content/dam/nab/documents/news/2026m06-nab-monthly-business-survey-mnb.pdf
-    follow: "(?i)business\\.nab\\.com\\.au/(category/economic|tag/economic|economic)"
+      - https://www.nab.com.au/news/economy-markets/october-monthly-business-survey-business-conditions-rise
+      - https://www.nab.com.au/news/economy-markets/triple-squeeze-hits-business-confidence---nab-monthly-business-s
+    follow: "(?i)nab\\.com\\.au/news/economy-markets/.*(business-survey|business-conditions|business-confidence)"
     doc: "(?i)monthly[-_ ]?business[-_ ]?survey.*\\.pdf"
     keywords: ["business conditions", "business confidence", "forward orders"]
-    # Round 2: a search showed the older reports sit on business.nab.com.au (wp-content/uploads, filed under the NEXT month's folder),
-    # May 2025 and Nov 2025 on its content/dam path, and Sep 2025 also on news.nab.com.au. Round 1 found nothing on business.nab.com.au,
-    # so each miss now reports its HTTP status to show whether that host refuses the runner or the pattern is wrong.
-    probe_periods: ["2026-10", "2026-06", "2026-01", "2025-11", "2025-09", "2025-05", "2025-02", "2024-08", "2024-01", "2023-06", "2022-06", "2020-09", "2018-09", "2016-03"]
+    # Round 3. Round 2 showed business.nab.com.au refuses the runner (HTTP 503), so those patterns are dropped. A search shows
+    # NAB now files each report in several places: nab-email-composer (embargo copy, 2026m07-2026m08), news.nab.com.au (2025m09,
+    # 2026-04 in an economics/ folder), news-prod-publish (nab-monthly-business-survey-oct-2025.pdf) and nab.com.au news pages.
+    # The chart packs carry a random suffix and cannot be probed. Each hit still has to name the month asked for.
+    probe_periods: ["2026-10", "2026-09", "2026-08", "2026-07", "2026-04", "2026-01", "2025-12", "2025-10", "2025-06", "2025-03", "2024-08", "2024-01", "2023-06", "2022-06", "2020-09"]
     probes:
-      - {name: wp_upload_next_month, template: "https://business.nab.com.au/wp-content/uploads/{yyyy_n}/{mm_n}/NAB-Monthly-Business-Survey-{Month}-{yyyy}.pdf"}
-      - {name: bn_dam_named, template: "https://business.nab.com.au/content/dam/nab-business/document/NAB-Monthly-Business-Survey-{Month}-{yyyy}.pdf"}
-      - {name: bn_dam_code, template: "https://business.nab.com.au/content/dam/nab-business/document/{yyyy}m{mm}%20NAB%20Monthly%20Business%20Survey.pdf"}
+      - {name: email_composer_code, template: "https://www.nab.com.au/content/dam/nab-email-composer/nabmarketsresearchembargo/economics/pdf/{yyyy}m{mm}%20NAB%20Monthly%20Business%20Survey.pdf"}
+      - {name: news_economics_folder, template: "https://news.nab.com.au/content/dam/nab-news/documents/economics/{yyyy}{mm}%20NAB%20Monthly%20Business%20Survey%20{Month}.pdf"}
       - {name: news_nab_code, template: "https://news.nab.com.au/content/dam/nab-news/documents/{yyyy}m{mm}%20NAB%20Monthly%20Business%20Survey.pdf"}
-      - {name: dam_news, template: "https://www.nab.com.au/content/dam/nab/documents/news/{yyyy}m{mm}-nab-monthly-business-survey.pdf"}
+      - {name: news_prod_mon_year, template: "https://news-prod-publish.prod.nab.com.au/content/dam/nab-news/documents/nab-monthly-business-survey-{mon}-{yyyy}.pdf"}
       - {name: dam_news_mnb, template: "https://www.nab.com.au/content/dam/nab/documents/news/{yyyy}m{mm}-nab-monthly-business-survey-mnb.pdf"}
   westpac_mi_sentiment:
     name: Westpac-Melbourne Institute Consumer Sentiment Index (via the free Westpac monthly bulletin)
@@ -37,9 +39,9 @@ surveys:
     follow: "(?i)westpac\\.com\\.au/docs/pdf/aw/economics-research"
     doc: "(?i)BullConsumerSentiment\\.pdf"
     keywords: ["consumer sentiment index", "unemployment expectations", "time to buy a dwelling"]
-    # Round 2: from early 2024 the bulletin moved to library.westpaciq.com.au (seen in a link on the 2025-11 article page, er20251111).
-    # The two older paths were found only up to 2024-01, so they are now probed at a few later months to see where they stop.
-    probe_periods: ["2026-10", "2026-06", "2025-11", "2025-09", "2025-03", "2024-09", "2024-04", "2024-01", "2022-04", "2018-06"]
+    # Round 3. Round 2 confirmed: library_path reaches 2024-01 to 2026-10; bulletin_docs_path reaches 2022-04 to 2024-09. Both are now
+    # probed only at the edges, to find how far back each goes and where the old path hands over to the new one.
+    probe_periods: ["2024-11", "2024-10", "2021-06", "2020-06", "2019-06", "2018-06", "2017-06", "2016-06"]
     probes:
       - {name: library_path, template: "https://library.westpaciq.com.au/content/dam/public/westpaciq/secure/economics/documents/aus/{yyyy}/{mm}/er{yyyymmdd}BullConsumerSentiment.pdf", days: [6, 21]}
       - {name: bulletin_docs_path, template: "https://www.westpac.com.au/docs/pdf/aw/economics-research/er{yyyymmdd}BullConsumerSentiment.pdf", days: [6, 21]}
@@ -68,5 +70,9 @@ surveys:
     doc: "(?i)(pmi|industry[-_ ]index).*\\.pdf"
     save_pages: "(?i)australian-industry-index/?$"
     keywords: ["australian industry index", "pmi", "seasonally adjusted", "index points"]
-    probe_periods: []
-    probes: []
+    # Round 3: the index page links a report PDF as /globalassets/news/aii/{yyyy}/aii-{month}-{yyyy}-report.pdf (one seen, pattern for
+    # other months is a guess). The old PMI PDF (pmi_october_2022.pdf) is probed for other 2022-2023 months.
+    probe_periods: ["2026-10", "2026-06", "2026-01", "2025-09", "2025-03", "2024-09", "2024-03", "2023-09", "2023-03", "2022-09", "2022-03"]
+    probes:
+      - {name: aii_report_pdf, template: "https://www.australianindustrygroup.com.au/globalassets/news/aii/{yyyy}/aii-{month}-{yyyy}-report.pdf"}
+      - {name: pmi_pdf_old_site, template: "https://www.aigroup.com.au/globalassets/news/reports/{yyyy}/research-and-economics/pmi_{month}_{yyyy}.pdf"}

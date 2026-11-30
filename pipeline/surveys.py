@@ -38,7 +38,8 @@ def month_end(period):
     return dt.date(y + (m == 12), m % 12 + 1, 1) - dt.timedelta(days=1)
 
 def clean(text):
-    return html.unescape(text).replace("®", "").replace(" ", " ")
+    t = html.unescape(text).replace("®", "").replace("\u00a0", " ")
+    return re.sub(r"[\u2212\u2013](?=\d)", "-", t)   # publishers print negatives with an en-dash or true minus sign
 
 def row(survey, field, period, value, report, source, evidence, release=""):
     return dict(survey=survey, field=field, period=period, value=value, report=report, release=release, source=source, evidence=evidence)
@@ -69,7 +70,7 @@ def parse_westpac(text, source=""):
     m = re.search(rf"Consumer Sentiment\s*[–—-]\s*({MONTH_RE})\s+(\d{{4}})", t)
     if not m: return [], ["westpac: could not find the 'Consumer Sentiment – <Month> <Year>' table title"]
     p0 = f"{int(m.group(2)):04d}-{MONTH_NO[m.group(1).lower()]:02d}"
-    h = re.search(r"Item\s+avg\*?\s+" + r"\s+".join([r"([A-Z][a-z]{2})\s+(\d{4})"] * 4) + r"\s+%\s?mth\s+%\s?yr", t)
+    h = re.search(r"(?:Item\s+)?avg\*?\s+" + r"\s+".join([r"([A-Z][a-z]{2})\s+(\d{4})"] * 4) + r"\s+%\s?mth\s+%\s?yr", t)
     if not h: return [], [f"westpac {p0}: could not find the column header row"]
     cols = [(h.group(i).lower(), int(h.group(i + 1))) for i in (1, 3, 5, 7)]
     want = [shift(p0, -24), shift(p0, -12), shift(p0, -1), p0]

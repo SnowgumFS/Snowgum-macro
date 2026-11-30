@@ -19,6 +19,20 @@ def test_westpac_table_gives_four_months_per_report():
     assert [r["release"] for r in rows if r["field"] == "csi" and r["period"] == "2030-03"] == ["2030-03-12"]
     assert not any(r["field"] == "rate_exp" and r["period"] == "2028-03" for r in rows)       # 'n.a.' is skipped, not zero
 
+def test_westpac_en_dash_minus_and_header_without_item_column():
+    rows_in = ["Consumer Sentiment Index 100.0 90.0 95.0 100.0 105.0 5.0 10.5",
+               "Unemployment Expectations Index 129.0 110.0 120.0 130.0 126.1 \u20133.0 5.1"]      # en-dash minus, as the publisher now prints it
+    rows, problems = S.parse_westpac(wp_text(rows_in, cols="avg* Mar 2028 Mar 2029 Feb 2030 Mar 2030 %mth %yr"))
+    assert not [x for x in problems if "rejected" in x or "header" in x or "printed" in x]
+    assert {r["period"]: r["value"] for r in rows if r["field"] == "unemp_exp"}["2030-03"] == 126.1
+    rows, problems = S.parse_westpac(wp_text(["Consumer Sentiment Index 100.0 90.0 95.0 100.0 105.0 \u22125.0 10.5"]))  # a headline whose printed %mth disagrees is still rejected
+    assert not rows and problems
+
+def test_westpac_en_dash_minus_is_read_as_negative_and_checked():
+    rows, problems = S.parse_westpac(wp_text(["Consumer Sentiment Index 100.0 90.0 95.0 105.0 100.0 \u20134.8 5.3"]))
+    assert not [x for x in problems if "rejected" in x or "printed" in x]
+    assert {r["period"]: r["value"] for r in rows if r["field"] == "csi"}["2030-03"] == 100.0
+
 def test_westpac_header_year_typo_is_noted_but_positions_are_used():
     rows, problems = S.parse_westpac(wp_text(WP_OK, cols="Item avg* Mar 2028 Mar 2029 Feb 2031 Mar 2030 %mth %yr"))
     assert any(r["period"] == "2030-02" for r in rows) and any("publisher typo" in p for p in problems)
@@ -174,6 +188,13 @@ def test_real_westpac_bulletins_match_the_published_numbers():
     rows, problems = S.parse_westpac(sample("westpac*2024-01.txt"))
     v = {(r["field"], r["period"]): r["value"] for r in rows}
     assert v[("csi", "2024-01")] == 81.0 and v[("csi", "2023-12")] == 82.1 and v[("csi", "2023-01")] == 84.3
+
+@real
+def test_real_westpac_newer_layouts_match_the_published_numbers():
+    for name, p, v, prev in [("2024-09", "2024-09", 84.6, 85.0), ("2026-06", "2026-06", 80.6, 83.0), ("2026-10", "2026-10", 80.4, 84.4)]:
+        rows, problems = S.parse_westpac(sample(f"westpac*{name}.txt"))
+        d = {(r["field"], r["period"]): r["value"] for r in rows}
+        assert not problems and d[("csi", p)] == v and d[("csi", S.shift(p, -1))] == prev
 
 @real
 def test_real_nab_reports_match_the_published_numbers():

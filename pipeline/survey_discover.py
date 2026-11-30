@@ -85,12 +85,12 @@ def html_text(html):
 MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"]
 
 def expand(template, period, days=None):
-    """Candidate URLs for a month. Placeholders: {yyyy} {yy} {mm} {Month} {month} {Mon}, the NEXT month's {yyyy_n} {mm_n}
+    """Candidate URLs for a month. Placeholders: {yyyy} {yy} {mm} {Month} {month} {Mon} {mon}, the NEXT month's {yyyy_n} {mm_n}
     (publishers often file a release under the following month's upload folder), and {yyyymmdd} which scans the weekdays
     in `days` (default 6 to 21) because release dates move around."""
     y, m = int(period[:4]), int(period[5:7])
     ny, nm = (y + 1, 1) if m == 12 else (y, m + 1)
-    base = dict(yyyy=y, yy=f"{y % 100:02d}", mm=f"{m:02d}", Month=MONTHS[m - 1], month=MONTHS[m - 1].lower(), Mon=MONTHS[m - 1][:3],
+    base = dict(yyyy=y, yy=f"{y % 100:02d}", mm=f"{m:02d}", Month=MONTHS[m - 1], month=MONTHS[m - 1].lower(), Mon=MONTHS[m - 1][:3], mon=MONTHS[m - 1][:3].lower(),
                 yyyy_n=ny, mm_n=f"{nm:02d}")
     if "{yyyymmdd}" not in template:
         return [template.format(**base)]
