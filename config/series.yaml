@@ -1,0 +1,34 @@
+# Every series is selected by LABEL TERMS, never by guessed codes.
+# The first run resolves each spec against the live ABS/RBA catalogues, then pins the
+# resolved identity in config/pinned.json. If a pinned series later changes identity
+# or goes missing, the build fails instead of publishing.
+# Run `python -m pipeline.build --discover` first; it lists candidates so terms can be tightened.
+abs:
+  unemployment_rate:
+    dataflow_name: "Labour Force"
+    match: ["Unemployment rate", "Persons", "Seasonally Adjusted", "Australia"]
+    exclude: ["Trend", "Original"]
+    freq: M
+    max_age_days: 50
+    bounds: [0, 25]
+  gdp_qoq:
+    dataflow_name: "National Income, Expenditure and Product"
+    match: ["Gross domestic product", "Chain volume measures", "Seasonally Adjusted", "Percentage changes"]
+    exclude: ["Trend", "Original", "per capita"]
+    freq: Q
+    max_age_days: 130
+    bounds: [-12, 12]
+  trimmed_mean_annual:
+    dataflow_name: "Consumer Price Index"
+    match: ["Trimmed mean", "Percentage change from corresponding period of previous year", "Australia"]
+    exclude: []
+    freq: M
+    max_age_days: 50
+    bounds: [-2, 15]
+rba:
+  cash_rate_target:
+    url: "https://www.rba.gov.au/statistics/tables/csv/f1.1-data.csv"
+    series_id: "FIRMMCRT"
+    title_contains: "Cash Rate Target"
+    max_age_days: 45
+    bounds: [0, 20]
