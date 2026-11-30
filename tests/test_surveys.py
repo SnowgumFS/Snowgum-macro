@@ -215,3 +215,47 @@ def test_real_ai_group_page_matches_the_published_numbers():
     assert (v["aii"], v["aii_pmi"], v["aii_pci"], v["aii_capacity"]) == (-19.1, -20.1, -26.9, 76.1) and len(v) == 11
     rows, _ = S.parse_ai_pmi_pdf(sample("aigroup*pmi_pdf_old_site__2022-10.txt"))
     assert {r["field"]: r["value"] for r in rows}["pmi_old"] == 49.6
+
+
+# ---------- automatic collector (fake publisher, no network) ----------
+class FakeFetcher:
+    def __init__(self, pages): self.pages, self.asked = pages, []
+    def get(self, url):
+        self.asked.append(url)
+        return (200, self.pages[url], "") if url in self.pages else (404, b"", "")
+
+def collector_cfg(**probe):
+    p = {"name": "wp", "collect": True, "template": "https://x.test/er{yyyymmdd}.pdf", "days": [6, 21], **probe}
+    return {"surveys": {"westpac_mi_sentiment": {"name": "t", "seeds": [], "probes": [p]}}}
+
+def test_collector_finds_a_report_by_pattern_and_stores_only_what_the_parser_accepts(tmp_path):
+    from pipeline import survey_collect as C
+    f = FakeFetcher({"https://x.test/er20300312.pdf": b"report"})
+    out = C.collect(collector_cfg(), ["2030-03"], f=f, path=tmp_path / "s.csv", to_text=lambda b: wp_text(WP_OK))
+    df = S.load(tmp_path / "s.csv")
+    assert set(df[df.field == "csi"].period) == {"2028-03", "2029-03", "2030-02", "2030-03"}
+    assert "values accepted" in out
+
+def test_collector_reports_a_document_the_parser_rejects_and_stores_nothing(tmp_path):
+    from pipeline import survey_collect as C
+    f = FakeFetcher({"https://x.test/er20300312.pdf": b"report"})
+    out = C.collect(collector_cfg(), ["2030-03"], f=f, path=tmp_path / "s.csv", to_text=lambda b: "an unrelated pdf")
+    assert S.load(tmp_path / "s.csv").empty and "0 new values stored" in out.replace("\n", " ") or "0 new values" in out
+
+def test_collector_does_not_probe_months_outside_a_patterns_validity_window(tmp_path):
+    from pipeline import survey_collect as C
+    f = FakeFetcher({})
+    C.collect(collector_cfg(**{"from": "2024-01", "to": "2024-09"}), ["2023-12", "2024-10"], f=f, path=tmp_path / "s.csv", to_text=lambda b: "")
+    assert f.asked == []
+
+def test_collector_ignores_patterns_not_marked_confirmed(tmp_path):
+    from pipeline import survey_collect as C
+    f = FakeFetcher({})
+    C.collect(collector_cfg(collect=False), ["2030-03"], f=f, path=tmp_path / "s.csv", to_text=lambda b: "")
+    assert f.asked == []
+
+def test_month_helpers():
+    from pipeline import survey_collect as C
+    import datetime as dt
+    assert C.month_range("2025-11", "2026-02") == ["2025-11", "2025-12", "2026-01", "2026-02"]
+    assert C.recent_months(dt.date(2026, 12, 1), 4) == ["2026-09", "2026-10", "2026-11", "2026-12"]

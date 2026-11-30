@@ -135,8 +135,13 @@ def main():
     res = run_models(g, panel, specs, today)
     out = pathlib.Path("docs/data"); out.mkdir(parents=True, exist_ok=True)
     t = text(res, ident); (out / "nowcast_backtest_report.txt").write_text(t); print(t)
-    (out / "nowcast_live.json").write_text(json.dumps({"today": res["today"], "inputs": res["inputs"], "live": res["live"],
-        "scores": {v: {h: res["horizons"][v][h][0]["scores"] for h in HORIZONS} for v in VARIANTS}}, default=float, indent=1))
+    blob = json.dumps({"today": res["today"], "inputs": res["inputs"], "live": res["live"],
+        "scores": {v: {h: res["horizons"][v][h][0]["scores"] for h in HORIZONS} for v in VARIANTS}}, default=float, indent=1)
+    (out / "nowcast_live.json").write_text(blob)
+    # Every run also keeps its own dated copy that is never overwritten: this is the record of what was forecast BEFORE each GDP print,
+    # which is the only honest out-of-sample test of the live model.
+    vint = pathlib.Path("archive/nowcast_vintages"); vint.mkdir(parents=True, exist_ok=True)
+    (vint / f"{pd.Timestamp(res['today']).date()}.json").write_text(blob)
 
 if __name__ == "__main__":
     main()

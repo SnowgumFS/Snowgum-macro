@@ -28,9 +28,9 @@ surveys:
     # Round 3 result: only email_composer_code (2025-10, 2026-08) and news_economics_folder (2026-04) hit; the other patterns were all 404/403 and are dropped.
     probe_periods: ["2026-09", "2026-07", "2026-06", "2026-05", "2026-03", "2026-02", "2026-01", "2025-12", "2025-11", "2025-09"]
     probes:
-      - {name: email_composer_code, template: "https://www.nab.com.au/content/dam/nab-email-composer/nabmarketsresearchembargo/economics/pdf/{yyyy}m{mm}%20NAB%20Monthly%20Business%20Survey.pdf"}
-      - {name: news_economics_folder, template: "https://news.nab.com.au/content/dam/nab-news/documents/economics/{yyyy}{mm}%20NAB%20Monthly%20Business%20Survey%20{Month}.pdf"}
-      - {name: dam_news_mon_year, template: "https://www.nab.com.au/content/dam/nab/documents/news/nab-monthly-business-survey-{mon}-{yyyy}.pdf"}
+      - {name: email_composer_code, collect: true, from: "2025-10", template: "https://www.nab.com.au/content/dam/nab-email-composer/nabmarketsresearchembargo/economics/pdf/{yyyy}m{mm}%20NAB%20Monthly%20Business%20Survey.pdf"}
+      - {name: news_economics_folder, collect: true, from: "2026-03", template: "https://news.nab.com.au/content/dam/nab-news/documents/economics/{yyyy}{mm}%20NAB%20Monthly%20Business%20Survey%20{Month}.pdf"}
+      - {name: dam_news_mon_year, collect: true, from: "2025-10", template: "https://www.nab.com.au/content/dam/nab/documents/news/nab-monthly-business-survey-{mon}-{yyyy}.pdf"}
   westpac_mi_sentiment:
     name: Westpac-Melbourne Institute Consumer Sentiment Index (via the free Westpac monthly bulletin)
     publisher: Westpac Economics / Melbourne Institute
@@ -46,8 +46,8 @@ surveys:
     # Round 3 result: library_path also hits 2024-10/11, bulletin_docs_path is 404 from 2024-10, and neither hits 2016-2021 at the dates tried.
     probe_periods: ["2022-03", "2022-02", "2022-01", "2021-12", "2021-09", "2021-03"]
     probes:
-      - {name: library_path, template: "https://library.westpaciq.com.au/content/dam/public/westpaciq/secure/economics/documents/aus/{yyyy}/{mm}/er{yyyymmdd}BullConsumerSentiment.pdf", days: [6, 21]}
-      - {name: bulletin_docs_path, template: "https://www.westpac.com.au/docs/pdf/aw/economics-research/er{yyyymmdd}BullConsumerSentiment.pdf", days: [6, 21]}
+      - {name: library_path, collect: true, from: "2024-01", template: "https://library.westpaciq.com.au/content/dam/public/westpaciq/secure/economics/documents/aus/{yyyy}/{mm}/er{yyyymmdd}BullConsumerSentiment.pdf", days: [6, 21]}
+      - {name: bulletin_docs_path, collect: true, from: "2022-02", to: "2024-09", template: "https://www.westpac.com.au/docs/pdf/aw/economics-research/er{yyyymmdd}BullConsumerSentiment.pdf", days: [6, 21]}
   spglobal_flash_pmi:
     name: S&P Global Australia PMI (Manufacturing, Services, Composite; Flash and Final)
     publisher: S&P Global
@@ -81,5 +81,5 @@ surveys:
     # Round 3 result: aii_report_pdf hit only 2026-10; pmi_pdf_old_site hit 2022-09 (and the seeded 2022-10) but not 2022-03 or 2023 onwards.
     probe_periods: ["2026-09", "2026-08", "2026-07", "2022-11", "2022-12", "2023-01", "2023-02", "2023-06", "2022-08", "2022-06"]
     probes:
-      - {name: aii_report_pdf, template: "https://www.australianindustrygroup.com.au/globalassets/news/aii/{yyyy}/aii-{month}-{yyyy}-report.pdf"}
+      - {name: aii_report_pdf, collect: true, from: "2026-10", template: "https://www.australianindustrygroup.com.au/globalassets/news/aii/{yyyy}/aii-{month}-{yyyy}-report.pdf"}
       - {name: pmi_pdf_old_site, template: "https://www.aigroup.com.au/globalassets/news/reports/{yyyy}/research-and-economics/pmi_{month}_{yyyy}.pdf"}

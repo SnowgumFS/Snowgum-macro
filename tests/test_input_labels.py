@@ -46,3 +46,15 @@ def test_unadjusted_expected_capex_is_not_in_the_model_inputs():
 def test_credit_uses_the_live_series_not_the_discontinued_one():
     spec = yaml.safe_load(open("config/nowcast_inputs.yaml"))["rba"]["credit_growth"]
     assert spec["series"][0][0] == "DLCACFS" and "DLCACS" not in str(spec["series"])
+
+
+def test_validate_only_inputs_are_reported_but_never_reach_a_model(monkeypatch):
+    import pandas as pd
+    from pipeline import inputs
+    s = pd.Series(range(60), index=pd.period_range("2020-01", periods=60, freq="M"), dtype=float)
+    monkeypatch.setattr(inputs, "fetch_rba", lambda spec, today=None: (s, "FAKE | fake"))
+    spec = {"url": "x", "series": [["A", "a"]], "op": "single", "transform": "level", "freq": "M", "lag_days": 1}
+    cfg = {"abs": {}, "rba": {"held": {**spec, "validate_only": True}, "live": dict(spec)}}
+    panel, specs, rows, _ = inputs.load(cfg, pd.Timestamp("2026-12-01"))
+    assert "held" not in panel and "held" not in specs and "live" in panel
+    assert [r[0] for r in rows] == ["held", "live"]

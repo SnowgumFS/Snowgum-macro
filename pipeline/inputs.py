@@ -63,8 +63,10 @@ def load(cfg, today=None):
         try:
             s, ident = fetch_rba(spec, today)
             sp = {**spec, "freq": "M"}
-            panel[name] = transform(s, spec["transform"]); specs[name] = sp
-            rows.append((name, ident, s, panel[name], sp, None))
+            t = transform(s, spec["transform"])
+            if not spec.get("validate_only"):          # validate_only inputs are checked and reported but never reach a model
+                panel[name] = t; specs[name] = sp
+            rows.append((name, ident, s, t, sp, None))
         except Exception as e:
             rows.append((name, None, None, None, spec, str(e)[:2500]))
     return panel, specs, rows, today
