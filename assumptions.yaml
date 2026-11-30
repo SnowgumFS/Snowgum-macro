@@ -1,0 +1,6 @@
+# Inputs that are judgements, not data. Each carries its source and a verified flag.
+# verified: false is shown on the dashboard until a primary source is entered.
+nairu:  {value: 4.75, source: "RBA staff estimate, Nov 2026 Statement on Monetary Policy, as reported by media", verified: false}
+rstar:  {value: 1.0,  source: "Snowgum placeholder, replace with a cited estimate", verified: false}
+pit:    {value: 2.5,  source: "Midpoint of the RBA 2-3% inflation target", verified: true}
+okun:   {value: 2.0,  source: "Snowgum placeholder, replace with a cited estimate", verified: false}

@@ -1,0 +1,279 @@
+<!doctype html>
+<html lang="en-AU"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Snowgum Macro Dashboard</title>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@600;700&family=Montserrat:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--g:#2A653B;--pk:#DCA1A1;--au:#D4AF37;--bl:#A5C4D4;--bg:#EDF1EE;--card:#fff;--tx:#1b2a20;--mu:#5b6a60;--ln:#dde4df;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1a13;--card:#18271e;--tx:#e8efe9;--mu:#a3b3a8;--ln:#2b3d31;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0f1a13;--card:#18271e;--tx:#e8efe9;--mu:#a3b3a8;--ln:#2b3d31;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:inherit}
+body{margin:0;background:var(--bg);color:var(--tx);font:400 15px/1.55 Montserrat,system-ui,Arial,sans-serif}
+h1,h2,h3,.big{font-family:"Barlow Semi Condensed","Arial Narrow",Arial,sans-serif;margin:0}
+header{background:var(--g);color:#fff;padding:14px 20px;display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+header img{height:46px;background:#fff;border-radius:10px;padding:6px 12px}
+header h1{font-size:24px;font-weight:600;letter-spacing:.02em}
+header p{margin:0 0 0 auto;font-size:12px;max-width:420px}
+main{max-width:1180px;margin:0 auto;padding:20px}
+.lead{margin:0 0 16px;color:var(--mu);max-width:70ch}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px}
+.tile{border:0;border-radius:18px;padding:18px 20px;color:#1b2a20;text-align:left;font:inherit;cursor:pointer;display:flex;flex-direction:column;gap:6px;outline-offset:3px}
+.tile.on{outline:3px solid var(--tx)}
+.tile:focus-visible{outline:3px solid var(--tx)}
+.tile h2{font-size:20px;font-weight:600}
+.big{font-size:46px;font-weight:700;line-height:1.05}
+.sub{font-size:13px}
+.chip{align-self:flex-start;font-size:11px;font-weight:600;background:rgba(255,255,255,.7);border-radius:99px;padding:2px 10px}
+.hz{display:grid;grid-template-columns:1fr auto;gap:2px 10px;font-size:13px;margin:4px 0}
+.card{background:var(--card);border-radius:18px;padding:22px;margin-top:16px;border:1px solid var(--ln)}
+.card h2{font-size:26px;font-weight:600;color:var(--g)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]) .card h2{color:var(--au)}}
+:root[data-theme="dark"] .card h2{color:var(--au)}
+.card h3{font-size:18px;margin:18px 0 6px}
+.grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}
+.mini{border:1px solid var(--ln);border-radius:14px;padding:14px}
+.mini b{display:block;font-family:"Barlow Semi Condensed",Arial,sans-serif;font-size:18px}
+.ctl{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin:14px 0}
+label{font-size:12px;color:var(--mu);display:flex;flex-direction:column;gap:4px}
+input,select{font:inherit;padding:7px 8px;border:1px solid var(--ln);border-radius:8px;background:var(--card);color:var(--tx)}
+.sc{overflow-x:auto}
+.hm{border-collapse:collapse;min-width:680px;width:100%;text-align:center;font-size:13px}
+.hm th{font-weight:600;color:var(--mu);padding:6px 4px}
+.hm td{padding:9px 4px;border:2px solid var(--card);color:#1b2a20;border-radius:6px}
+.hm .ok{box-shadow:inset 0 0 0 2px var(--g)}
+.hm .cur{outline:3px solid var(--au);outline-offset:-3px;font-weight:700}
+.key{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--mu);margin-top:10px}
+.key i{display:inline-block;width:14px;height:14px;border-radius:4px;vertical-align:-2px;margin-right:5px}
+.say{background:var(--bg);border-left:5px solid var(--au);border-radius:10px;padding:12px 16px;margin:14px 0}
+table.t{border-collapse:collapse;width:100%;font-size:13px}
+.t th,.t td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--ln);vertical-align:top}
+.note{font-size:12px;color:var(--mu)}
+#st{margin-top:16px;border-radius:12px;padding:10px 14px;font-size:13px;background:var(--card);border:1px solid var(--ln);border-left:6px solid var(--au)}
+
+.seg{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}
+.sg{font:inherit;font-size:13px;border:1px solid var(--ln);background:var(--card);color:var(--tx);border-radius:99px;padding:5px 14px;cursor:pointer}
+.sg.on{background:var(--g);color:#fff;border-color:var(--g)}
+.bar{display:flex;gap:18px;flex-wrap:wrap;align-items:center}
+.cv{width:100%;min-width:640px;height:auto;display:block}
+.gl{stroke:var(--ln)}.ax{fill:var(--mu);font-size:11px}
+.wm{fill:var(--tx);opacity:.13;font:700 46px "Barlow Semi Condensed",Arial,sans-serif}
+.lg{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--mu);margin-top:6px}
+.lg i{display:inline-block;width:14px;height:4px;border-radius:2px;margin-right:6px;vertical-align:middle}
+.empty{border:2px dashed var(--ln);border-radius:14px;padding:18px;color:var(--mu);margin:10px 0}
+.empty .sg{margin-left:8px}
+</style></head>
+<body>
+<header><img src="__LOGO__" alt="Snowgum Financial Services"><h1>Australian macro dashboard</h1>
+<p>Indicators used by US policy makers, built for Australia from official public data.</p></header>
+<main>
+<p class="lead">Four indicators, one question each: how fast is the economy growing, what is underlying inflation doing, where would a rule-based central bank set interest rates, and is the jobs market starting to crack? Select a card to open the model behind it.</p>
+<div class="tiles">
+<button class="tile on" style="background:var(--pk)" data-p="gdp"><h2>GDP nowcast</h2>
+<div class="hz"><span class="qprev">Sep quarter 2026</span><b id="h1">Model pending</b><span class="qnow">Dec quarter 2026</span><b id="h2">Model pending</b><span class="qnext">Mar quarter 2027</span><b id="h3">Model pending</b></div>
+<div class="sub" id="gsub"></div><span class="chip">Models in development</span></button>
+<button class="tile" style="background:var(--au)" data-p="tay"><h2>Taylor Rule rate</h2><div class="big" id="tv">–</div><div class="sub" id="ts"></div><span class="chip" id="tc"></span><span class="chip" id="tw" hidden></span></button>
+<button class="tile" style="background:var(--bl)" data-p="mct"><h2>Core inflation trend</h2><div class="big" id="mv">–</div><div class="sub" id="ms">Reference only: the ABS trimmed mean. Snowgum trend model pending.</div><span class="chip" id="mc">Awaiting live data feed</span></button>
+<button class="tile" style="background:var(--g);color:#fff" data-p="sah"><h2>Australian Sahm rule</h2><div class="big" id="sv">–</div><div class="sub" id="ss2">Points above the 12-month low in unemployment. Preview figure from unreconciled media-reported inputs, not official data.</div><span class="chip" id="sc2">Awaiting live data feed</span></button>
+</div>
+<div id="st"><b>Preview mode.</b> No live data feed is connected yet. The Taylor Rule inputs below are a dated snapshot (30 Nov 2026) taken from public reports of RBA and ABS releases; the daily pipeline will replace them with primary-source series. Nothing on the GDP and inflation cards is estimated until their models are running and tested. Charts marked “synthetic demo” use invented numbers purely to show how the controls work.</div>
+
+<section class="card" id="p-gdp"><h2>GDP nowcast</h2>
+<p>ABS GDP arrives about two months after a quarter ends. This model estimates each quarter before the ABS publishes it, and will show how close past estimates were.</p>
+<div class="grid3">
+<div class="mini"><b>Previous quarter: <span class="qpl">Sep 2026</span></b>The figure the ABS publishes next. Leans on hard data such as retail, trade, construction and jobs. Survey inputs, including flash PMIs, are kept only if backtests show they still add signal here.</div>
+<div class="mini"><b>Current quarter: <span class="qnl">Dec 2026</span></b>The nowcast. Flash PMIs, NAB business conditions and consumer sentiment carry more weight where hard data is thin, with weights chosen by out-of-sample testing.</div>
+<div class="mini"><b>Next quarter: <span class="qxl">Mar 2027</span></b>A forecast, led by surveys and financial conditions. It carries the widest uncertainty band.</div></div>
+<h3>Backtest and projections: each model against published GDP</h3>
+<div class="bar"><div class="seg" id="bm"></div><div class="seg" id="bt"></div></div>
+<div class="empty" id="bempty">No backtest yet. Once the pipeline runs, this chart will show each model’s past estimates against the quarterly GDP the ABS later published, with the typical miss, R² and correlation for the period you choose.<button class="sg demo"></button></div>
+<div id="bwrap" hidden><div class="grid3" id="bfc" style="margin-bottom:12px"></div><div class="sc"><svg id="bch" class="cv" viewBox="0 0 860 300" role="img" aria-label="Model estimates against published GDP growth"></svg></div><div class="lg" id="bchl"></div><div class="grid3" id="bst" style="margin-top:12px"></div><p class="note" id="bnote"></p><button class="sg demo"></button></div>
+<h3>How accuracy is judged</h3>
+<p>For each horizon: error against a simple benchmark, R² and correlation with the figures the ABS later published, a significance test of the improvement, and a rolling error chart. Inputs are chosen to cut out-of-sample error, not to maximise in-sample R², which only rewards overfitting.</p>
+<h3>Planned inputs</h3>
+<div class="sc"><table class="t"><tr><th>Input</th><th>Source</th><th>Access</th></tr>
+<tr><td>National accounts, labour force, retail, trade, building, monthly CPI</td><td>ABS Data API</td><td>Free, no key</td></tr>
+<tr><td>Interest rates, exchange rates, credit</td><td>RBA statistical tables</td><td>Free; series confirmed on first run</td></tr>
+<tr><td>NAB business survey, Westpac-MI consumer sentiment</td><td>NAB, Westpac and Melbourne Institute</td><td>Reuse terms being confirmed</td></tr>
+<tr><td>Flash PMI (services, manufacturing)</td><td>S&amp;P Global</td><td>Public monthly flash releases; history rebuilt from first-published figures. Reuse terms to be confirmed</td></tr></table></div></section>
+
+<section class="card" id="p-tay" hidden><h2>Taylor Rule rate</h2>
+<p>The Taylor Rule is a benchmark for where a central bank would set its policy rate, given inflation and spare capacity in the labour market. Two things it needs are not observable: the neutral real interest rate (r*) and the unemployment rate at full employment (NAIRU). Economists disagree on both, so the grid below shows the answer under every combination.</p>
+<div class="ctl" id="ctl"></div>
+<div class="say" id="say"></div>
+<div class="say" id="unv" hidden style="border-left-color:var(--pk)"></div>
+<div class="sc"><table class="hm" id="hm"></table></div>
+<div class="key"><span><i style="background:#DCA1A1"></i>Rule prescribes a higher rate than today’s cash rate</span><span><i style="background:#A5C4D4"></i>Rule prescribes a lower rate</span><span><i style="box-shadow:inset 0 0 0 2px var(--g)"></i>Within 0.125 points of the cash rate</span><span><i style="outline:3px solid var(--au);outline-offset:-3px"></i>Your selected assumptions</span></div>
+<h3>Method</h3>
+<p class="note">Taylor (1993): i = r* + π + 0.5(π − π*) + 0.5 × gap. Balanced approach: the same with a weight of 1.0 on the gap. Inertial: ρ × current cash rate + (1 − ρ) × balanced rule. The gap is the Okun coefficient × (NAIRU − unemployment), a labour-market proxy for the output gap. The target π* is 2.5%, the midpoint of the RBA’s 2–3% band. The default r* of 1.0% and Okun coefficient of 2.0 are placeholder assumptions to be replaced by cited estimates; change them above. This is a benchmark, not a forecast of RBA decisions.</p></section>
+
+<section class="card" id="p-mct" hidden><h2>Core inflation trend</h2>
+<p>Headline inflation is noisy. This indicator will separate the persistent part of inflation from one-off swings by combining the movements of many CPI components, in the way the New York Fed’s Multivariate Core Trend does for the US. The RBA publishes trimmed mean and weighted median, but no model-based trend.</p>
+<div class="grid3"><div class="mini"><b>Data</b>ABS CPI components, from the free ABS Data API.</div><div class="mini"><b>Feeds</b>The Taylor Rule, which can then use trend inflation instead of a single published measure.</div><div class="mini"><b>Status</b>Model not yet built. No trend estimate is shown until it passes testing.</div></div></section>
+
+<section class="card" id="p-sah" hidden><h2>Australian Sahm rule</h2>
+<p>The Sahm rule watches how fast unemployment is rising, not how high it is. It compares the latest three-month average unemployment rate with the lowest three-month average of the past 12 months. In the US a gap of 0.5 percentage points has marked the start of recessions since 1960, because once joblessness starts rising quickly it tends to keep rising.</p>
+<h3>Why 0.5 may not fit Australia</h3>
+<p>The US threshold was tuned to US recessions. Australia has had very few recessions since monthly labour force data began in 1978, so there is little history to tune on, and a sharp rise in unemployment has not always meant recession here. A threshold set too low gives false alarms. Set too high, it warns late. Media reports of unpublished RBA research point to 0.75 points for Australia. That figure is second-hand and unverified, so Snowgum shows it beside the US threshold and tests every level against ABS history, below.</p>
+<div class="bar"><div class="seg" id="ss"></div><div class="seg" id="sf"></div></div>
+<div class="empty" id="sempty">No unemployment history loaded yet. Once the pipeline runs, this chart will show the ABS unemployment rate, the trigger level for each threshold, and past recessions.<button class="sg demo"></button></div>
+<div id="swrap" hidden><div class="sc"><svg id="sch" class="cv" viewBox="0 0 860 300" role="img" aria-label="Unemployment and Sahm rule thresholds"></svg></div><div class="lg" id="schl"></div><button class="sg demo" style="margin-top:8px"></button></div>
+<h3>What would trigger it?</h3>
+<p id="wintro">The table shows the unemployment rate needed in coming ABS releases to reach each threshold. Until the live feed is connected the inputs below are unreconciled figures from media reports, so treat them as an illustration only.</p>
+<div class="ctl" id="wc"></div><div class="say" id="wsay"></div>
+<div class="sc"><table class="t" id="wt"></table></div>
+<p class="note" id="wnote">Assumes the 12-month low stays inside the window and uses the average of the next prints. “Already above” means the threshold is already breached on these inputs.</p>
+<h3>What each threshold would have done</h3>
+<div id="calsay" class="say">Calibration results appear here once the live feed is connected.</div>
+<div class="sc"><table class="t" id="tt" hidden></table></div>
+<p class="note" id="tnote" hidden>Each row replays the standard Sahm rule (3-month average against its 12-month low) over the ABS history. An alarm “explains” a downturn if it fires from 3 months before to 9 months after the downturn begins; the same window decides whether an alarm is false. Alarms under 9 months old are pending: their outcome is not known yet, so they are not counted as false. Downturns are found from the data (two negative GDP quarters, or a 1.5-point unemployment surge) and merged where they fall within 24 months of each other. There are only a handful of them, so the evidence is thin and the result is a range, not a precise number.</p>
+<h3>How Snowgum sets its own threshold</h3>
+<p>The pipeline fits the threshold for the standard definition on the downturns above, then leaves out one downturn at a time to check the fit is not one lucky draw. Other smoothing and lookback choices are tested separately as a sensitivity check and never change the headline. As a code check, the pipeline reproduces the US Sahm series from FRED every day.</p></section>
+
+<p class="note" style="margin-top:20px">Snowgum Financial Services. General information only, not personal financial advice. Models are statistical estimates and can be wrong.</p>
+</main>
+<script>
+const CFG={dataUrl:window.SNOWGUM_DATA_URL||"https://raw.githubusercontent.com/SnowgumFS/Snowgum-macro/main/docs/data/dashboard.json"};
+let S={cash:4.85,pi:3.8,u:4.9,nairu:4.75,pit:2.5,rstar:1.0,okun:2,rule:"bal",rho:.85};
+let asof="Snapshot 30 Nov 2026";
+const f=(x,d=2)=>Number(x).toFixed(d),$=s=>document.querySelector(s);
+function presc(rs,nu){const gap=S.okun*(nu-S.u),b=rs+S.pi+.5*(S.pi-S.pit);
+ if(S.rule==="tay")return b+.5*gap;const bal=b+gap;return S.rule==="bal"?bal:S.rho*S.cash+(1-S.rho)*bal}
+const mix=(c,t)=>"rgb("+[0,1,2].map(i=>Math.round(255+(c[i]-255)*t))+")";
+function render(){
+ const p=presc(S.rstar,S.nairu),d=p-S.cash,bp=Math.round(d*100);
+ $("#tv").textContent=f(p)+"%";
+ $("#ts").textContent="Cash rate "+f(S.cash)+"%. Rule is "+Math.abs(bp)+" bp "+(bp>=0?"above":"below")+" it, at r* "+f(S.rstar)+"% and NAIRU "+f(S.nairu)+"%.";
+ $("#tc").textContent=asof;
+ $("#say").innerHTML="With a neutral rate of <b>"+f(S.rstar)+"%</b> and full employment at <b>"+f(S.nairu)+"%</b> unemployment, the rule points to a cash rate of <b>"+f(p)+"%</b>, which is "+Math.abs(bp)+" basis points "+(bp>=0?"above":"below")+" today’s "+f(S.cash)+"%.";
+ const rs=[],us=[];for(let i=0;i<=10;i++)rs.push(i*.25);for(let i=0;i<=6;i++)us.push(4+i*.25);
+ let h="<tr><th>NAIRU ↓  r* →</th>"+rs.map(r=>"<th>"+f(r)+"</th>").join("")+"</tr>";
+ us.forEach(u=>{h+="<tr><th>"+f(u)+"</th>"+rs.map(r=>{const v=presc(r,u),e=v-S.cash,t=Math.min(1,Math.abs(e)/1.5);
+  return '<td style="background:'+mix(e>0?[220,161,161]:[165,196,212],t)+'" class="'+(Math.abs(e)<.125?"ok":"")+(r===S.rstar&&u===S.nairu?" cur":"")+'" title="r* '+f(r)+', NAIRU '+f(u)+': '+f(v)+'%">'+f(v)+"</td>"}).join("")+"</tr>"});
+ $("#hm").innerHTML=h}
+function controls(){
+ const F=[["cash","Cash rate %"],["pi","Inflation π %"],["u","Unemployment %"],["nairu","NAIRU %"],["rstar","Neutral rate r* %"],["pit","Inflation target %"],["okun","Okun coefficient"]];
+ $("#ctl").innerHTML=F.map(([k,l])=>'<label>'+l+'<input type="number" step="0.05" data-k="'+k+'" value="'+S[k]+'"></label>').join("")+
+ '<label>Rule<select id="rl"><option value="bal">Balanced approach</option><option value="tay">Taylor (1993)</option><option value="inr">Inertial</option></select></label><label>Inertia ρ<input type="number" step="0.05" min="0" max="1" data-k="rho" value="'+S.rho+'"></label>';
+ $("#rl").value=S.rule;$("#rl").onchange=e=>{S.rule=e.target.value;render()};
+ document.querySelectorAll("#ctl input").forEach(i=>i.oninput=e=>{const v=parseFloat(e.target.value);if(!isNaN(v)){S[e.target.dataset.k]=v;render()}})}
+document.querySelectorAll(".tile").forEach(b=>b.onclick=()=>{
+ document.querySelectorAll(".tile").forEach(x=>x.classList.toggle("on",x===b));
+ ["gdp","tay","mct","sah"].forEach(k=>$("#p-"+k).hidden=k!==b.dataset.p);
+ $("#p-"+b.dataset.p).scrollIntoView({behavior:"smooth",block:"start"})});
+$("#p-gdp").hidden=false;
+
+let BT=null,SH=null,LIVE=null,DEMO=false,mdl="all",btw=10,shm="u",shw=10;
+const W2={us:4.7,uo:4.9,av:4.76,la:4.08,lb:4.16,ct:.6};
+const MN={prev:["Previous quarter","#DCA1A1"],now:["Current quarter","#D4AF37"],next:["Next quarter","#6E9BB5"]};
+function rng(s){return()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const ql=x=>["Mar","Jun","Sep","Dec"][Math.round((x%1)*4)%4]+" "+Math.floor(x+.01);
+function demoBT(){const r=rng(7),a=[],M={prev:[],now:[],next:[]},sd={prev:.15,now:.25,next:.4};let g=.6;
+ for(let q=0;q<146;q++){const x=1990+q/4;g=.7*g+.2+(r()-.5)*.9;a.push([x,g]);for(const k in sd)M[k].push([x,g+(r()-.5)*sd[k]*3.4])}
+ const P={};[["prev",.25],["now",.5],["next",.75]].forEach(([k,d])=>{const y=.5+r()*.5,h=sd[k]*1.3;P[k]={x:2026.25+d,y,lo:y-h,hi:y+h}});
+ return{actual:a,models:M,proj:P,basis:"Synthetic demo data. Not real GDP and not a real model."}}
+function demoSH(){const r=rng(3),u=[];let v=6,tr=0;for(let m=0;m<570;m++){tr=.97*tr+(r()-.5)*.09;v+=tr*.4+(6-v)*.004+(r()-.5)*.12;u.push([1978+m/12,Math.max(3.5,v)])}return u}
+const dBT=demoBT(),dSH=demoSH();
+function sahm(u,k=3,lb=12){const a=u.map((p,i)=>i<k-1?null:[p[0],u.slice(i-k+1,i+1).reduce((s,q)=>s+q[1],0)/k]).filter(Boolean),o=[];
+ for(let i=lb-1;i<a.length;i++){const m=Math.min(...a.slice(i-lb+1,i+1).map(q=>q[1]));o.push({x:a[i][0],a:a[i][1],m,s:a[i][1]-m})}return o}
+function win(p,n){const e=p[p.length-1][0];return[n?e-n:p[0][0],e]}
+function chart(id,o){const W=860,H=300,L=46,R=14,T=12,B=26,el=$(id),inw=p=>p.filter(q=>q[0]>=o.x0&&q[0]<=o.x1);
+ const ys=o.s.flatMap(s=>inw(s.p).map(q=>q[1])).concat((o.hl||[]).map(h=>h.y)).concat((o.pts||[]).flatMap(p=>[p.lo,p.hi]));
+ if(!ys.length){el.innerHTML="";return}
+ let lo=Math.min(...ys),hi=Math.max(...ys);const pd=(hi-lo)*.08||1;lo-=pd;hi+=pd;
+ const X=x=>L+(x-o.x0)/(o.x1-o.x0)*(W-L-R),Y=y=>H-B-(y-lo)/(hi-lo)*(H-T-B);let g="";
+ for(let i=0;i<=4;i++){const y=lo+(hi-lo)*i/4;g+='<line class="gl" x1="'+L+'" x2="'+(W-R)+'" y1="'+Y(y)+'" y2="'+Y(y)+'"/><text class="ax" x="'+(L-6)+'" y="'+(Y(y)+4)+'" text-anchor="end">'+y.toFixed(o.d==null?1:o.d)+'</text>'}
+ const st=Math.max(1,Math.ceil((o.x1-o.x0)/8));
+ for(let x=Math.ceil(o.x0/st)*st;x<=o.x1;x+=st)g+='<text class="ax" x="'+X(x)+'" y="'+(H-8)+'" text-anchor="middle">'+x+'</text>';
+ (o.bands||[]).forEach(b=>{const a=Math.max(b[0],o.x0),c=Math.min(b[1],o.x1);if(c>a)g+='<rect x="'+X(a)+'" y="'+T+'" width="'+(X(c)-X(a))+'" height="'+(H-T-B)+'" fill="#D4AF37" opacity=".25"/>'});
+ if(o.cut!=null){const c=X(o.cut);g+='<rect x="'+c+'" y="'+T+'" width="'+(W-R-c)+'" height="'+(H-T-B)+'" fill="#A5C4D4" opacity=".28"/><line x1="'+c+'" x2="'+c+'" y1="'+T+'" y2="'+(H-B)+'" stroke="var(--tx)" stroke-width="1.5" stroke-dasharray="2 4"/><text class="ax" x="'+(c-6)+'" y="'+(T+12)+'" text-anchor="end">Official GDP ends</text><text class="ax" x="'+(c+6)+'" y="'+(T+12)+'">Model projections</text>'}
+ (o.hl||[]).forEach(h=>g+='<line x1="'+L+'" x2="'+(W-R)+'" y1="'+Y(h.y)+'" y2="'+Y(h.y)+'" stroke="'+h.c+'" stroke-width="2" stroke-dasharray="6 4"/>');
+ o.s.forEach(s=>{const p=inw(s.p);if(p.length)g+='<polyline fill="none" stroke="'+s.c+'" stroke-width="'+(s.w||2)+'"'+(s.dash?' stroke-dasharray="5 4"':'')+' points="'+p.map(q=>X(q[0]).toFixed(1)+","+Y(q[1]).toFixed(1)).join(" ")+'"/>'});
+ (o.pts||[]).forEach(p=>{g+='<line x1="'+X(p.x)+'" x2="'+X(p.x)+'" y1="'+Y(p.hi)+'" y2="'+Y(p.lo)+'" stroke="'+p.c+'" stroke-width="3" opacity=".6"/><circle cx="'+X(p.x)+'" cy="'+Y(p.y)+'" r="6" fill="'+p.c+'" stroke="var(--card)" stroke-width="2"/>'});
+ if(o.wm)g+='<text x="'+W/2+'" y="'+H/2+'" text-anchor="middle" class="wm">'+o.wm+'</text>';
+ el.innerHTML=g;
+ $(id+"l").innerHTML=o.s.map(s=>'<span><i style="background:'+s.c+'"></i>'+s.n+'</span>').concat((o.hl||[]).map(h=>'<span><i style="background:'+h.c+'"></i>'+h.l+'</span>')).join("")}
+function seg(id,opts,cur,fn){$(id).innerHTML=opts.map(([k,l])=>'<button class="sg'+(k===cur?" on":"")+'" data-k="'+k+'">'+l+"</button>").join("");$(id).querySelectorAll("button").forEach(b=>b.onclick=()=>fn(b.dataset.k))}
+function drawBT(){const D=BT||(DEMO?dBT:null);$("#bempty").hidden=!!D;$("#bwrap").hidden=!D;if(!D)return;
+ const ks=mdl==="all"?["prev","now","next"]:[mdl],[x0,cut]=win(D.actual,btw),x1=cut+.95,demo=!BT,PJ=D.proj||{};
+ chart("#bch",{x0,x1,cut,d:1,wm:demo?"SYNTHETIC DEMO DATA":"",pts:ks.filter(k=>PJ[k]).map(k=>({...PJ[k],c:MN[k][1]})),s:[{n:"Published GDP growth, q/q %",c:"#2A653B",p:D.actual,w:3}].concat(ks.map(k=>({n:MN[k][0]+" model",c:MN[k][1],p:D.models[k].concat(PJ[k]?[[PJ[k].x,PJ[k].y]]:[]),dash:1})))});
+ $("#bfc").innerHTML=["prev","now","next"].filter(k=>PJ[k]).map(k=>'<div class="mini" style="border-left:6px solid '+MN[k][1]+'"><b>'+MN[k][0]+": "+ql(PJ[k].x)+"</b>Estimate: "+PJ[k].y.toFixed(2)+"% q/q<br>80% range: "+PJ[k].lo.toFixed(2)+" to "+PJ[k].hi.toFixed(2)+"%</div>").join("");
+ $("#bnote").textContent="Basis: "+(D.basis||"not stated")+". The dotted line marks the last published GDP quarter. The shaded area to its right is where the models project beyond published data, with an 80% range for each. Past estimates use only data available at that horizon. A benchmark comparison and significance test are added once live.";
+ const A=Object.fromEntries(D.actual);
+ $("#bst").innerHTML=ks.map(k=>{const P=D.models[k].filter(q=>q[0]>=x0&&A[q[0]]!=null),n=P.length;if(n<3)return"";
+  const e=P.map(q=>q[1]-A[q[0]]),sse=e.reduce((s,v)=>s+v*v,0),ya=P.map(q=>A[q[0]]),ma=ya.reduce((a,b)=>a+b)/n,mp=P.reduce((a,q)=>a+q[1],0)/n,
+  sst=ya.reduce((s,v)=>s+(v-ma)**2,0),cv=P.reduce((s,q)=>s+(q[1]-mp)*(A[q[0]]-ma),0),vp=P.reduce((s,q)=>s+(q[1]-mp)**2,0);
+  return'<div class="mini"><b>'+MN[k][0]+'</b>Typical miss (RMSE): '+Math.sqrt(sse/n).toFixed(2)+' pts<br>R²: '+(1-sse/sst).toFixed(2)+'<br>Correlation: '+(cv/Math.sqrt(sst*vp)).toFixed(2)+'<br>Quarters in view: '+n+"</div>"}).join("")}
+function drawSH(){const u=SH?SH.u:(DEMO?dSH:null);$("#sempty").hidden=!!u;$("#swrap").hidden=!u;if(!u)return;
+ const S3=SH&&SH.series?SH.series.map(r=>({x:r[0],a:r[1],m:r[2],s:r[3]})):sahm(u),[x0,x1]=win(S3.map(r=>[r.x]),shw),cal=SH&&SH.calibrated?SH.calibrated.thr:null,
+ TH=[[.5,"US threshold 0.50","#D4AF37"],[.75,"Media-reported 0.75 (unverified)","#DCA1A1"]].concat(cal?[[cal,"Snowgum calibrated "+cal.toFixed(2),"#6E9BB5"]]:[]),wm=SH?"":"SYNTHETIC DEMO DATA",bands=SH&&SH.recessions;
+ if(shm==="u")chart("#sch",{x0,x1,d:1,bands,wm,s:[{n:"Unemployment, 3-month average %",c:"#2A653B",p:S3.map(r=>[r.x,r.a]),w:3}].concat(TH.map(t=>({n:"Trigger level (12-month low + "+t[0].toFixed(2)+")",c:t[2],p:S3.map(r=>[r.x,r.m+t[0]]),dash:1})))});
+ else chart("#sch",{x0,x1,d:2,bands,wm,s:[{n:"Sahm reading, points above 12-month low",c:"#2A653B",p:S3.map(r=>[r.x,r.s]),w:3}],hl:TH.map(t=>({y:t[0],l:t[1],c:t[2]}))})}
+const MON=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"],MONL=["January","February","March","April","May","June","July","August","September","October","November","December"];
+const pm=(s,l)=>{const m=/^(\d{4})-(\d{2})/.exec(s||"");return m?(l?MONL:MON)[+m[2]-1]+(l===2?"":" "+m[1]):""};
+const mname=s=>{const m=/^(\d{4})-(\d{2})/.exec(s||"");return m?MONL[+m[2]-1]:""};
+const qlab=p=>{const m=/^(\d{4})Q([1-4])/.exec(p||"");return m?{y:+m[1],q:+m[2]}:null};
+function qshift(o,n){let t=o.y*4+(o.q-1)+n;return{y:Math.floor(t/4),q:t%4+1}}
+const qname=o=>["Mar","Jun","Sep","Dec"][o.q-1]+" "+o.y;
+function drawLiveW(){const w=SH.watch,tl=SH.trigger_levels||{},c=SH.calibrated,nx=mname(w.next),n2=mname(w.next2);
+ $("#wc").hidden=true;
+ $("#wintro").textContent="Unemployment rate needed in coming ABS releases to reach each threshold, solved from the ABS series as at "+pm(w.last)+". The 12-month low is "+f(w.la)+"%, the latest 3-month average is "+f(w.av)+"%.";
+ const T=[["US 0.50",.5],["Media-reported 0.75 (unverified)",.75]];if(c&&c.thr!==.5&&c.thr!==.75)T.push(["Snowgum calibrated "+f(c.thr),c.thr]);
+ else if(c)T.splice(c.thr===.5?0:1,1,[(c.thr===.5?"US 0.50":"0.75")+" (also Snowgum calibrated)",c.thr]);
+ const cell=(v,now,t)=>now>=t-1e-9?"Already above":v==null?"Cannot be reached":v<=0?"Already above":f(v)+"%";
+ let h="<tr><th>Threshold</th><th>Reading now</th><th>"+nx+" alone must be at least</th><th>"+nx+" and "+n2+" average at least</th><th>Next three months average at least</th></tr>";
+ T.forEach(([n,t])=>{const k=tl[String(t)]||tl[t.toFixed(1)]||tl[t.toFixed(2)]||{},now=w.av-w.la;
+  h+="<tr><td>"+n+"</td><td>"+f(now)+"</td><td>"+cell(k.h1,now,t)+"</td><td>"+cell(k.h2,now,t)+"</td><td>"+cell(k.h3,now,t)+"</td></tr>"});
+ $("#wt").innerHTML=h;
+ const t75=tl["0.75"]||{};
+ $("#wsay").innerHTML="To reach 0.75, "+nx+"’s unemployment rate would need to be about <b>"+(t75.h1==null?"more than the model can solve":f(t75.h1)+"%")+"</b>. The latest print ("+pm(w.last)+") was "+f(w.uo,1)+"%.";
+ $("#wnote").textContent="Each figure is the constant unemployment rate, held for 1, 2 or 3 months, that lifts the Sahm reading to the threshold, solved exactly from the ABS series including how the 12-month low moves. “Already above” means the threshold is already breached.";
+ $("#sv").textContent=f(w.av-w.la)}
+function drawCal(){if(!SH||!SH.calibrated)return;const c=SH.calibrated,e=SH.episodes||{},t=SH.threshold_table||[];
+ $("#calsay").innerHTML="On this data the standard rule works best with a threshold around <b>"+f(c.thr)+"</b>, and almost as well anywhere from <b>"+f(c.range[0])+" to "+f(c.range[1])+"</b>. It uses "+c.episodes+" downturns found in the data ("+(e.merged||[]).map(x=>pm(x)).join(", ")+"); leaving each out in turn, the refitted rule still caught "+c.leave_one_out_detected+" of "+c.episodes+". With so few downturns, treat this as a range with limited evidence, not a precise number.";
+ const tt=$("#tt");tt.hidden=false;$("#tnote").hidden=false;
+ tt.innerHTML="<tr><th>Threshold</th><th>Downturns caught</th><th>Missed</th><th>False alarms</th><th>Alarms fired</th></tr>"+t.map(r=>"<tr><td>"+f(r.thr)+"</td><td>"+r.caught+" of "+(SH.episodes&&SH.episodes.merged?SH.episodes.merged.length:c.episodes)+"</td><td>"+r.missed+"</td><td>"+r.false_alarms+"</td><td>"+(r.alarms.map(a=>pm(a)+(r.pending.includes(a)?" (pending)":"")).join(", ")||"none")+"</td></tr>").join("")}
+function drawW(){if(SH&&SH.watch&&SH.trigger_levels){drawLiveW();return}const F=[["us","Sep rate %"],["uo","Oct rate %"],["av","Latest 3-month avg %"],["la","12-month low, case A %"],["lb","12-month low, case B %"],["ct","Your threshold"]];
+ if(!$("#wc").children.length){$("#wc").innerHTML=F.map(([k,l])=>"<label>"+l+'<input type="number" step="0.01" data-k="'+k+'" value="'+W2[k]+'"></label>').join("");
+  $("#wc").querySelectorAll("input").forEach(i=>i.oninput=e=>{const v=parseFloat(e.target.value);if(!isNaN(v)){W2[e.target.dataset.k]=v;drawW()}})}
+ const TH=[["US 0.50",.5],["Reported RBA 0.75",.75],["Yours "+f(W2.ct),W2.ct]],L=W2.la===W2.lb?[["",W2.la]]:[["A",W2.la],["B",W2.lb]];
+ let h="<tr><th>Threshold</th><th>12-month low</th><th>Reading now</th><th>November alone must be at least</th><th>November and December average at least</th></tr>";
+ TH.forEach(([n,t])=>L.forEach(([c,m])=>{const now=W2.av-m,hit=now>=t-1e-9;h+="<tr><td>"+n+"</td><td>"+f(m)+(c?" (case "+c+")":"")+"</td><td>"+f(now)+"</td><td>"+(hit?"Already above":f(3*(m+t)-W2.us-W2.uo)+"%")+"</td><td>"+(hit?"Already above":f((3*(m+t)-W2.uo)/2)+"%")+"</td></tr>"}));
+ $("#wt").innerHTML=h;
+ const rd=L.map(([c,m])=>W2.av-m);$("#sv").textContent=rd.length>1?f(Math.min(...rd))+"–"+f(Math.max(...rd)):f(rd[0]);
+ const q=L.map(([c,m])=>f(3*(.75+m)-W2.us-W2.uo)+"%");
+ $("#wsay").innerHTML="To hit 0.75, November’s unemployment rate would need to be about <b>"+q.join(" or ")+"</b> (depending on the 12-month low). The latest print was "+f(W2.uo,1)+"%."}
+function initCharts(){
+ seg("#bm",[["all","All three"],["prev","Previous quarter"],["now","Current quarter"],["next","Next quarter"]],mdl,k=>{mdl=k;initCharts()});
+ seg("#bt",[["5","5 years"],["10","10 years"],["20","20 years"],["0","All history"]],String(btw),k=>{btw=+k;initCharts()});
+ seg("#ss",[["u","Unemployment vs trigger level"],["s","Sahm reading"]],shm,k=>{shm=k;initCharts()});
+ seg("#sf",[["5","5 years"],["10","10 years"],["20","20 years"],["0","All history"]],String(shw),k=>{shw=+k;initCharts()});
+ drawBT();drawSH();drawW();drawCal();
+ document.querySelectorAll(".demo").forEach(b=>{b.textContent=DEMO?"Hide synthetic demo":"Preview with synthetic demo data";b.hidden=!!(b.closest("#p-sah")?SH:BT);b.onclick=()=>{DEMO=!DEMO;initCharts()}})}
+function applyLive(d){
+ const L=d.latest||{},g=L.gdp_qoq,tm=L.trimmed_mean_annual,u=L.unemployment_rate,gl=g&&qlab(g.period);
+ if(gl){const p=qshift(gl,1),n=qshift(gl,2),x=qshift(gl,3);
+  document.querySelectorAll(".qprev").forEach(e=>e.textContent=qname(p)+" quarter");document.querySelectorAll(".qnow").forEach(e=>e.textContent=qname(n)+" quarter");document.querySelectorAll(".qnext").forEach(e=>e.textContent=qname(x)+" quarter");
+  document.querySelectorAll(".qpl").forEach(e=>e.textContent=qname(p));document.querySelectorAll(".qnl").forEach(e=>e.textContent=qname(n));document.querySelectorAll(".qxl").forEach(e=>e.textContent=qname(x));
+  $("#gsub").textContent="Latest published GDP: "+qname(gl)+" quarter, "+f(g.value,1)+"% q/q (ABS). Snowgum estimates are not shown until the models pass out-of-sample testing."}
+ if(tm){$("#mv").textContent=f(tm.value,1)+"%";$("#ms").textContent="Reference only: ABS trimmed mean, year to "+pm(tm.period)+". Snowgum trend model pending.";$("#mc").textContent="Official data, "+pm(tm.period)}
+ if(SH&&SH.watch){const w=SH.watch,c=SH.calibrated;$("#sv").textContent=f(w.av-w.la);
+  $("#ss2").textContent="Points above the 12-month low in unemployment, "+pm(w.last)+" (unemployment "+f(w.uo,1)+"%)."+(c?" Calibrated trigger "+f(c.thr)+" (range "+f(c.range[0])+" to "+f(c.range[1])+").":"");
+  $("#sc2").textContent="Official data, "+pm(w.last)}
+ const un=Object.entries((d.taylor&&d.taylor.assumptions)||{}).filter(([k,v])=>!v.verified).map(([k])=>k);
+ if(un.length){const m={nairu:"NAIRU",rstar:"r*",okun:"Okun coefficient",pit:"inflation target"};
+  $("#unv").hidden=false;$("#unv").innerHTML="<b>Unverified assumptions in use: "+un.map(k=>m[k]||k).join(", ")+".</b> The data inputs (cash rate, inflation, unemployment) are official, but these assumptions are placeholders until each is replaced by a cited estimate. Do not read the rule’s output as more reliable than they are.";
+  $("#tw").hidden=false;$("#tw").textContent="Assumptions unverified"}
+}
+async function load(){if(!CFG.dataUrl)return;
+ try{const r=await fetch(CFG.dataUrl,{cache:"no-store"});if(!r.ok)throw new Error("HTTP "+r.status);const d=await r.json();
+  if(!d||d.status!=="ok"||!d.taylor||!d.sahm)throw new Error("unexpected data format");
+  Object.assign(S,d.taylor.inputs);LIVE=d;
+  if(d.gdp&&d.gdp.backtest)BT=d.gdp.backtest;SH=d.sahm;if(d.sahm.watch)Object.assign(W2,d.sahm.watch);
+  const gen=new Date(d.generated_at),age=(Date.now()-gen.getTime())/864e5,bad=(d.checks||[]).filter(c=>!c.ok).length;
+  asof="Data as of "+gen.toLocaleDateString("en-AU",{day:"numeric",month:"short",year:"numeric"});
+  $("#st").innerHTML="<b>Live.</b> "+asof+". "+(d.checks||[]).filter(c=>c.ok).length+" of "+(d.checks||[]).length+" integrity checks passed"+(bad?" ("+bad+" flagged)":"")+". Source series are official ABS and RBA releases."+(age>3?" <b>Warning: this data is "+Math.floor(age)+" days old; the daily refresh may have failed.</b>":"")+" The GDP nowcast and core inflation models are not running yet, so no estimates are shown for them.";
+  applyLive(d)}
+ catch(e){$("#st").innerHTML="<b>Preview mode.</b> The live data feed could not be loaded ("+String(e.message||e).slice(0,80)+"), so the Taylor Rule inputs are a dated snapshot (30 Nov 2026) from public reports. Nothing on the GDP and inflation cards is estimated. Charts marked “synthetic demo” use invented numbers purely to show how the controls work."}}
+load().finally(()=>{controls();render();initCharts()});
+</script></body></html>
