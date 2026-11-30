@@ -21,4 +21,4 @@ jobs:
           git config user.name "snowgum-bot"
           git config user.email "bot@users.noreply.github.com"
           git add docs/data/candidates.txt docs/data/candidate_series.txt
-          if ! git diff --cached --quiet; then git commit -m "Nowcast candidate list"; git push; fi
+          if ! git diff --cached --quiet; then git commit -m "Nowcast candidate list"; git pull --rebase -q origin main && git push; fi

@@ -20,4 +20,4 @@ jobs:
           git config user.name "snowgum-bot"
           git config user.email "bot@users.noreply.github.com"
           git add docs/data/nowcast_backtest_report.txt docs/data/nowcast_live.json
-          if ! git diff --cached --quiet; then git commit -m "Nowcast backtest report"; git push; fi
+          if ! git diff --cached --quiet; then git commit -m "Nowcast backtest report"; git pull --rebase -q origin main && git push; fi
