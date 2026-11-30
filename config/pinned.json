@@ -1,0 +1,14 @@
+{
+ "unemployment_rate": {
+  "flow": "LF",
+  "identity": "M13: Unemployment rate | 3: Persons | 1599: Total (age) | 20: Seasonally Adjusted | AUS: Australia | M: Monthly | PCT: Percent"
+ },
+ "gdp_qoq": {
+  "flow": "ANA_AGG",
+  "identity": "M2: Chain volume measures - Percentage changes | GPM: Gross domestic product | 20: Seasonally Adjusted | AUS: Australia | Q: Quarterly | PCT: Percent"
+ },
+ "trimmed_mean_annual": {
+  "flow": "CPI",
+  "identity": "3: Percentage change from previous year | 999902: Trimmed Mean | 20: Seasonally Adjusted | 50: Australia | M: Monthly | PCT: Percent"
+ }
+}
