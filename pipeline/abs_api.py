@@ -43,7 +43,16 @@ def select_series(csv_bytes, match, exclude, freq):
     ids = [i for i in df["_id"].unique()
            if all(m.lower() in i.lower() for m in match) and not any(x.lower() in i.lower() for x in exclude)]
     if len(ids) != 1:
-        raise RuntimeError(f"Series spec matched {len(ids)} series (need exactly 1): {ids[:8]}")
+        msg = f"Series spec matched {len(ids)} series (need exactly 1): {ids[:8]}"
+        if not ids:
+            # Say which terms are the problem and show the nearest real labels, so the spec can be corrected from facts.
+            low = {i: i.lower() for i in df["_id"].unique()}
+            per = {m: sum(m.lower() in v for v in low.values()) for m in match}
+            score = {i: sum(m.lower() in v for m in match) for i, v in low.items()}
+            best = max(score.values())
+            near = [i for i, sc in score.items() if sc == best][:6]
+            msg += f" | series matching each term alone: {per} | closest labels ({best} of {len(match)} terms): {near}"
+        raise RuntimeError(msg)
     sub = df[df["_id"] == ids[0]]
     s = pd.Series(pd.to_numeric(sub[vcol], errors="coerce").values,
                   index=[_period(t, freq) for t in sub[tcol]]).dropna().sort_index()
