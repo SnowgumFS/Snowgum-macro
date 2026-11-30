@@ -96,7 +96,7 @@ def _line(w, sc):
 def text(res, gdp_ident):
     L = ["GDP NOWCAST: BACKTEST AND LIVE ESTIMATES, ITERATION 3 (for review; not shown on the public dashboard)", f"run date {res['today']}",
          f"target: {gdp_ident}", f"inputs used ({len(res['inputs'])}): {', '.join(res['inputs'])}",
-         "Methods: COMBO = one-variable bridge regressions combined by inverse error; FACTOR = a diffusion index (first principal component of each indicator group: activity, labour, financial) regressed on growth; "
+         "Methods: COMBO = one-variable bridge regressions combined by inverse error; FACTOR = a diffusion index (first principal component of each indicator group: activity, labour, investment, financial) regressed on growth; "
          "RIDGE = all indicators in one shrunk regression. ANCHORED = growth relative to the mean of the last 12 published quarters. Expanding window, pseudo-real-time with publication lags (lags unverified), final-vintage data. "
          "DM p tests the model against each benchmark (ratio below 1 = smaller error). Year-on-year figures compound the three earlier published quarters with the nowcast.", ""]
     for vname in res["horizons"]:
