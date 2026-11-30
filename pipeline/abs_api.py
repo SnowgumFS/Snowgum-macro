@@ -36,7 +36,8 @@ def select_series(csv_bytes, match, exclude, freq):
     vcol = next(c for c in df.columns if c.upper().startswith("OBS_VALUE"))
     # Version stamps, decimals and rebasing labels are left out of the identity so routine ABS updates
     # do not trip the pin check; everything that defines WHAT the series measures stays in.
-    skip = ("DATAFLOW", "DECIMALS", "UNIT_MULT", "BASE_PERIOD")
+    # Observation-level attributes (OBS_STATUS such as "r: revised") describe single data points, not the series.
+    skip = ("DATAFLOW", "DECIMALS", "UNIT_MULT", "BASE_PERIOD", "OBS_", "TIME_PERIOD")
     dims = [c for c in df.columns if c not in (tcol, vcol) and not c.upper().startswith(skip)]
     df["_id"] = df[dims].fillna("").agg(" | ".join, axis=1)
     ids = [i for i in df["_id"].unique()
