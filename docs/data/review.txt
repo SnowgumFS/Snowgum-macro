@@ -1,0 +1,64 @@
+SNOWGUM MACRO REVIEW  (generated 2026-11-30T05:39+00:00 UTC)
+
+LATEST OFFICIAL FIGURES
+
+unemployment_rate: 2026-05 4.40,  2026-06 4.45,  2026-07 4.50,  2026-08 4.67,  2026-09 4.74,  2026-10 4.86
+    source: M13: Unemployment rate | 3: Persons | 1599: Total (age) | 20: Seasonally Adjusted | AUS: Australia | M: Monthly | PCT: Percent
+gdp_qoq: 2025Q1 0.40,  2025Q2 0.80,  2025Q3 0.50,  2025Q4 0.90,  2026Q1 0.30,  2026Q2 0.40
+    source: M2: Chain volume measures - Percentage changes | GPM: Gross domestic product | 20: Seasonally Adjusted | AUS: Australia | Q: Quarterly | PCT: Percent
+trimmed_mean_annual: 2026-05 3.50,  2026-06 3.60,  2026-07 3.60,  2026-08 3.60,  2026-09 3.60,  2026-10 3.80
+    source: 3: Percentage change from previous year | 999902: Trimmed Mean | 20: Seasonally Adjusted | 50: Australia | M: Monthly | PCT: Percent
+cash_rate_target: 2026-11-20 4.85,  2026-11-23 4.85,  2026-11-24 4.85,  2026-11-25 4.85,  2026-11-26 4.85,  2026-11-27 4.85
+    source: FIRMMCRTD | Cash Rate Target
+
+TAYLOR RULE INPUTS AND RESULT
+
+inputs: cash=4.85, pi=3.8, u=4.86483265, nairu=4.75, rstar=1.0, pit=2.5, okun=2.0
+  taylor   : 5.34%   (cash rate 4.85%)
+  balanced : 5.22%   (cash rate 4.85%)
+  inertial : 4.91%   (cash rate 4.85%)
+  UNVERIFIED assumptions still in use: nairu, rstar, okun
+
+SAHM RULE (monthly: 3-month average, its 12-month low, and the gap)
+
+  2025-09   avg 4.32   low 3.99   sahm 0.32
+  2025-10   avg 4.33   low 3.99   sahm 0.33
+  2025-11   avg 4.35   low 3.99   sahm 0.36
+  2025-12   avg 4.24   low 3.99   sahm 0.24
+  2026-01   avg 4.16   low 4.01   sahm 0.15
+  2026-02   avg 4.16   low 4.06   sahm 0.10
+  2026-03   avg 4.22   low 4.07   sahm 0.15
+  2026-04   avg 4.36   low 4.07   sahm 0.29
+  2026-05   avg 4.40   low 4.09   sahm 0.31
+  2026-06   avg 4.45   low 4.16   sahm 0.29
+  2026-07   avg 4.45   low 4.16   sahm 0.29
+  2026-08   avg 4.54   low 4.16   sahm 0.38
+  2026-09   avg 4.64   low 4.16   sahm 0.48
+  2026-10   avg 4.76   low 4.16   sahm 0.60
+calibrated threshold 0.80 (near-best range 0.55 to 1.20); episodes 5; leave-one-out detected 2; fit {'k': 1.0, 'lb': 6.0, 'misses': 1.0, 'false': 3.0}
+unemployment needed for next print(s) to reach each threshold (None = cannot):
+  threshold 0.5: h1: 4.38, h2: 4.56, h3: 4.66
+  threshold 0.75: h1: 5.13, h2: 4.94, h3: 4.91
+  threshold 0.8: h1: 5.28, h2: 5.01, h3: 4.96
+
+INTEGRITY CHECKS
+
+PASS  unemployment_rate: identity matches pinned  -  M13: Unemployment rate | 3: Persons | 1599: Total (age) | 20: Seasonally Adjusted | AUS: Australia | M: Monthly | PCT: Percent
+PASS  gdp_qoq: identity matches pinned  -  M2: Chain volume measures - Percentage changes | GPM: Gross domestic product | 20: Seasonally Adjusted | AUS: Australia | Q: Quarterly | PCT: Percent
+PASS  trimmed_mean_annual: identity matches pinned  -  3: Percentage change from previous year | 999902: Trimmed Mean | 20: Seasonally Adjusted | 50: Australia | M: Monthly | PCT: Percent
+PASS  unemployment_rate: no gaps or duplicates  -  585 obs
+PASS  unemployment_rate: values within [0,25]  -  min 3.43, max 11.22
+PASS  unemployment_rate: fresh  -  latest 2026-10, 29 days old (limit 56)
+PASS  unemployment_rate: revisions vs previous snapshot  -  max revision 0.00 (tolerance 1.0)
+PASS  gdp_qoq: no gaps or duplicates  -  194 obs
+PASS  gdp_qoq: values within [-12,12]  -  min -6.80, max 3.70
+PASS  gdp_qoq: fresh  -  latest 2026Q2, 152 days old (limit 160)
+PASS  gdp_qoq: revisions vs previous snapshot  -  max revision 0.00 (tolerance 1.0)
+PASS  trimmed_mean_annual: no gaps or duplicates  -  19 obs
+PASS  trimmed_mean_annual: values within [-2,15]  -  min 2.80, max 3.80
+PASS  trimmed_mean_annual: fresh  -  latest 2026-10, 29 days old (limit 75)
+PASS  trimmed_mean_annual: revisions vs previous snapshot  -  max revision 0.00 (tolerance 1.0)
+PASS  cash_rate_target: values within [0,20]  -  min 0.10, max 4.85
+PASS  cash_rate_target: fresh  -  latest 2026-11-27 00:00:00, 3 days old (limit 10)
+PASS  cash_rate_target: revisions vs previous snapshot  -  max revision 0.00 (tolerance 1.0)
+PASS  Sahm code reproduces FRED SAHMREALTIME  -  include_current=False, max abs difference 0.130 over 60 months (tolerance 0.15; real-time vs revised data explains small gaps)
