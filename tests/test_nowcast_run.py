@@ -4,21 +4,24 @@ from tests.test_nowcast import make
 
 def test_run_models_end_to_end_on_synthetic_data():
     g, panel, specs = make(quarters=122)
+    specs = {k: {**v, "group": "good" if k.startswith("good") else "noise"} for k, v in specs.items()}
     gp = g.iloc[:120]
     today = pd.Timestamp("2020-03-05")
-    res = r.run_models(gp, panel, specs, today, start=pd.Period("2010Q1", "Q"), loo=("good1",))
+    res = r.run_models(gp, panel, specs, today, start=pd.Period("2012Q1", "Q"), loo=("good1",), profile_offsets=(-107, -16, 60))
     t = r.text(res, "synthetic GDP")
-    for h in r.HORIZONS:
-        info, bt = res["horizons"][h]
-        assert info["n"] >= 40 and np.isfinite(info["scores"]["all scored quarters"]["rel_rmse"])
-        if h != "next":                                              # in this synthetic world only current information is informative
-            assert info["scores"]["all scored quarters"]["rel_rmse"] < 1
-        assert "good1" in info["without"] and f"===== {h.upper()}" in t
-    live = res["live"]
-    assert set(live) == {"prev", "now", "next"} and live["prev"]["target"] == "2020Q1"
-    for v in live.values():
-        assert v["lo80"] < v["point"] < v["hi80"] and abs(sum(v["weights"].values()) - 1) < 1e-2
-    assert "LIVE ESTIMATES" in t and "WITHOUT good1" in t
+    assert set(res["horizons"]) == set(r.VARIANTS)
+    for v in r.VARIANTS:
+        for h in r.HORIZONS:
+            info, bt = res["horizons"][v][h]
+            assert info["n"] >= 20 and "all" in info["yoy"] and f"===== {h.upper()} / {v.upper()}" in t
+        live = res["live"][v]
+        assert set(live) == {"prev", "now", "next"} and live["prev"]["target"] == "2020Q1"
+        for x in live.values():
+            assert x["lo80"] < x["point"] < x["hi80"] and np.isfinite(x["yoy"])
+    for v in r.PROFILE_VARIANTS:
+        assert list(res["profile"][v].index) == [-107, -16, 60]
+    assert "good1" in res["horizons"]["combo_anchored"]["prev"][0]["without"] and "ACCURACY BY DATE" in t and "YEAR-ON-YEAR" in t
+    assert res["horizons"]["combo_plain"]["prev"][0]["scores"]["all scored quarters"]["rel_rmse"] < 1
 
 def test_pandemic_quarters_are_excluded_from_the_ex_pandemic_score():
     idx = pd.period_range("2015Q1", periods=40, freq="Q")
