@@ -15,6 +15,9 @@ def discover(cfg):
     flows = abs_api.list_dataflows()
     for name, spec in cfg["abs"].items():
         print(f"\n===== [{name}] =====")
+        if spec.get("skip_discover"):
+            print("Labels already confirmed in an earlier discovery run; skipped.")
+            continue
         scan = list(spec.get("scan") or ([spec["dataflow_id"]] if spec.get("dataflow_id") else []))
         if not scan:
             exact = [i for i, n in flows if n.lower() == spec.get("dataflow_name", "").lower()]
@@ -37,7 +40,7 @@ def discover(cfg):
                 print(f"   matching ALL terms {spec['match']}: {len(allm)}")
                 for i in allm[:15]: print("     ALL:", i)
                 print(f"   containing '{spec['match'][0]}': {len(first)}")
-                for i in first[:40]: print("     ", i)
+                for i in first[:60]: print("     ", i)
             except Exception as e:
                 print(f"\n-- flow {flow}: could not scan ({e})")
 
@@ -47,10 +50,18 @@ def run(cfg, ass):
     flows, cache = abs_api.list_dataflows(), {}
     for name, spec in cfg["abs"].items():
         flow = abs_api.resolve_flow(spec, flows)
-        ck = (flow, spec.get("key", "all"))
-        if ck not in cache: cache[ck] = abs_api.fetch_csv(flow, spec.get("key", "all"))
-        url, raw = cache[ck]
-        s, ident = abs_api.select_series(raw, spec["match"], spec["exclude"], spec["freq"])
+        s = None
+        for key in ([spec["key"], "all"] if spec.get("key") else ["all"]):
+            try:
+                if (flow, key) not in cache: cache[(flow, key)] = abs_api.fetch_csv(flow, key)
+                url, raw = cache[(flow, key)]
+                s, ident = abs_api.select_series(raw, spec["match"], spec["exclude"], spec["freq"])
+                break
+            except Exception as e:
+                print(f"[{name}] key '{key}' failed: {e}")
+                err = e
+        if s is None:
+            raise err
         S[name] = s; prov[name] = {**provenance(url, raw), "series": ident, "dataflow": flow}
         archive(name, raw, AR); pins_new = {"flow": flow, "identity": ident}
         checks.append(verify._res(f"{name}: identity matches pinned", name not in pins or pins[name] == pins_new, ident))
