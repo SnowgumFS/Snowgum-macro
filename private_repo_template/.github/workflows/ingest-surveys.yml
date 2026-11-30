@@ -1,0 +1,32 @@
+name: ingest-surveys
+# Parses the survey reports and history files placed in inbox/ and merges them into data/surveys/survey_values.csv.
+# Runs when something is added to inbox/, or manually. The parsing code comes from the PUBLIC snowgum-macro repo; the data stays here.
+on:
+  workflow_dispatch:
+  push:
+    paths: ["inbox/**"]
+permissions:
+  contents: write
+jobs:
+  ingest:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Refuse to run if this repository is public
+        env: {GH_TOKEN: "${{ github.token }}"}
+        run: |
+          priv=$(gh api repos/${{ github.repository }} --jq .private)
+          if [ "$priv" != "true" ]; then echo "This repository is PUBLIC. Survey data must not be stored here. Stopping."; exit 1; fi
+      - uses: actions/checkout@v4
+        with: {repository: SnowgumFS/snowgum-macro, path: code}
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - run: pip install -r code/requirements.txt
+      - name: Ingest
+        env: {PYTHONPATH: code}
+        run: python -m pipeline.surveys ingest inbox | tee ingest_report.txt
+      - name: Save the store and the report
+        run: |
+          git config user.name "snowgum-bot"; git config user.email "bot@users.noreply.github.com"
+          git add data ingest_report.txt
+          git diff --cached --quiet && echo "nothing new" || (git commit -m "Survey store update" && git push)
