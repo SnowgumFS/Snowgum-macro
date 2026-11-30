@@ -53,6 +53,20 @@ def test_late_alarm_is_a_catch_and_not_also_a_false_alarm():
 def test_alarm_far_from_any_episode_is_false_and_unexplained_episode_is_missed():
     assert m.score([P("2001-04")], [P("2020-01")]) == (0, 1, 1)
 
+def test_recent_alarm_is_pending_not_false():
+    # The 0.5 alarm of Oct 2026 cannot be judged yet; an old unexplained alarm can.
+    end = P("2026-10")
+    assert m.score([P("2026-10")], [], end=end) == (0, 0, 0)
+    assert m.score([P("2026-01")], [], end=end) == (0, 0, 1)            # 9 months old: now judged
+    assert m.score([P("2026-02")], [], end=end) == (0, 0, 0)            # 8 months old: still pending
+    assert m.score([], [P("2026-08")], end=end) == (0, 0, 0)            # episode too recent to call missed
+    assert m.score([], [P("2025-01")], end=end) == (0, 1, 0)
+
+def test_threshold_table_lists_pending_alarms():
+    u, ons = synthetic()
+    tab = m.threshold_table(u, ons)
+    assert all("pending" in r and r["caught"] <= len(ons) for r in tab)
+
 def test_alarm_window_edges():
     o = P("2020-01")
     assert m.score([P("2019-10")], [o])[0] == 1 and m.score([P("2019-09")], [o])[0] == 0   # 3 months early ok, 4 not
