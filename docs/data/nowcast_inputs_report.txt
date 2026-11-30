@@ -1,105 +1,120 @@
 NOWCAST INPUT VALIDATION (discovery and data-quality report; nothing here feeds a model yet)
 generated 2026-11-30
-10 of 14 inputs usable in a backtest
+11 of 13 inputs usable
 
 == household_spending
    identity: 7: Household spending | TOT: Total | CUR: Current Price | 20: Seasonally Adjusted | AUS: Australia | M: Monthly | AUD: Australian Dollars
    source frequency M, transform dlog, publication lag 42 days (lag_verified: false)
-   transformed history 2012-08 to 2026-10: 171 obs (~57 quarters), gaps 0, latest is 29 days old
+   raw history 2012-07 to 2026-10; transformed 171 obs (~57 quarters); latest is 29 days old
+   missing periods in the raw series: 0
    transformed range -22.51 to 16.30, mean 0.38, sd 2.53
    latest values: 2026-07 0.97, 2026-08 -0.07, 2026-09 0.55, 2026-10 0.07
-   USABLE in a backtest
-
-== retail_turnover
-   identity: M1: Current Prices | 20: Total | 20: Seasonally Adjusted | AUS: Australia | M: Monthly | AUD: Australian Dollars
-   source frequency M, transform dlog, publication lag 40 days (lag_verified: false)
-   transformed history 1982-05 to 2025-06: 518 obs (~173 quarters), gaps 0, latest is 517 days old
-   transformed range -18.69 to 14.86, mean 0.46, sd 1.57
-   latest values: 2025-03 0.31, 2025-04 0.01, 2025-05 0.50, 2025-06 1.19
-   USABLE in a backtest
+   USABLE in a backtest and live
 
 == goods_exports
    identity: M1: Current Prices | 1000: Goods Credit; Total goods | 20: Seasonally Adjusted | AUS: Australia | M: Monthly | AUD: Australian Dollars
    source frequency M, transform dlog, publication lag 40 days (lag_verified: false)
-   transformed history 1971-08 to 2026-09: 662 obs (~221 quarters), gaps 0, latest is 60 days old
+   raw history 1971-07 to 2026-09; transformed 662 obs (~221 quarters); latest is 60 days old
+   missing periods in the raw series: 0
    transformed range -20.60 to 25.18, mean 0.72, sd 5.27
    latest values: 2026-06 9.38, 2026-07 -3.59, 2026-08 3.08, 2026-09 2.28
-   USABLE in a backtest
+   USABLE in a backtest and live
 
 == goods_imports
-   FAILED: dlog needs strictly positive values
+   identity: M1: Current Prices | 2000: Goods Debit; Total goods | 20: Seasonally Adjusted | AUS: Australia | M: Monthly | AUD: Australian Dollars
+   source frequency M, transform dlog_neg, publication lag 40 days (lag_verified: false)
+   raw history 1971-07 to 2026-09; transformed 662 obs (~221 quarters); latest is 60 days old
+   missing periods in the raw series: 0
+   transformed range -18.30 to 22.03, mean 0.74, sd 5.06
+   latest values: 2026-06 -1.45, 2026-07 -1.96, 2026-08 6.05, 2026-09 -3.34
+   USABLE in a backtest and live
 
 == hours_worked
    identity: M18: Employed Persons - Monthly hours worked in all jobs | 3: Persons | 1599: Total (age) | TOT: Industry Total | 20: Seasonally Adjusted | AUS: Australia | M: Monthly | HR: Hours
    source frequency M, transform dlog, publication lag 25 days (lag_verified: false)
-   transformed history 1978-08 to 2026-10: 579 obs (~193 quarters), gaps 0, latest is 29 days old
+   raw history 1978-07 to 2026-10; transformed 579 obs (~193 quarters); latest is 29 days old
+   missing periods in the raw series: 0
    transformed range -10.99 to 4.07, mean 0.14, sd 0.95
    latest values: 2026-07 -0.70, 2026-08 0.65, 2026-09 0.08, 2026-10 -0.18
-   USABLE in a backtest
+   USABLE in a backtest and live
 
 == unemployment_rate_change
    identity: M13: Unemployment rate | 3: Persons | 1599: Total (age) | 20: Seasonally Adjusted | AUS: Australia | M: Monthly | PCT: Percent
    source frequency M, transform diff, publication lag 25 days (lag_verified: false)
-   transformed history 1978-03 to 2026-10: 584 obs (~195 quarters), gaps 0, latest is 29 days old
+   raw history 1978-02 to 2026-10; transformed 584 obs (~195 quarters); latest is 29 days old
+   missing periods in the raw series: 0
    transformed range -0.82 to 1.10, mean -0.00, sd 0.20
    latest values: 2026-07 0.05, 2026-08 0.17, 2026-09 0.07, 2026-10 0.12
-   USABLE in a backtest
+   USABLE in a backtest and live
 
 == job_vacancies
    identity: M1: Job Vacancies | 7: Private and Public | TOT: All Industries | 20: Seasonally Adjusted | AUS: Australia | Q: Quarterly | NUM: Number
    source frequency Q, transform dlog, publication lag 55 days (lag_verified: false)
-   transformed history 1979Q3 to 2026Q3: 184 obs (~184 quarters), gaps 5, latest is 60 days old
-   transformed range -57.11 to 46.05, mean 1.09, sd 10.07
+   raw history 1979Q2 to 2026Q3; transformed 183 obs (~183 quarters); latest is 60 days old
+   missing periods in the raw series: 5 (2008Q3, 2008Q4, 2009Q1, 2009Q2, 2009Q3)
+   transformed range -57.11 to 46.05, mean 1.22, sd 9.96
    latest values: 2025Q4 0.03, 2026Q1 1.77, 2026Q2 -2.26, 2026Q3 -0.92
-   NOT USABLE YET:  gaps
+   USABLE in a backtest and live
 
 == construction_work_done
    identity: M1: Value of work done | CVM: Chain Volume Measures | 9: Total Sectors | TOT: Total construction | 20: Seasonally Adjusted | AUS: Australia | Q: Quarterly | AUD: Australian Dollars
    source frequency Q, transform dlog, publication lag 62 days (lag_verified: false)
-   transformed history 1986Q4 to 2026Q3: 160 obs (~160 quarters), gaps 0, latest is 60 days old
+   raw history 1986Q3 to 2026Q3; transformed 160 obs (~160 quarters); latest is 60 days old
+   missing periods in the raw series: 0
    transformed range -20.89 to 16.65, mean 0.76, sd 3.98
    latest values: 2025Q4 0.87, 2026Q1 3.94, 2026Q2 -0.07, 2026Q3 0.94
-   USABLE in a backtest
+   USABLE in a backtest and live
 
 == housing_lending
-   FAILED: Series spec matched 0 series (need exactly 1): []
+   identity: FIN_VAL: Value | NEWCOMMITS: New loan commitments | DV8368: Total fixed term loans and revolving credit | TOTDWELL: Total dwellings excluding refinancing | TOT: Total lender type | TOT: Total housing purpose | 20: Seasonally Adjusted | AUS: Australia | Q: Quarterly | AUD: Australian Dollars
+   source frequency Q, transform dlog, publication lag 70 days (lag_verified: false)
+   raw history 2002Q3 to 2026Q3; transformed 96 obs (~96 quarters); latest is 60 days old
+   missing periods in the raw series: 0
+   transformed range -16.86 to 21.33, mean 1.12, sd 6.86
+   latest values: 2025Q4 9.13, 2026Q1 -6.38, 2026Q2 -5.86, 2026Q3 -16.86
+   USABLE in a backtest and live
 
 == yield_slope
    identity: FCMYGBAG10D | Australian Government 10 year bond MINUS FCMYGBAG2D | Australian Government 2 year bond
    source frequency M, transform level, publication lag 3 days (lag_verified: false)
-   transformed history 2013-09 to 2026-10: 158 obs (~53 quarters), gaps 0, latest is 29 days old
+   raw history 2013-09 to 2026-10; transformed 158 obs (~53 quarters); latest is 29 days old
+   missing periods in the raw series: 0
    transformed range -0.04 to 1.62, mean 0.71, sd 0.35
    latest values: 2026-07 0.40, 2026-08 0.44, 2026-09 0.36, 2026-10 0.37
-   USABLE in a backtest
+   USABLE in a backtest and live
 
 == bill_cash_spread
    identity: FIRMMBAB90D | EOD 3-month BABs/NCDs MINUS FIRMMCRTD | Cash Rate Target
    source frequency M, transform level, publication lag 3 days (lag_verified: false)
-   transformed history 2011-01 to 2026-11: 191 obs (~64 quarters), gaps 0, latest is -1 days old
+   raw history 2011-01 to 2026-11; transformed 191 obs (~64 quarters); latest is -1 days old
+   missing periods in the raw series: 0
    transformed range -0.23 to 0.87, mean 0.13, sd 0.18
    latest values: 2026-08 0.16, 2026-09 0.31, 2026-10 0.20, 2026-11 0.10
-   USABLE in a backtest
+   USABLE in a backtest and live
 
 == trade_weighted_index
    identity: FXRTWI | Trade-weighted Index May 1970 = 100
    source frequency M, transform dlog, publication lag 3 days (lag_verified: false)
-   transformed history 2023-02 to 2026-11: 46 obs (~15 quarters), gaps 0, latest is -1 days old
+   raw history 2023-01 to 2026-11; transformed 46 obs (~15 quarters); latest is -1 days old
+   missing periods in the raw series: 0
    transformed range -2.67 to 3.21, mean 0.04, sd 1.30
    latest values: 2026-08 0.81, 2026-09 0.07, 2026-10 -1.50, 2026-11 -2.67
-   NOT USABLE YET: history under 40 quarters
+   NOT USABLE: history under 40 quarters
 
 == commodity_prices_aud
    identity: GRCPAIAD | Commodity prices – A$
    source frequency M, transform dlog, publication lag 10 days (lag_verified: false)
-   transformed history 1982-08 to 2026-10: 531 obs (~177 quarters), gaps 0, latest is 29 days old
+   raw history 1982-07 to 2026-10; transformed 531 obs (~177 quarters); latest is 29 days old
+   missing periods in the raw series: 0
    transformed range -14.96 to 13.06, mean 0.30, sd 3.02
    latest values: 2026-07 1.14, 2026-08 0.09, 2026-09 0.47, 2026-10 -0.28
-   USABLE in a backtest
+   USABLE in a backtest and live
 
 == credit_growth
-   identity: DGFACM | Credit; Total; Monthly growth
-   source frequency M, transform level, publication lag 40 days (lag_verified: false)
-   transformed history 1976-10 to 2019-06: 513 obs (~171 quarters), gaps 0, latest is 2709 days old
-   transformed range -0.50 to 2.90, mean 0.86, sd 0.56
-   latest values: 2019-03 0.20, 2019-04 0.10, 2019-05 0.20, 2019-06 0.10
-   USABLE in a backtest
+   identity: DLCACS | Credit; Total; Seasonally adjusted
+   source frequency M, transform dlog, publication lag 40 days (lag_verified: false)
+   raw history 1976-09 to 2019-06; transformed 513 obs (~171 quarters); latest is 2709 days old
+   missing periods in the raw series: 0
+   transformed range -0.44 to 3.00, mean 0.86, sd 0.58
+   latest values: 2019-03 0.10, 2019-04 0.14, 2019-05 0.02, 2019-06 0.28
+   NOT USABLE: STALE: latest observation is 2709 days old (limit 100); series appears discontinued or not updating
