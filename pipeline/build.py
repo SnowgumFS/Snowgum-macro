@@ -10,6 +10,35 @@ OUT, PIN, AR = pathlib.Path("docs/data/dashboard.json"), pathlib.Path("config/pi
 def xm(p): return p.year + (p.month - 1) / 12
 def xq(p): return p.year + (p.quarter - 1) / 4
 
+def review_text(out, S, sh, inputs):
+    """One plain-text page for a human to eyeball the latest figures, model results and integrity checks."""
+    L = [f"SNOWGUM MACRO REVIEW  (generated {out['generated_at']} UTC)", ""]
+    L += ["LATEST OFFICIAL FIGURES", ""]
+    for name, s in S.items():
+        tail = list(s.items())[-6:]
+        L.append(f"{name}: " + ",  ".join(f"{str(k)[:10]} {v:.2f}" for k, v in tail))
+        L.append(f"    source: {out['sources'][name]['series']}")
+    L += ["", "TAYLOR RULE INPUTS AND RESULT", ""]
+    L.append("inputs: " + ", ".join(f"{k}={v}" for k, v in inputs.items()))
+    kw = dict(rstar=inputs["rstar"], nairu=inputs["nairu"], pi=inputs["pi"], u=inputs["u"], pit=inputs["pit"], okun=inputs["okun"])
+    for rule in ("taylor", "balanced", "inertial"):
+        L.append(f"  {rule:9s}: {models.taylor(rule=rule, cash=inputs['cash'], **kw):.2f}%   (cash rate {inputs['cash']:.2f}%)")
+    unver = [k for k, v in out["taylor"]["assumptions"].items() if not v.get("verified")]
+    L.append("  UNVERIFIED assumptions still in use: " + (", ".join(unver) or "none"))
+    L += ["", "SAHM RULE (monthly: 3-month average, its 12-month low, and the gap)", ""]
+    for p, r in sh.tail(14).iterrows():
+        L.append(f"  {p}   avg {r['avg']:.2f}   low {r['low']:.2f}   sahm {r['sahm']:.2f}")
+    c = out["sahm"]["calibrated"]
+    L.append(f"calibrated threshold {c['thr']:.2f} (near-best range {c['range'][0]:.2f} to {c['range'][1]:.2f}); episodes {c['episodes']}; "
+             f"leave-one-out detected {c['leave_one_out_detected']}; fit {c['params']}")
+    L.append("unemployment needed for next print(s) to reach each threshold (None = cannot):")
+    for t, d in out["sahm"]["trigger_levels"].items():
+        L.append(f"  threshold {t}: " + ", ".join(f"{h}: {('%.2f' % v) if v is not None else 'None'}" for h, v in d.items()))
+    L += ["", "INTEGRITY CHECKS", ""]
+    for ch in out["checks"]:
+        L.append(("PASS  " if ch["ok"] else "FAIL  ") + ch["check"] + "  -  " + str(ch["detail"]))
+    return "\n".join(L) + "\n"
+
 def discover(cfg):
     """Prints, per series spec, the dataflows to scan and the candidate series inside them (recent data only)."""
     flows = abs_api.list_dataflows()
@@ -112,7 +141,8 @@ def run(cfg, ass):
                     "trigger_levels": trig},
            "sources": prov, "checks": checks}
     OUT.parent.mkdir(parents=True, exist_ok=True)
-    OUT.write_text(json.dumps(out, indent=1))
+    OUT.write_text(json.dumps(out, separators=(",", ":")))
+    (OUT.parent / "review.txt").write_text(review_text(out, S, sh, inputs))
     PIN.write_text(json.dumps(pins, indent=1))
     for name, s in S.items():
         (AR / name).mkdir(parents=True, exist_ok=True)
