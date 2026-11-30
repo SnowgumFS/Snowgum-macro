@@ -73,6 +73,30 @@ def gap_periods(raw, freq):
     full = pd.period_range(raw.index[0], raw.index[-1], freq=freq)
     return [str(p) for p in full.difference(raw.index)]
 
+def assess(raw, s, spec, today):
+    """(usable, reasons, age_days) for one loaded input. Used by the report and by the nowcast run."""
+    last = raw.index[-1]; age = (today - last.to_timestamp(how="end")).days
+    qh = len(s) / (3 if spec["freq"] == "M" else 1)
+    need = spec.get("min_quarters", MIN_Q_HISTORY)
+    why = []
+    if qh < need: why.append(f"history under {need} quarters")
+    if age > MAX_AGE[spec["freq"]]: why.append(f"STALE: latest observation is {age} days old (limit {MAX_AGE[spec['freq']]}); series appears discontinued or not updating")
+    if any(g >= str(last - 8) for g in gap_periods(raw, spec["freq"])): why.append("gap in the last 8 periods")
+    return not why, why, age
+
+def rba_diagnostic(url, series_id):
+    """For a stale RBA series: what the table itself says about its last dates (helps tell 'discontinued' from 'parse problem')."""
+    import csv as _csv
+    from .http import get
+    rows = list(_csv.reader(io.StringIO(get(url).content.decode("utf-8-sig", errors="replace"))))
+    ids = next(r for r in rows if r and r[0].strip() == "Series ID"); j = [c.strip() for c in ids].index(series_id)
+    start = rows.index(ids) + 1
+    data = [r for r in rows[start:] if r and r[0].strip()]
+    nonempty = [r for r in data if len(r) > j and r[j].strip() not in ("", "n/a")]
+    meta = {r[0].strip(): r[j].strip() for r in rows[:start] if r and len(r) > j and r[0].strip() in ("Title", "Description", "Frequency", "Units", "Source", "Publication date", "Series ID")}
+    return (f"   TABLE DIAGNOSTIC for {series_id}: table's last row date {data[-1][0]}; this series' last non-empty value {nonempty[-1][0]} = {nonempty[-1][j]}; "
+            f"table has {len(data)} rows; column metadata {meta}")
+
 def report(rows, today):
     L = ["NOWCAST INPUT VALIDATION (discovery and data-quality report; nothing here feeds a model yet)", f"generated {today.date()}", ""]
     ok = 0
@@ -81,15 +105,8 @@ def report(rows, today):
         if err:
             L.append(f"   FAILED: {err}"); L.append(""); continue
         gaps = gap_periods(raw, spec["freq"])
-        last = raw.index[-1]; age = (today - last.to_timestamp(how="end")).days
+        usable, why, age = assess(raw, s, spec, today)
         qh = len(s) / (3 if spec["freq"] == "M" else 1)
-        why = []
-        if qh < MIN_Q_HISTORY: why.append(f"history under {MIN_Q_HISTORY} quarters" if "min_quarters" not in spec else None)
-        if "min_quarters" in spec and qh < spec["min_quarters"]: why.append(f"history under its minimum of {spec['min_quarters']} quarters")
-        if age > MAX_AGE[spec["freq"]]: why.append(f"STALE: latest observation is {age} days old (limit {MAX_AGE[spec['freq']]}); series appears discontinued or not updating")
-        if any(g >= str(last - 8) for g in gaps): why.append("gap in the last 8 periods")
-        why = [w for w in why if w]
-        usable = not why
         ok += usable
         L += [f"   identity: {ident}", f"   source frequency {spec['freq']}, transform {spec['transform']}, publication lag {spec['lag_days']} days (lag_verified: false)",
               f"   raw history {raw.index[0]} to {raw.index[-1]}; transformed {len(s)} obs (~{qh:.0f} quarters); latest is {age} days old",
@@ -97,6 +114,11 @@ def report(rows, today):
               f"   transformed range {s.min():.2f} to {s.max():.2f}, mean {s.mean():.2f}, sd {s.std():.2f}",
               f"   latest values: " + ", ".join(f"{p} {v:.2f}" for p, v in s.tail(4).items()),
               f"   {'USABLE in a backtest and live' if usable else 'NOT USABLE: ' + '; '.join(why)}", ""]
+        if not usable and spec.get("url") and any("STALE" in w for w in why):
+            try:
+                L.insert(len(L) - 1, rba_diagnostic(spec["url"], spec["series"][0][0]))
+            except Exception as e:
+                L.insert(len(L) - 1, f"   (table diagnostic failed: {str(e)[:120]})")
     L.insert(2, f"{ok} of {len(rows)} inputs usable")
     return "\n".join(L)
 
