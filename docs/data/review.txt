@@ -1,4 +1,4 @@
-SNOWGUM MACRO REVIEW  (generated 2026-11-30T05:39+00:00 UTC)
+SNOWGUM MACRO REVIEW  (generated 2026-11-30T05:47+00:00 UTC)
 
 LATEST OFFICIAL FIGURES
 
@@ -35,11 +35,25 @@ SAHM RULE (monthly: 3-month average, its 12-month low, and the gap)
   2026-08   avg 4.54   low 4.16   sahm 0.38
   2026-09   avg 4.64   low 4.16   sahm 0.48
   2026-10   avg 4.76   low 4.16   sahm 0.60
-calibrated threshold 0.80 (near-best range 0.55 to 1.20); episodes 5; leave-one-out detected 2; fit {'k': 1.0, 'lb': 6.0, 'misses': 1.0, 'false': 3.0}
+calibrated threshold (standard 3-month vs 12-month definition): 1.00; near-best range 0.60 to 1.15; episodes 5; leave-one-out caught 4 of 5; fit: 1 missed, 3 false alarms
+episodes used: GDP technical recessions ['1981-10', '1982-07', '1991-01', '2020-01']; unemployment surges ['1981-10', '1989-12', '2008-08', '2020-02']; merged ['1981-10', '1989-12', '1991-01', '2008-08', '2020-01']
+what each threshold would have done (standard definition): caught / missed / false alarms
+  0.30: 4 / 1 / 8   alarms at 1981-09, 1986-09, 1990-03, 1996-09, 2001-02, 2008-12, 2013-03, 2014-07, 2020-04, 2023-12, 2025-09
+  0.40: 4 / 1 / 7   alarms at 1981-12, 1986-09, 1990-04, 2001-04, 2009-01, 2013-04, 2014-07, 2020-04, 2023-12, 2026-09
+  0.50: 4 / 1 / 8   alarms at 1982-02, 1986-11, 1990-06, 2001-04, 2009-01, 2013-06, 2014-11, 2020-05, 2026-10
+  0.60: 4 / 1 / 4   alarms at 1982-03, 1990-06, 2001-05, 2009-02, 2020-05
+  0.70: 4 / 1 / 4   alarms at 1982-04, 1990-07, 2001-05, 2009-02, 2020-05
+  0.75: 4 / 1 / 4   alarms at 1982-04, 1990-07, 2001-06, 2009-02, 2020-05
+  0.80: 4 / 1 / 4   alarms at 1982-04, 1990-07, 2001-06, 2009-02, 2020-05
+  0.90: 4 / 1 / 5   alarms at 1982-05, 1990-08, 1992-12, 2001-07, 2009-03, 2020-05
+  1.00: 4 / 1 / 3   alarms at 1982-06, 1990-08, 2009-03, 2020-05
+  1.10: 4 / 1 / 4   alarms at 1982-07, 1990-08, 1992-07, 2009-03, 2020-06
+  1.20: 3 / 2 / 4   alarms at 1982-08, 1990-09, 1992-07, 2009-03, 2020-06
+sensitivity only: best over other smoothing/lookback choices = {'k': 1.0, 'lb': 18.0, 'thr': 1.05, 'hits': 4.0, 'misses': 1.0, 'false': 3.0, 'loss': 6.0}; leave-one-out caught 2
 unemployment needed for next print(s) to reach each threshold (None = cannot):
   threshold 0.5: h1: 4.38, h2: 4.56, h3: 4.66
   threshold 0.75: h1: 5.13, h2: 4.94, h3: 4.91
-  threshold 0.8: h1: 5.28, h2: 5.01, h3: 4.96
+  threshold 1.0: h1: 5.88, h2: 5.31, h3: 5.16
 
 INTEGRITY CHECKS
 
