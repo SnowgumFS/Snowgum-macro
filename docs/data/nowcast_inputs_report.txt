@@ -118,3 +118,4 @@ generated 2026-11-30
    transformed range -0.44 to 3.00, mean 0.86, sd 0.58
    latest values: 2019-03 0.10, 2019-04 0.14, 2019-05 0.02, 2019-06 0.28
    NOT USABLE: STALE: latest observation is 2709 days old (limit 100); series appears discontinued or not updating
+   TABLE DIAGNOSTIC for DLCACS: table's last row date 31/10/2026; this series' last non-empty value 30/06/2019 = 2938.6; table has 602 rows; column metadata {'Title': 'Credit; Total; Seasonally adjusted', 'Description': 'Credit; Total; Seasonally adjusted – Includes securitisations – For series breaks see Series Breaks', 'Frequency': 'Monthly', 'Units': '$ billion', 'Source': 'RBA', 'Publication date': '30-Nov-2026', 'Series ID': 'DLCACS'}
