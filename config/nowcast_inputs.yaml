@@ -69,7 +69,7 @@ abs:
     transform: dlog
     # Annotation supplied by Snowgum on 2026-12-01 (not verified by the pipeline): the 2026Q3 fall of about 17% reflects a
     # material change in tax settings announced in the federal budget. It is a genuine policy shock, not a data error.
-    note: "2026Q3 fall reflects a federal budget tax-setting change (genuine, per Snowgum 2026-12-01; not independently verified)"
+    note: "Policy context (verified, ATO page last updated 29 Jun 2026, QC 107304): announced in the 12 May 2026 Federal Budget and now law, negative gearing limited to new builds and the 50% CGT discount replaced by cost-base indexation with a 30% minimum tax rate, both from 1 Jul 2027; properties held at 7:30pm AEST 12 May 2026 are exempt from the negative gearing change. That the policy caused the 2026Q3 fall in commitments is NOT established by that page; treat as a plausible, unconfirmed driver."
   # --- Added 2026-12-01 from the ABS flows listed in docs/data/candidate_series.txt. Labels below use the exact dimension codes
   # shown there. Group "investment" lets the factor model treat leading construction/capex signals as their own block.
   # capex_expected_short was dropped 2026-12-01: validation showed the ABS publishes short-term expected capex only as 10: Original
