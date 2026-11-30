@@ -20,16 +20,18 @@ def transform(s, how):
         return s.dropna()
     raise ValueError(f"unknown transform {how}")
 
-def monthly_mean(s):
-    """Monthly average of a daily series. The latest month is dropped unless the series reaches its last days."""
+def monthly_mean(s, today=None):
+    """Monthly average of a daily series. The latest month is dropped unless it is finished (when `today` is given) and the
+    series reaches its last days. A month still in progress is never treated as complete."""
     s = s.copy(); s.index = pd.to_datetime(s.index)
     m = s.groupby(s.index.to_period("M")).mean()
     last = s.index[-1]
-    if last.day < calendar.monthrange(last.year, last.month)[1] - 4:
+    in_progress = today is not None and pd.Timestamp(today).to_period("M") <= last.to_period("M")
+    if in_progress or last.day < calendar.monthrange(last.year, last.month)[1] - 4:
         m = m.iloc[:-1]
     return m
 
-def fetch_rba(spec):
+def fetch_rba(spec, today=None):
     parts = []
     for sid, title in spec["series"]:
         _, s, ident = rba.fetch_series(spec["url"], sid, title)
@@ -41,7 +43,7 @@ def fetch_rba(spec):
         s = (a - b).dropna()
     else:
         raise ValueError(spec["op"])
-    s = monthly_mean(s) if spec.get("freq", "D") != "M" else s.set_axis(pd.PeriodIndex(pd.to_datetime(s.index), freq="M"))
+    s = monthly_mean(s, today) if spec.get("freq", "D") != "M" else s.set_axis(pd.PeriodIndex(pd.to_datetime(s.index), freq="M"))
     return s, " MINUS ".join(i for _, i in parts)
 
 def load(cfg, today=None):
@@ -56,15 +58,15 @@ def load(cfg, today=None):
             panel[name] = transform(s, spec["transform"]); specs[name] = spec
             rows.append((name, ident, s, panel[name], spec, None))
         except Exception as e:
-            rows.append((name, None, None, None, spec, str(e)[:300]))
+            rows.append((name, None, None, None, spec, str(e)[:2500]))
     for name, spec in cfg["rba"].items():
         try:
-            s, ident = fetch_rba(spec)
+            s, ident = fetch_rba(spec, today)
             sp = {**spec, "freq": "M"}
             panel[name] = transform(s, spec["transform"]); specs[name] = sp
             rows.append((name, ident, s, panel[name], sp, None))
         except Exception as e:
-            rows.append((name, None, None, None, spec, str(e)[:300]))
+            rows.append((name, None, None, None, spec, str(e)[:2500]))
     return panel, specs, rows, today
 
 MAX_AGE = {"M": 100, "Q": 160}      # days since the end of the latest period; beyond this a series is not live
@@ -84,7 +86,20 @@ def assess(raw, s, spec, today):
     if any(g >= str(last - 8) for g in gap_periods(raw, spec["freq"])): why.append("gap in the last 8 periods")
     return not why, why, age
 
-def rba_diagnostic(url, series_id):
+def live_alternatives(rows, start, data, hint, limit=15):
+    """Series in the same table that are still updating and whose title or description mentions `hint`."""
+    meta = {r[0].strip(): r for r in rows[:start] if r and r[0].strip()}
+    titles, descs, units, ids = meta.get("Title", []), meta.get("Description", []), meta.get("Units", []), meta.get("Series ID", [])
+    out = []
+    for j in range(1, len(ids)):
+        txt = ((titles[j] if j < len(titles) else "") + " " + (descs[j] if j < len(descs) else "")).lower()
+        if hint.lower() not in txt: continue
+        live = [r[0] for r in data if len(r) > j and r[j].strip() not in ("", "n/a")]
+        if live and live[-1] == data[-1][0]:
+            out.append(f"{ids[j].strip()} = {titles[j].strip()} [{units[j].strip() if j < len(units) else ''}] last {live[-1]}")
+    return out[:limit]
+
+def rba_diagnostic(url, series_id, hint="credit"):
     """For a stale RBA series: what the table itself says about its last dates (helps tell 'discontinued' from 'parse problem')."""
     import csv as _csv
     from .http import get
@@ -94,8 +109,20 @@ def rba_diagnostic(url, series_id):
     data = [r for r in rows[start:] if r and r[0].strip()]
     nonempty = [r for r in data if len(r) > j and r[j].strip() not in ("", "n/a")]
     meta = {r[0].strip(): r[j].strip() for r in rows[:start] if r and len(r) > j and r[0].strip() in ("Title", "Description", "Frequency", "Units", "Source", "Publication date", "Series ID")}
+    alt = live_alternatives(rows, start, data, hint)
     return (f"   TABLE DIAGNOSTIC for {series_id}: table's last row date {data[-1][0]}; this series' last non-empty value {nonempty[-1][0]} = {nonempty[-1][j]}; "
-            f"table has {len(data)} rows; column metadata {meta}")
+            f"table has {len(data)} rows; column metadata {meta}\n"
+            f"   STILL-UPDATING series in this table mentioning '{hint}' ({len(alt)} shown): " + "; ".join(alt))
+
+def extreme_latest(s, z=3.0):
+    """A note when the newest value is the largest or smallest in the whole history, or beyond z standard deviations.
+    It does not exclude anything: it tells a human to check for a partial period, revision or genuine shock."""
+    if len(s) < 20 or not s.std(): return ""
+    v, zz = s.iloc[-1], (s.iloc[-1] - s.mean()) / s.std()
+    if v == s.max() and len(s) > 1: return f"latest value {v:.2f} is the HIGHEST in the whole history ({zz:+.1f} sd); check it is a complete, unrevised period before relying on it"
+    if v == s.min(): return f"latest value {v:.2f} is the LOWEST in the whole history ({zz:+.1f} sd); check it is a complete, unrevised period before relying on it"
+    if abs(zz) > z: return f"latest value {v:.2f} is {zz:+.1f} sd from the mean; check it before relying on it"
+    return ""
 
 def report(rows, today):
     L = ["NOWCAST INPUT VALIDATION (discovery and data-quality report; nothing here feeds a model yet)", f"generated {today.date()}", ""]
@@ -114,6 +141,8 @@ def report(rows, today):
               f"   transformed range {s.min():.2f} to {s.max():.2f}, mean {s.mean():.2f}, sd {s.std():.2f}",
               f"   latest values: " + ", ".join(f"{p} {v:.2f}" for p, v in s.tail(4).items()),
               f"   {'USABLE in a backtest and live' if usable else 'NOT USABLE: ' + '; '.join(why)}", ""]
+        edge = extreme_latest(s)
+        if edge: L.insert(len(L) - 1, f"   WATCH: {edge}")
         if not usable and spec.get("url") and any("STALE" in w for w in why):
             try:
                 L.insert(len(L) - 1, rba_diagnostic(spec["url"], spec["series"][0][0]))
