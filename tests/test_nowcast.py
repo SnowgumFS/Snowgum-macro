@@ -109,3 +109,63 @@ def test_live_nowcast_for_an_unpublished_quarter_uses_only_data_published_by_tod
     for v in panel3.values(): v.loc[v.index == pd.Period("2020-01", "M")] = 999.0     # January IS published by today, so it must matter
     c = n.live_nowcast(gp, panel3, specs, t, today)
     assert c["point"] != pytest.approx(a["point"])
+
+
+def test_publication_age_of_gdp_by_horizon():
+    t = pd.Period("2015Q3", "Q")
+    assert n.gdp_age(60, t) == 1 and n.gdp_age(-16, t) == 1 and n.gdp_age(-107, t) == 2
+    assert n.gdp_age(-31, t) == 2 and n.gdp_age(-27, t) == 1        # GDP for the last quarter is out 63 days after it ends, i.e. 28 days before this quarter ends
+
+def test_anchor_uses_only_published_quarters():
+    g = pd.Series(np.arange(30, dtype=float), index=pd.period_range("2010Q1", periods=30, freq="Q"))
+    A = n.anchor_series(g, 2, window=4)
+    t = pd.Period("2015Q1", "Q")                               # k=2: mean of quarters t-5..t-2
+    assert A[t] == pytest.approx(np.mean([g[t - j] for j in range(2, 6)]))
+    assert np.isnan(A[g.index[3]])                             # not enough history yet
+
+def test_anchor_removes_a_regime_shift_bias_that_plain_model_keeps():
+    g, panel, specs = make(quarters=120, noise=0.3)
+    g = g.copy(); g.iloc[80:] = g.iloc[80:] - 1.0               # GDP growth steps down by a full point, indicators do not
+    plain = n.backtest(g, panel, specs, "prev", start=pd.Period("2012Q1", "Q"))
+    anch = n.backtest(g, panel, specs, "prev", start=pd.Period("2012Q1", "Q"), anchor=12)
+    late = lambda b: b[b.index >= pd.Period("2013Q1", "Q")]
+    assert abs(late(anch)["model"] - late(anch)["actual"]).mean() < abs(late(plain)["model"] - late(plain)["actual"]).mean()
+
+
+def _with_groups(specs):
+    return {k: {**v, "group": "good" if k.startswith("good") else "noise"} for k, v in specs.items()}
+
+def test_factor_and_ridge_beat_the_benchmark_on_informative_indicators():
+    g, panel, specs = make(); specs = _with_groups(specs)
+    for method in ("factor", "ridge"):
+        sc = n.score(n.backtest(g, panel, specs, "prev", start=pd.Period("2005Q1", "Q"), method=method))
+        assert sc["rel_rmse"] < 0.8 and sc["corr"] > 0.6, (method, sc)
+
+def test_factor_method_has_no_look_ahead():
+    g, panel, specs = make(); specs = _with_groups(specs)
+    X = n.quarter_features(panel, specs, "prev"); t = g.index[90]
+    groups = {k: v["group"] for k, v in specs.items()}
+    base = n.nowcast_one(g, X, t, method="factor", groups=groups)[0]
+    g2 = g.copy(); g2[g2.index >= t] = 999.0
+    X2 = X.copy(); X2.loc[X2.index > t] = 999.0
+    assert n.nowcast_one(g2, X2, t, method="factor", groups=groups)[0] == pytest.approx(base)
+
+def test_compound_and_yoy_table():
+    assert n.compound([1, 1, 1, 1]) == pytest.approx((1.01 ** 4 - 1) * 100)
+    g = pd.Series(np.full(20, 0.5), index=pd.period_range("2015Q1", periods=20, freq="Q"))
+    bt = pd.DataFrame({"actual": g, "model": g + 0.2, "bench": 0.5, "bench_roll": 0.5, "n_ind": 3, "weights": [{}] * 20}).iloc[8:]
+    y = n.yoy_table(g, bt)
+    assert (y["actual"] - n.compound([0.5] * 4)).abs().max() < 1e-9
+    # a +0.2 error in the latest quarter moves year-on-year growth by about +0.2 (it enters once), not by four times that
+    assert (y["model"] - y["actual"]).mean() == pytest.approx(0.2, abs=0.01)
+
+def test_yoy_for_next_horizon_uses_the_intermediate_nowcast():
+    g = pd.Series(np.full(20, 0.5), index=pd.period_range("2015Q1", periods=20, freq="Q"))
+    mk = lambda m: pd.DataFrame({"actual": g, "model": g + m, "bench": 0.5, "bench_roll": 0.5, "n_ind": 3, "weights": [{}] * 20}).iloc[8:]
+    y = n.yoy_table(g, mk(0.4), bt_now=mk(0.1), age=2)
+    assert (y["model"] - y["actual"]).mean() == pytest.approx(0.5, abs=0.02)             # 0.4 for quarter t plus 0.1 for quarter t-1
+
+def test_error_profile_improves_as_the_quarter_end_approaches():
+    g, panel, specs = make(noise=0.2)
+    pr = n.profile(g, panel, specs, offsets=(-107, -16, 60), start=pd.Period("2008Q1", "Q"), anchor=12)
+    assert pr["rmse"].iloc[0] > pr["rmse"].iloc[1] > pr["rmse"].iloc[2]
