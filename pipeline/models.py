@@ -82,16 +82,20 @@ def merge_episodes(onsets, window=24):
             kept.append(o)
     return kept
 
-def score(al, ons, lead=3, lag=9):
+def score(al, ons, lead=3, lag=9, end=None):
     """An alarm 'explains' an episode if it fires from `lead` months before to `lag` months after the onset.
-    The SAME window decides both a catch and whether an alarm is false."""
+    The SAME window decides both a catch and whether an alarm is false.
+    `end` is the last data month. An alarm fewer than `lag` months old, or an episode that began fewer than
+    `lag` months ago, cannot be judged yet, so it is left out of the false-alarm and missed counts."""
     explained = lambda a, o: -lead <= (a - o).n <= lag
+    pending = lambda p: end is not None and (end - p).n < lag
     det = [any(explained(a, o) for a in al) for o in ons]
-    false = sum(not any(explained(a, o) for o in ons) for a in al)
-    return sum(det), len(ons) - sum(det), false
+    missed = sum((not d) and not pending(o) for d, o in zip(det, ons))
+    false = sum((not any(explained(a, o) for o in ons)) and not pending(a) for a in al)
+    return sum(det), missed, false
 
 def calibrate(u, onsets, ks=(1, 2, 3), lbs=(6, 9, 12, 15, 18), thrs=np.arange(0.3, 1.25, 0.05),
-              w_miss=3.0, w_false=1.0, **kw):
+              w_miss=3.0, w_false=1.0, end=None, **kw):
     """Grid-search smoothing, lookback and threshold. Reports the best rule, the near-best threshold range,
     and a leave-one-episode-out test of whether the fitted rule would have caught each held-out episode."""
     grid = []
@@ -100,11 +104,11 @@ def calibrate(u, onsets, ks=(1, 2, 3), lbs=(6, 9, 12, 15, 18), thrs=np.arange(0.
         for t in thrs:
             grid.append((k, lb, round(float(t), 2), alarms(s, t)))
     def loss(al, ons):
-        _, m, f = score(al, ons)
+        _, m, f = score(al, ons, end=end)
         return w_miss * m + w_false * f
     rows = []
     for k, lb, t, al in grid:
-        h, m, f = score(al, onsets)
+        h, m, f = score(al, onsets, end=end)
         rows.append(dict(k=k, lb=lb, thr=t, hits=h, misses=m, false=f, loss=w_miss * m + w_false * f))
     res = pd.DataFrame(rows)
     ties = res[res["loss"] == res["loss"].min()].sort_values(["k", "lb", "thr"])
@@ -121,11 +125,13 @@ def calibrate(u, onsets, ks=(1, 2, 3), lbs=(6, 9, 12, 15, 18), thrs=np.arange(0.
                 n_episodes=len(onsets), loeo_detected=caught, table=res)
 
 def threshold_table(u, onsets, thrs=(0.3, 0.4, 0.5, 0.6, 0.7, 0.75, 0.8, 0.9, 1.0, 1.1, 1.2), k=3, lb=12, **kw):
-    """For the standard definition only: what each threshold would have done historically."""
+    """For the standard definition only: what each threshold would have done historically.
+    Alarms too recent to judge are listed as pending, not counted as false."""
     s = sahm(u, k, lb, **kw)
-    out = []
+    end, out = u.index[-1], []
     for t in thrs:
         al = alarms(s, t)
-        h, m, f = score(al, onsets)
-        out.append(dict(thr=t, caught=h, missed=m, false_alarms=f, alarms=[str(a) for a in al]))
+        h, m, f = score(al, onsets, end=end)
+        out.append(dict(thr=t, caught=h, missed=m, false_alarms=f, alarms=[str(a) for a in al],
+                        pending=[str(a) for a in al if (end - a).n < 9]))
     return out
