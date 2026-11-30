@@ -1,0 +1,188 @@
+{
+ "today": "2026-11-30",
+ "inputs": [
+  "bill_cash_spread",
+  "commodity_prices_aud",
+  "construction_work_done",
+  "goods_exports",
+  "goods_imports",
+  "hours_worked",
+  "household_spending",
+  "housing_lending",
+  "job_vacancies",
+  "unemployment_rate_change",
+  "yield_slope"
+ ],
+ "live": {
+  "prev": {
+   "target": "2026Q3",
+   "point": 0.6,
+   "lo80": 0.134,
+   "hi80": 0.767,
+   "n_errors": 32,
+   "off_days": 61,
+   "weights": {
+    "hours_worked": 0.17,
+    "household_spending": 0.156,
+    "job_vacancies": 0.129,
+    "commodity_prices_aud": 0.073,
+    "goods_imports": 0.072,
+    "unemployment_rate_change": 0.072,
+    "goods_exports": 0.069,
+    "yield_slope": 0.067,
+    "housing_lending": 0.065,
+    "bill_cash_spread": 0.064,
+    "construction_work_done": 0.062
+   }
+  },
+  "now": {
+   "target": "2026Q4",
+   "point": 0.656,
+   "lo80": 0.145,
+   "hi80": 0.844,
+   "n_errors": 32,
+   "off_days": -31,
+   "weights": {
+    "yield_slope": 0.106,
+    "housing_lending": 0.105,
+    "goods_imports": 0.103,
+    "construction_work_done": 0.103,
+    "bill_cash_spread": 0.102,
+    "goods_exports": 0.102,
+    "commodity_prices_aud": 0.101,
+    "job_vacancies": 0.086,
+    "unemployment_rate_change": 0.075,
+    "hours_worked": 0.074,
+    "household_spending": 0.044
+   }
+  },
+  "next": {
+   "target": "2027Q1",
+   "point": 0.668,
+   "lo80": 0.157,
+   "hi80": 0.938,
+   "n_errors": 32,
+   "off_days": -121,
+   "weights": {
+    "job_vacancies": 0.099,
+    "unemployment_rate_change": 0.098,
+    "goods_imports": 0.097,
+    "construction_work_done": 0.097,
+    "commodity_prices_aud": 0.095,
+    "hours_worked": 0.095,
+    "goods_exports": 0.09,
+    "housing_lending": 0.09,
+    "bill_cash_spread": 0.086,
+    "yield_slope": 0.083,
+    "household_spending": 0.069
+   }
+  }
+ },
+ "scores": {
+  "prev": {
+   "all scored quarters": {
+    "n": 106,
+    "rmse": 0.9187134680220144,
+    "rmse_bench": 1.0217888771874455,
+    "rel_rmse": 0.8991225961970204,
+    "mae": 0.48109341894472163,
+    "oos_r2": 0.15495777034304759,
+    "corr": 0.6650826371352437,
+    "dm_stat": 2.2655112802456605,
+    "dm_p": 0.025533546724264555
+   },
+   "excluding 2020Q1-2021Q4 (pandemic)": {
+    "n": 98,
+    "rmse": 0.4120652517022509,
+    "rmse_bench": 0.45966672285128773,
+    "rel_rmse": 0.8964435126959648,
+    "mae": 0.3329867189445999,
+    "oos_r2": 0.00924822047506646,
+    "corr": 0.3009341877423822,
+    "dm_stat": 3.024574210172285,
+    "dm_p": 0.003186634180916137
+   },
+   "2012Q3 onward (household-spending era)": {
+    "n": 56,
+    "rmse": 1.1773510848583029,
+    "rmse_bench": 1.3223169841809885,
+    "rel_rmse": 0.8903697819381228,
+    "mae": 0.5604054685553895,
+    "oos_r2": 0.16573415675401193,
+    "corr": 0.7609681197302741,
+    "dm_stat": 2.2163833131509123,
+    "dm_p": 0.030820159596809393
+   }
+  },
+  "now": {
+   "all scored quarters": {
+    "n": 106,
+    "rmse": 0.9799222159327928,
+    "rmse_bench": 1.0217888771874455,
+    "rel_rmse": 0.9590261137213649,
+    "mae": 0.5073688069468781,
+    "oos_r2": 0.038605896699985376,
+    "corr": 0.3686180942282087,
+    "dm_stat": 1.4500445316289217,
+    "dm_p": 0.1500266436947637
+   },
+   "excluding 2020Q1-2021Q4 (pandemic)": {
+    "n": 98,
+    "rmse": 0.42564282053417124,
+    "rmse_bench": 0.45966672285128773,
+    "rel_rmse": 0.9259813673131088,
+    "mae": 0.34111611092046124,
+    "oos_r2": -0.05711807680418857,
+    "corr": 0.179957128001276,
+    "dm_stat": 2.696924208046724,
+    "dm_p": 0.00825281616060658
+   },
+   "2012Q3 onward (household-spending era)": {
+    "n": 56,
+    "rmse": 1.2645696776496276,
+    "rmse_bench": 1.3223169841809885,
+    "rel_rmse": 0.9563286963548092,
+    "mae": 0.6098375081728081,
+    "oos_r2": 0.03755036056415362,
+    "corr": 0.49143298847032046,
+    "dm_stat": 1.38528267241882,
+    "dm_p": 0.1715588897500253
+   }
+  },
+  "next": {
+   "all scored quarters": {
+    "n": 106,
+    "rmse": 1.014165351952014,
+    "rmse_bench": 1.0217888771874455,
+    "rel_rmse": 0.9925390406906602,
+    "mae": 0.5124871282818033,
+    "oos_r2": -0.029759447304463116,
+    "corr": -0.06421611362365615,
+    "dm_stat": 0.6171974375371376,
+    "dm_p": 0.5384406266743189
+   },
+   "excluding 2020Q1-2021Q4 (pandemic)": {
+    "n": 98,
+    "rmse": 0.43096902172953616,
+    "rmse_bench": 0.45966672285128773,
+    "rel_rmse": 0.9375684605930547,
+    "mae": 0.338058846804733,
+    "oos_r2": -0.0837396990325956,
+    "corr": 0.10098716367929025,
+    "dm_stat": 3.3226508989827965,
+    "dm_p": 0.0012585028835809808
+   },
+   "2012Q3 onward (household-spending era)": {
+    "n": 56,
+    "rmse": 1.3114156105152515,
+    "rmse_bench": 1.3223169841809885,
+    "rel_rmse": 0.9917558544614103,
+    "mae": 0.6260494405122596,
+    "oos_r2": -0.03507825342539439,
+    "corr": -0.1608111484602906,
+    "dm_stat": 0.6144450399003679,
+    "dm_p": 0.54145487988096
+   }
+  }
+ }
+}

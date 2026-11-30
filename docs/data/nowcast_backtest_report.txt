@@ -1,0 +1,76 @@
+GDP NOWCAST: FIRST BACKTEST AND LIVE ESTIMATES (for review; not shown on the public dashboard)
+run date 2026-11-30
+target: M2: Chain volume measures - Percentage changes | GPM: Gross domestic product | 20: Seasonally Adjusted | AUS: Australia | Q: Quarterly | PCT: Percent
+inputs used (11): bill_cash_spread, commodity_prices_aud, construction_work_done, goods_exports, goods_imports, hours_worked, household_spending, housing_lending, job_vacancies, unemployment_rate_change, yield_slope
+Method: one-variable bridge regressions on quarterly averages of each input's PUBLISHED months, combined with inverse-error weights chosen inside each training window. Expanding window, pseudo-real-time with publication lags (lags unverified), final-vintage data. Benchmark is the historical mean of GDP growth.
+
+===== PREV: previous quarter (as-of 60 days after quarter end)  (106 scored quarters)
+  all scored quarters: n 106, RMSE 0.92 vs benchmark 1.02 (ratio 0.90), MAE 0.48, out-of-sample R2 0.15, corr 0.67, DM p 0.026
+  excluding 2020Q1-2021Q4 (pandemic): n 98, RMSE 0.41 vs benchmark 0.46 (ratio 0.90), MAE 0.33, out-of-sample R2 0.01, corr 0.30, DM p 0.003
+  2012Q3 onward (household-spending era): n 56, RMSE 1.18 vs benchmark 1.32 (ratio 0.89), MAE 0.56, out-of-sample R2 0.17, corr 0.76, DM p 0.031
+  WITHOUT household_spending: RMSE 0.92 (ratio 0.90), R2 0.16
+  WITHOUT household_spending, excluding pandemic: RMSE 0.41 (ratio 0.90), R2 0.00
+  average weight by input: hours_worked 0.144, goods_imports 0.129, goods_exports 0.124, unemployment_rate_change 0.124, commodity_prices_aud 0.123, job_vacancies 0.117, construction_work_done 0.116, housing_lending 0.066, household_spending 0.026, bill_cash_spread 0.021, yield_slope 0.01
+  latest scored quarters (quarter, actual, model, benchmark):
+    2023Q3  actual  0.40  model  0.60  benchmark  0.84
+    2023Q4  actual  0.00  model  0.47  benchmark  0.83
+    2024Q1  actual  0.30  model  0.75  benchmark  0.83
+    2024Q2  actual  0.20  model  0.53  benchmark  0.83
+    2024Q3  actual  0.30  model  0.65  benchmark  0.83
+    2024Q4  actual  0.40  model  0.80  benchmark  0.82
+    2025Q1  actual  0.40  model  0.53  benchmark  0.82
+    2025Q2  actual  0.80  model  0.66  benchmark  0.82
+    2025Q3  actual  0.50  model  0.67  benchmark  0.82
+    2025Q4  actual  0.90  model  0.76  benchmark  0.82
+    2026Q1  actual  0.30  model  0.73  benchmark  0.82
+    2026Q2  actual  0.40  model  0.60  benchmark  0.82
+
+===== NOW: current quarter (about 75 days in)  (106 scored quarters)
+  all scored quarters: n 106, RMSE 0.98 vs benchmark 1.02 (ratio 0.96), MAE 0.51, out-of-sample R2 0.04, corr 0.37, DM p 0.150
+  excluding 2020Q1-2021Q4 (pandemic): n 98, RMSE 0.43 vs benchmark 0.46 (ratio 0.93), MAE 0.34, out-of-sample R2 -0.06, corr 0.18, DM p 0.008
+  2012Q3 onward (household-spending era): n 56, RMSE 1.26 vs benchmark 1.32 (ratio 0.96), MAE 0.61, out-of-sample R2 0.04, corr 0.49, DM p 0.172
+  WITHOUT household_spending: RMSE 1.00 (ratio 0.98), R2 -0.00
+  WITHOUT household_spending, excluding pandemic: RMSE 0.43 (ratio 0.93), R2 -0.06
+  average weight by input: goods_imports 0.132, hours_worked 0.127, commodity_prices_aud 0.127, unemployment_rate_change 0.125, goods_exports 0.124, construction_work_done 0.12, job_vacancies 0.102, housing_lending 0.069, household_spending 0.038, bill_cash_spread 0.024, yield_slope 0.012
+  latest scored quarters (quarter, actual, model, benchmark):
+    2023Q3  actual  0.40  model  0.67  benchmark  0.84
+    2023Q4  actual  0.00  model  0.63  benchmark  0.83
+    2024Q1  actual  0.30  model  0.76  benchmark  0.83
+    2024Q2  actual  0.20  model  0.63  benchmark  0.83
+    2024Q3  actual  0.30  model  0.64  benchmark  0.83
+    2024Q4  actual  0.40  model  0.73  benchmark  0.82
+    2025Q1  actual  0.40  model  0.69  benchmark  0.82
+    2025Q2  actual  0.80  model  0.67  benchmark  0.82
+    2025Q3  actual  0.50  model  0.75  benchmark  0.82
+    2025Q4  actual  0.90  model  0.79  benchmark  0.82
+    2026Q1  actual  0.30  model  0.70  benchmark  0.82
+    2026Q2  actual  0.40  model  0.58  benchmark  0.82
+
+===== NEXT: next quarter (about 75 days into the quarter before)  (106 scored quarters)
+  all scored quarters: n 106, RMSE 1.01 vs benchmark 1.02 (ratio 0.99), MAE 0.51, out-of-sample R2 -0.03, corr -0.06, DM p 0.538
+  excluding 2020Q1-2021Q4 (pandemic): n 98, RMSE 0.43 vs benchmark 0.46 (ratio 0.94), MAE 0.34, out-of-sample R2 -0.08, corr 0.10, DM p 0.001
+  2012Q3 onward (household-spending era): n 56, RMSE 1.31 vs benchmark 1.32 (ratio 0.99), MAE 0.63, out-of-sample R2 -0.04, corr -0.16, DM p 0.541
+  WITHOUT household_spending: RMSE 1.02 (ratio 1.00), R2 -0.04
+  WITHOUT household_spending, excluding pandemic: RMSE 0.43 (ratio 0.94), R2 -0.09
+  average weight by input: goods_imports 0.132, goods_exports 0.131, construction_work_done 0.128, hours_worked 0.127, unemployment_rate_change 0.125, commodity_prices_aud 0.118, job_vacancies 0.109, housing_lending 0.065, household_spending 0.028, bill_cash_spread 0.026, yield_slope 0.01
+  latest scored quarters (quarter, actual, model, benchmark):
+    2023Q3  actual  0.40  model  0.71  benchmark  0.84
+    2023Q4  actual  0.00  model  0.68  benchmark  0.83
+    2024Q1  actual  0.30  model  0.70  benchmark  0.83
+    2024Q2  actual  0.20  model  0.68  benchmark  0.83
+    2024Q3  actual  0.30  model  0.68  benchmark  0.83
+    2024Q4  actual  0.40  model  0.66  benchmark  0.82
+    2025Q1  actual  0.40  model  0.67  benchmark  0.82
+    2025Q2  actual  0.80  model  0.70  benchmark  0.82
+    2025Q3  actual  0.50  model  0.74  benchmark  0.82
+    2025Q4  actual  0.90  model  0.73  benchmark  0.82
+    2026Q1  actual  0.30  model  0.70  benchmark  0.82
+    2026Q2  actual  0.40  model  0.67  benchmark  0.82
+
+===== LIVE ESTIMATES (q/q %, with 80% range from recent out-of-sample errors, pandemic quarters excluded)
+  prev: 2026Q3  0.60%  (range 0.13 to 0.77, from 32 errors; as-of 61 days vs quarter end)
+     weights: hours_worked 0.17, household_spending 0.156, job_vacancies 0.129, commodity_prices_aud 0.073, goods_imports 0.072, unemployment_rate_change 0.072, goods_exports 0.069, yield_slope 0.067, housing_lending 0.065, bill_cash_spread 0.064, construction_work_done 0.062
+  now: 2026Q4  0.66%  (range 0.14 to 0.84, from 32 errors; as-of -31 days vs quarter end)
+     weights: yield_slope 0.106, housing_lending 0.105, goods_imports 0.103, construction_work_done 0.103, bill_cash_spread 0.102, goods_exports 0.102, commodity_prices_aud 0.101, job_vacancies 0.086, unemployment_rate_change 0.075, hours_worked 0.074, household_spending 0.044
+  next: 2027Q1  0.67%  (range 0.16 to 0.94, from 32 errors; as-of -121 days vs quarter end)
+     weights: job_vacancies 0.099, unemployment_rate_change 0.098, goods_imports 0.097, construction_work_done 0.097, commodity_prices_aud 0.095, hours_worked 0.095, goods_exports 0.09, housing_lending 0.09, bill_cash_spread 0.086, yield_slope 0.083, household_spending 0.069
