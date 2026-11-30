@@ -44,6 +44,25 @@ def test_onsets_from_gdp_finds_two_negative_quarters():
     g = pd.Series([.5, -.2, -.3, .4, .5], index=pd.period_range("2019Q1", periods=5, freq="Q"))
     assert m.onsets_from_gdp(g) == [pd.Period("2019-04", "M")]
 
+P = lambda s: pd.Period(s, "M")
+
+def test_late_alarm_is_a_catch_and_not_also_a_false_alarm():
+    # Regression for the live-data review of 30 Nov 2026: an alarm 5 months after onset was scored as both.
+    assert m.score([P("1982-03")], [P("1981-10")]) == (1, 0, 0)
+
+def test_alarm_far_from_any_episode_is_false_and_unexplained_episode_is_missed():
+    assert m.score([P("2001-04")], [P("2020-01")]) == (0, 1, 1)
+
+def test_alarm_window_edges():
+    o = P("2020-01")
+    assert m.score([P("2019-10")], [o])[0] == 1 and m.score([P("2019-09")], [o])[0] == 0   # 3 months early ok, 4 not
+    assert m.score([P("2020-10")], [o])[0] == 1 and m.score([P("2020-11")], [o])[0] == 0   # 9 months late ok, 10 not
+
+def test_merge_episodes_collapses_one_downturn_seen_two_ways():
+    # Onsets from the live ABS data: GDP recessions and unemployment surges, combined.
+    live = [P("1981-10"), P("1982-07"), P("1989-12"), P("1991-01"), P("2008-08"), P("2020-01"), P("2020-02")]
+    assert m.merge_episodes(live) == [P("1981-10"), P("1989-12"), P("2008-08"), P("2020-01")]
+
 def test_onsets_from_unemployment_flags_surge():
     u, ons = synthetic()
     found = m.onsets_from_unemployment(u)
