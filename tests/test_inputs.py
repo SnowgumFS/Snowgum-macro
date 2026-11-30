@@ -76,3 +76,10 @@ def test_short_history_input_with_its_own_minimum_is_usable():
     raw = pd.Series(np.arange(1, 61, dtype=float), index=pd.period_range("2021-11", periods=60, freq="M"))      # 5 years, to 2026-10
     t = i.report([("hsi", "id", raw, raw, spec, None)], pd.Timestamp("2026-11-30"))
     assert "USABLE in a backtest and live" in t and "1 of 1 inputs usable" in t
+
+
+def test_assess_gives_reasons():
+    spec = {"freq": "M", "lag_days": 40, "transform": "dlog"}
+    raw = pd.Series(np.arange(1, 100, dtype=float), index=pd.period_range("2010-01", periods=99, freq="M"))     # ends 2018-03
+    ok, why, age = i.assess(raw, raw, spec, pd.Timestamp("2026-11-30"))
+    assert not ok and any("STALE" in w for w in why) and age > 2000
