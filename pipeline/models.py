@@ -1,107 +1,172 @@
-"""Taylor Rule, Sahm rule, trigger levels and Australian Sahm calibration. Pure functions, fully unit-tested."""
-import itertools
-import numpy as np
-import pandas as pd
+"""Daily build: fetch -> verify -> model -> write docs/data/dashboard.json. Any critical failure exits non-zero
+and leaves the last good file untouched."""
+import argparse, datetime as dt, io, json, pathlib, sys
+import pandas as pd, yaml
+from . import abs_api, rba, models, verify
+from .http import provenance, archive
 
-# ---------- Taylor Rule ----------
-def taylor(rstar, nairu, pi, u, pit=2.5, okun=2.0, rule="balanced", rho=0.85, cash=None):
-    gap = okun * (nairu - u)                      # labour-market proxy for the output gap
-    base = rstar + pi + 0.5 * (pi - pit)
-    if rule == "taylor":
-        return base + 0.5 * gap
-    bal = base + gap
-    if rule == "balanced":
-        return bal
-    if rule == "inertial":
-        if cash is None:
-            raise ValueError("inertial rule needs the current cash rate")
-        return rho * cash + (1 - rho) * bal
-    raise ValueError(f"unknown rule {rule}")
+OUT, PIN, AR = pathlib.Path("docs/data/dashboard.json"), pathlib.Path("config/pinned.json"), pathlib.Path("archive")
 
-def taylor_grid(rstars, nairus, **kw):
-    return pd.DataFrame({r: {n: taylor(r, n, **kw) for n in nairus} for r in rstars})
+def xm(p): return p.year + (p.month - 1) / 12
+def xq(p): return p.year + (p.quarter - 1) / 4
 
-# ---------- Sahm rule ----------
-def sahm(u, k=3, lb=12, include_current=True):
-    """u: complete monthly Series (PeriodIndex 'M'). Reading = k-month average minus its lb-month low."""
-    avg = u.rolling(k).mean()
-    base = avg if include_current else avg.shift(1)
-    low = base.rolling(lb, min_periods=lb).min()
-    return pd.DataFrame({"avg": avg, "low": low, "sahm": avg - low}).dropna()
+def review_text(out, S, sh, inputs):
+    """One plain-text page for a human to eyeball the latest figures, model results and integrity checks."""
+    L = [f"SNOWGUM MACRO REVIEW  (generated {out['generated_at']} UTC)", ""]
+    L += ["LATEST OFFICIAL FIGURES", ""]
+    for name, s in S.items():
+        tail = list(s.items())[-6:]
+        L.append(f"{name}: " + ",  ".join(f"{str(k)[:10]} {v:.2f}" for k, v in tail))
+        L.append(f"    source: {out['sources'][name]['series']}")
+    L += ["", "TAYLOR RULE INPUTS AND RESULT", ""]
+    L.append("inputs: " + ", ".join(f"{k}={v}" for k, v in inputs.items()))
+    kw = dict(rstar=inputs["rstar"], nairu=inputs["nairu"], pi=inputs["pi"], u=inputs["u"], pit=inputs["pit"], okun=inputs["okun"])
+    for rule in ("taylor", "balanced", "inertial"):
+        L.append(f"  {rule:9s}: {models.taylor(rule=rule, cash=inputs['cash'], **kw):.2f}%   (cash rate {inputs['cash']:.2f}%)")
+    unver = [k for k, v in out["taylor"]["assumptions"].items() if not v.get("verified")]
+    L.append("  UNVERIFIED assumptions still in use: " + (", ".join(unver) or "none"))
+    L += ["", "SAHM RULE (monthly: 3-month average, its 12-month low, and the gap)", ""]
+    for p, r in sh.tail(14).iterrows():
+        L.append(f"  {p}   avg {r['avg']:.2f}   low {r['low']:.2f}   sahm {r['sahm']:.2f}")
+    c = out["sahm"]["calibrated"]
+    L.append(f"calibrated threshold (standard 3-month vs 12-month definition): {c['thr']:.2f}; near-best range {c['range'][0]:.2f} to {c['range'][1]:.2f}; "
+             f"episodes {c['episodes']}; leave-one-out caught {c['leave_one_out_detected']} of {c['episodes']}; "
+             f"fit: {c['params']['misses']:.0f} missed, {c['params']['false']:.0f} false alarms")
+    e = out["sahm"]["episodes"]
+    L.append(f"episodes used: GDP technical recessions {e['gdp_technical_recessions']}; unemployment surges {e['unemployment_surges']}; merged {e['merged']}")
+    L.append("what each threshold would have done (standard definition): caught / missed / false alarms")
+    for r in out["sahm"]["threshold_table"]:
+        L.append(f"  {r['thr']:.2f}: {r['caught']} / {r['missed']} / {r['false_alarms']}   alarms at {', '.join(r['alarms']) or 'none'}")
+    s = out["sahm"]["sensitivity"]
+    L.append(f"sensitivity only: best over other smoothing/lookback choices = {s['best_any_definition']}; leave-one-out caught {s['leave_one_out_detected']}")
+    L.append("unemployment needed for next print(s) to reach each threshold (None = cannot):")
+    for t, d in out["sahm"]["trigger_levels"].items():
+        L.append(f"  threshold {t}: " + ", ".join(f"{h}: {('%.2f' % v) if v is not None else 'None'}" for h, v in d.items()))
+    L += ["", "INTEGRITY CHECKS", ""]
+    for ch in out["checks"]:
+        L.append(("PASS  " if ch["ok"] else "FAIL  ") + ch["check"] + "  -  " + str(ch["detail"]))
+    return "\n".join(L) + "\n"
 
-def trigger_level(u, thr, h=1, hi=50.0, **kw):
-    """Smallest constant unemployment rate, held for h months, that lifts the Sahm reading to thr by month h."""
-    idx = pd.period_range(u.index[-1] + 1, periods=h, freq="M")
-    def reading(x):
-        return sahm(pd.concat([u, pd.Series(x, index=idx)]), **kw)["sahm"].iloc[-1]
-    if reading(0.0) >= thr:
-        return 0.0
-    if reading(hi) < thr:
-        return None
-    lo = 0.0
-    for _ in range(50):
-        mid = (lo + hi) / 2
-        lo, hi = (mid, hi) if reading(mid) < thr else (lo, mid)
-    return hi
+def discover(cfg):
+    """Prints, per series spec, the dataflows to scan and the candidate series inside them (recent data only)."""
+    flows = abs_api.list_dataflows()
+    for name, spec in cfg["abs"].items():
+        print(f"\n===== [{name}] =====")
+        if spec.get("skip_discover"):
+            print("Labels already confirmed in an earlier discovery run; skipped.")
+            continue
+        scan = list(spec.get("scan") or ([spec["dataflow_id"]] if spec.get("dataflow_id") else []))
+        if not scan:
+            exact = [i for i, n in flows if n.lower() == spec.get("dataflow_name", "").lower()]
+            scan = exact
+        if not scan:
+            terms = [t.lower() for t in spec.get("search", [])]
+            hits = [(i, n) for i, n in flows if any(t in n.lower() for t in terms) and not i.startswith(("C21_", "C16_", "ABS_C", "ABS_CENSUS"))]
+            print(f"No dataflow selected. Keyword search {terms} found {len(hits)} non-Census flows:")
+            for h in hits[:60]: print("   ", h)
+            continue
+        for flow in scan:
+            try:
+                _, raw = abs_api.fetch_csv(flow, "all", start="2025")
+                df = pd.read_csv(io.BytesIO(raw), dtype=str)
+                dims = [c for c in df.columns if not c.upper().startswith(("TIME_PERIOD", "OBS_"))]
+                ids = df[dims].fillna("").agg(" | ".join, axis=1).unique()
+                allm = [i for i in ids if all(m.lower() in i.lower() for m in spec["match"])]
+                first = [i for i in ids if spec["match"][0].lower() in i.lower()]
+                print(f"\n-- flow {flow}: {len(df)} rows, {len(ids)} series. Dimensions: {dims}")
+                print(f"   matching ALL terms {spec['match']}: {len(allm)}")
+                for i in allm[:15]: print("     ALL:", i)
+                print(f"   containing '{spec['match'][0]}': {len(first)}")
+                for i in first[:60]: print("     ", i)
+            except Exception as e:
+                print(f"\n-- flow {flow}: could not scan ({e})")
 
-# ---------- Calibration ----------
-def onsets_from_gdp(g):
-    """Technical-recession starts (two consecutive negative quarters), derived from data, not typed in."""
-    neg = (g < 0).values
-    out = []
-    for i in range(1, len(g)):
-        if neg[i] and neg[i - 1] and not (i >= 2 and neg[i - 2]):
-            out.append(g.index[i - 1].asfreq("M", "start"))
-    return out
+def run(cfg, ass):
+    today, prov, checks, S = pd.Timestamp.today().normalize(), {}, [], {}
+    pins = json.loads(PIN.read_text()) if PIN.exists() else {}
+    flows, cache = abs_api.list_dataflows(), {}
+    for name, spec in cfg["abs"].items():
+        flow = abs_api.resolve_flow(spec, flows)
+        s = None
+        for key in ([spec["key"], "all"] if spec.get("key") else ["all"]):
+            try:
+                if (flow, key) not in cache: cache[(flow, key)] = abs_api.fetch_csv(flow, key)
+                url, raw = cache[(flow, key)]
+                s, ident = abs_api.select_series(raw, spec["match"], spec["exclude"], spec["freq"])
+                break
+            except Exception as e:
+                print(f"[{name}] key '{key}' failed: {e}")
+                err = e
+        if s is None:
+            raise err
+        S[name] = s; prov[name] = {**provenance(url, raw), "series": ident, "dataflow": flow}
+        archive(name, raw, AR); pins_new = {"flow": flow, "identity": ident}
+        checks.append(verify._res(f"{name}: identity matches pinned", name not in pins or pins[name] == pins_new, ident))
+        pins[name] = pins.get(name, pins_new)
+    for name, spec in cfg["rba"].items():
+        raw, s, ident = rba.fetch_series(spec["url"], spec["series_id"], spec["title_contains"])
+        S[name] = s; prov[name] = {**provenance(spec["url"], raw), "series": ident}; archive(name, raw, AR)
+    for name, s in S.items():
+        spec = cfg["abs"].get(name) or cfg["rba"][name]
+        checks += verify.check_series(name, s, {**spec, "freq": spec.get("freq")}, today)
+        prev = AR / name / "series.json"
+        if prev.exists():
+            old = pd.Series(json.loads(prev.read_text()))
+            checks.append(verify.check_revisions(name, pd.Series({str(k): v for k, v in s.items()}), old, spec.get("revision_tol", 1.0)))
+    fred_check, inc = verify.check_sahm_vs_fred()
+    checks.append(fred_check)
+    bad = [c for c in checks if c["critical"] and not c["ok"]]
+    if bad:
+        for c in checks: print(("PASS " if c["ok"] else "FAIL ") + c["check"], "-", c["detail"])
+        sys.exit("Integrity checks failed; nothing published.")
 
-def onsets_from_unemployment(u, surge=1.5, refractory=24):
-    """Broader downturn: 3-month average up by `surge` points within a year. Onset is the month of the preceding low."""
-    avg = u.rolling(3).mean()
-    out, last = [], None
-    for i in range(12, len(avg)):
-        if avg.iloc[i] - avg.iloc[i - 12:i + 1].min() >= surge:
-            t = avg.iloc[i - 12:i + 1].idxmin()
-            if last is None or (t - last).n >= refractory:
-                out.append(t); last = t
-    return out
+    u, g, tm, cash = S["unemployment_rate"], S["gdp_qoq"], S["trimmed_mean_annual"], S["cash_rate_target"]
+    A = {k: v["value"] for k, v in ass.items()}
+    inputs = dict(cash=float(cash.iloc[-1]), pi=float(tm.iloc[-1]), u=float(u.iloc[-1]), **A)
+    sh = models.sahm(u, include_current=inc)
+    ons_g, ons_u = models.onsets_from_gdp(g), models.onsets_from_unemployment(u)
+    union = sorted(set(ons_g) | set(ons_u))
+    union = [o for i, o in enumerate(union) if i == 0 or (o - union[i - 1]).n > 12]
+    # Headline threshold: calibrated on the SAME definition the dashboard displays (3-month average vs 12-month low).
+    cal = models.calibrate(u, union, ks=(3,), lbs=(12,), include_current=inc)
+    thr = cal["best"]["thr"]
+    # Sensitivity only: other smoothing/lookback choices. Never mixed into the headline threshold.
+    sens = models.calibrate(u, union, include_current=inc)
+    ttab = models.threshold_table(u, union, include_current=inc)
+    neg, rec, start = (g < 0).values, [], None
+    for i, n in enumerate(neg):
+        if n and start is None: start = i
+        if (not n or i == len(neg) - 1) and start is not None:
+            end = i if n else i - 1
+            if end - start >= 1: rec.append([xq(g.index[start]), xq(g.index[end]) + .25])
+            start = None
+    trig = {f"{t}": {f"h{h}": models.trigger_level(u, t, h, include_current=inc) for h in (1, 2, 3)} for t in (0.5, 0.75, thr)}
+    out = {"generated_at": dt.datetime.now(dt.timezone.utc).isoformat(timespec="minutes"), "status": "ok",
+           "taylor": {"inputs": inputs, "assumptions": ass},
+           "sahm": {"u": [[round(xm(p), 4), round(float(v), 2)] for p, v in u.items()], "recessions": rec,
+                    "convention": {"include_current": inc},
+                    "calibrated": {"thr": thr, "range": cal["thr_range"], "episodes": cal["n_episodes"],
+                                   "leave_one_out_detected": cal["loeo_detected"],
+                                   "params": {k: cal["best"][k] for k in ("k", "lb", "misses", "false")}},
+                    "episodes": {"gdp_technical_recessions": [str(o) for o in ons_g],
+                                 "unemployment_surges": [str(o) for o in ons_u], "merged": [str(o) for o in union]},
+                    "threshold_table": ttab,
+                    "sensitivity": {"best_any_definition": {k: (float(v) if k != "table" else None) for k, v in sens["best"].items()},
+                                    "leave_one_out_detected": sens["loeo_detected"]},
+                    "watch": dict(us=float(u.iloc[-2]), uo=float(u.iloc[-1]), av=float(sh["avg"].iloc[-1]),
+                                  la=float(sh["low"].iloc[-1]), lb=float(sh["low"].iloc[-1]), ct=thr),
+                    "trigger_levels": trig},
+           "sources": prov, "checks": checks}
+    OUT.parent.mkdir(parents=True, exist_ok=True)
+    OUT.write_text(json.dumps(out, separators=(",", ":")))
+    (OUT.parent / "review.txt").write_text(review_text(out, S, sh, inputs))
+    PIN.write_text(json.dumps(pins, indent=1))
+    for name, s in S.items():
+        (AR / name).mkdir(parents=True, exist_ok=True)
+        (AR / name / "series.json").write_text(json.dumps({str(k): float(v) for k, v in s.items()}))
+    print(f"Published {OUT}: {len(checks)} checks passed")
 
-def alarms(s, thr, refractory=12):
-    out, last = [], None
-    on = s["sahm"] >= thr
-    for t in s.index[1:]:
-        if on[t] and not on[t - 1] and (last is None or (t - last).n >= refractory):
-            out.append(t); last = t
-    return out
-
-def score(al, ons, lead=3, lag=9):
-    det = [any(-lead <= (a - o).n <= lag for a in al) for o in ons]
-    false = sum(not any(-lag <= (a - o).n <= lead for o in ons) for a in al)
-    return sum(det), len(ons) - sum(det), false
-
-def calibrate(u, onsets, ks=(1, 2, 3), lbs=(6, 9, 12, 15, 18), thrs=np.arange(0.3, 1.25, 0.05),
-              w_miss=3.0, w_false=1.0, **kw):
-    """Grid-search smoothing, lookback and threshold. Reports the best rule, the near-best threshold range,
-    and a leave-one-episode-out test of whether the fitted rule would have caught each held-out episode."""
-    grid = []
-    for k, lb in itertools.product(ks, lbs):
-        s = sahm(u, k, lb, **kw)
-        for t in thrs:
-            grid.append((k, lb, round(float(t), 2), alarms(s, t)))
-    def loss(al, ons):
-        _, m, f = score(al, ons)
-        return w_miss * m + w_false * f
-    rows = []
-    for k, lb, t, al in grid:
-        h, m, f = score(al, onsets)
-        rows.append(dict(k=k, lb=lb, thr=t, hits=h, misses=m, false=f, loss=w_miss * m + w_false * f))
-    res = pd.DataFrame(rows)
-    best = res.loc[res["loss"].idxmin()]
-    near = res[res["loss"] <= best["loss"] + 1]
-    caught = 0
-    for i, o in enumerate(onsets):
-        rest = [x for j, x in enumerate(onsets) if j != i]
-        if rest:
-            b = min(grid, key=lambda g: loss(g[3], rest))
-            caught += score(b[3], [o])[0]
-    return dict(best=best.to_dict(), thr_range=[float(near["thr"].min()), float(near["thr"].max())],
-                n_episodes=len(onsets), loeo_detected=caught, table=res)
+if __name__ == "__main__":
+    ap = argparse.ArgumentParser(); ap.add_argument("--discover", action="store_true"); a = ap.parse_args()
+    cfg = yaml.safe_load(open("config/series.yaml")); ass = yaml.safe_load(open("config/assumptions.yaml"))
+    discover(cfg) if a.discover else run(cfg, ass)
