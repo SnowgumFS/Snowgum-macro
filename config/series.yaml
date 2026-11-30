@@ -44,7 +44,8 @@ rba:
     # The reader checks that the series ID exists in the file and that its title matches, and the 10 day
     # freshness limit makes the build fail if a monthly-dated file is ever returned instead.
     url: "https://www.rba.gov.au/statistics/tables/csv/f1-data.csv"
-    series_id: "FIRMMCRT"
+    series_id: "FIRMMCRTD"     # FIRMMCRT was not in the daily table (live error, 30 Nov 2026); FIRMMCRTD was listed first.
+                               # Its title is checked below, and the build stops if it does not say "Cash Rate Target".
     title_contains: "Cash Rate Target"
     max_age_days: 10
     bounds: [0, 20]
