@@ -6,6 +6,7 @@
 # transform: dlog = 100 x change in natural log; diff = change; level = as published.
 abs:
   household_spending:
+    group: activity
     dataflow_id: HSI_M
     match: ["7: Household spending |", "| TOT: Total |", "| CUR: Current Price |", "| 20: Seasonally Adjusted |", "| AUS: Australia |", "| M: Monthly |"]
     freq: M
@@ -18,42 +19,49 @@ abs:
   # retail_turnover (ABS Retail Trade, flow RT) was removed: the series in the ABS API ends in June 2025, so it cannot
   # support a live nowcast. Household spending (HSI_M) is the live measure of the same activity.
   goods_exports:
+    group: activity
     dataflow_id: ITGS
     match: ["1000: Goods Credit; Total goods |", "| 20: Seasonally Adjusted |", "| AUS: Australia |"]
     freq: M
     lag_days: 40
     transform: dlog
   goods_imports:
+    group: activity
     dataflow_id: ITGS
     match: ["2000: Goods Debit; Total goods |", "| 20: Seasonally Adjusted |", "| AUS: Australia |"]
     freq: M
     lag_days: 40
     transform: dlog_neg        # imports (debits) are published as negative numbers
   hours_worked:
+    group: labour
     dataflow_id: LF_HOURS
     match: ["M18: Employed Persons - Monthly hours worked in all jobs |", "| 3: Persons |", "| 1599: Total (age) |", "| 20: Seasonally Adjusted |", "| AUS: Australia |"]
     freq: M
     lag_days: 25
     transform: dlog
   unemployment_rate_change:
+    group: labour
     dataflow_id: LF
     match: ["M13: Unemployment rate |", "| 3: Persons |", "| 1599: Total (age) |", "| 20: Seasonally Adjusted |", "| AUS: Australia |"]
     freq: M
     lag_days: 25
     transform: diff
   job_vacancies:
+    group: labour
     dataflow_id: JV
     match: ["M1: Job Vacancies |", "| 7: Private and Public |", "| TOT: All Industries |", "| 20: Seasonally Adjusted |", "| AUS: Australia |"]
     freq: Q
     lag_days: 55
     transform: dlog
   construction_work_done:
+    group: activity
     dataflow_id: CWD
     match: ["M1: Value of work done |", "| CVM: Chain Volume Measures |", "| 9: Total Sectors |", "| TOT: Total construction |", "| 20: Seasonally Adjusted |", "| AUS: Australia |"]
     freq: Q
     lag_days: 62
     transform: dlog
   housing_lending:
+    group: activity
     dataflow_id: LEND_HOUSING
     match: ["FIN_VAL: Value |", "| TOTDWELL: Total dwellings excluding refinancing |", "| TOT: Total lender type |", "| TOT: Total housing purpose |", "| 20: Seasonally Adjusted |", "| AUS: Australia |"]
     freq: Q
@@ -61,24 +69,28 @@ abs:
     transform: dlog
 rba:
   yield_slope:                 # 10-year minus 2-year government bond yield, monthly average of daily
+    group: financial
     url: https://www.rba.gov.au/statistics/tables/csv/f2-data.csv
     series: [["FCMYGBAG10D", "10 year"], ["FCMYGBAG2D", "2 year"]]
     op: diff_of_series
     lag_days: 3
     transform: level
   bill_cash_spread:            # 3-month bank bill minus cash rate target, monthly average of daily
+    group: financial
     url: https://www.rba.gov.au/statistics/tables/csv/f1-data.csv
     series: [["FIRMMBAB90D", "3-month BAB"], ["FIRMMCRTD", "Cash Rate Target"]]
     op: diff_of_series
     lag_days: 3
     transform: level
   trade_weighted_index:        # HELD OUT: RBA table F11.1 only starts in 2023. Needs the RBA historical exchange-rate tables stitched on first.
+    group: financial
     url: https://www.rba.gov.au/statistics/tables/csv/f11.1-data.csv
     series: [["FXRTWI", "Trade-weighted"]]
     op: single
     lag_days: 3
     transform: dlog
   commodity_prices_aud:
+    group: financial
     url: https://www.rba.gov.au/statistics/tables/csv/i2-data.csv
     series: [["GRCPAIAD", "Commodity prices – A$"]]
     op: single
@@ -86,6 +98,7 @@ rba:
     transform: dlog
     freq: M
   credit_growth:
+    group: financial
     # RBA table D1 stopped in 2019 (series DGFACM), so total credit comes from table D2: seasonally adjusted level.
     url: https://www.rba.gov.au/statistics/tables/csv/d2-data.csv
     series: [["DLCACS", "Credit; Total; Seasonally adjusted"]]
