@@ -114,3 +114,14 @@ def test_live_alternatives_lists_only_still_updating_series_matching_hint():
     data = [["01/01/2019", "1", "", "5"], ["31/10/2026", "", "9", "6"]]
     out = i.live_alternatives(rows, start, data, "credit")
     assert out == ["NEW = Credit; New [$b] last 31/10/2026"]
+
+def test_report_prints_a_series_note_and_the_watch_flag():
+    import numpy as np
+    r = np.random.default_rng(1).normal(0, 1, 60); r[-1] = r.min() - 2
+    idx = pd.period_range("2010Q1", periods=61, freq="Q"); raw = pd.Series(100 + np.arange(61.0), index=idx)
+    spec = {"freq": "Q", "transform": "dlog", "lag_days": 70, "note": "budget tax change"}
+    txt = i.report([("x", "ident", raw, pd.Series(np.append(r, 0)[:60], index=idx[1:]), spec, None)], pd.Timestamp("2026-01-01"))
+    assert "NOTE: budget tax change" in txt
+    s2 = pd.Series(np.append(r, r.min() - 5), index=pd.period_range("2010Q1", periods=61, freq="Q"))
+    txt2 = i.report([("x", "ident", raw, s2, spec, None)], pd.Timestamp("2026-01-01"))
+    assert "WATCH" in txt2 and "LOWEST" in txt2 and "NOTE: budget tax change" in txt2

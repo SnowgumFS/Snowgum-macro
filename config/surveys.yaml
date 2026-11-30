@@ -1,53 +1,69 @@
 # Survey sources for the GDP nowcast. INTERNAL USE ONLY: these series are published by third parties whose terms restrict
 # republication. Nothing extracted from them may be committed to a public repository or shown on a public page.
-# Seeds are pages/documents that a search showed to exist. The discovery job reports what it actually finds; nothing here
-# is assumed to parse until the discovery report has been read and a parser has been written and tested against real text.
+# Discovery stage: seeds, link rules and URL patterns below are things a search or an earlier run showed to exist. The job
+# reports what it actually finds; nothing is assumed to parse until a parser has been written and tested against real text.
+# probes: URL patterns tried for a spread of months (probe_periods) to learn which patterns exist in which era. A hit only
+# counts as verified when the downloaded text itself names the month asked for.
 use: internal_only
 surveys:
   nab_business:
     name: NAB Monthly Business Survey (business conditions, business confidence, forward orders)
     publisher: National Australia Bank
     terms_url: https://www.nab.com.au/common/website-disclaimer
-    terms_note: Copyright NAB. Single reference copy permitted; other reproduction needs written consent. Internal use only.
+    terms_note: Copyright NAB. Single reference copy permitted; other reproduction needs written consent. Internal use only; consider asking NAB for the history file.
     seeds:
-      - https://business.nab.com.au/
       - https://www.nab.com.au/content/dam/nab/documents/news/2026m06-nab-monthly-business-survey-mnb.pdf
-      - https://business.nab.com.au/wp-content/uploads/2025/09/NAB-Monthly-Business-Survey-August-2025.pdf
-    follow: "(?i)business\\.nab\\.com\\.au/(category|tag|economic|page|\\?|[a-z-]*monthly-business-survey)"
+    follow: "(?i)business\\.nab\\.com\\.au/(category/economic|tag/economic|economic)"
     doc: "(?i)monthly[-_ ]?business[-_ ]?survey.*\\.pdf"
     keywords: ["business conditions", "business confidence", "forward orders"]
+    probe_periods: ["2026-06", "2025-09", "2025-04", "2024-08", "2023-09", "2022-06", "2021-03", "2020-09", "2019-01", "2018-09", "2017-06", "2016-03"]
+    probes:
+      - {name: wp_upload_next_month, template: "https://business.nab.com.au/wp-content/uploads/{yyyy_n}/{mm_n}/NAB-Monthly-Business-Survey-{Month}-{yyyy}.pdf"}
+      - {name: wp_upload_next_month_lower, template: "https://business.nab.com.au/wp-content/uploads/{yyyy_n}/{mm_n}/nab-monthly-business-survey-{month}-{yyyy}.pdf"}
+      - {name: wp_upload_same_month, template: "https://business.nab.com.au/wp-content/uploads/{yyyy}/{mm}/NAB-Monthly-Business-Survey-{Month}-{yyyy}.pdf"}
+      - {name: wp_upload_code_name, template: "https://business.nab.com.au/wp-content/uploads/{yyyy_n}/{mm_n}/{yyyy}m{mm}-NAB-Monthly-Business-Survey.pdf"}
+      - {name: wp_upload_code_name_final, template: "https://business.nab.com.au/wp-content/uploads/{yyyy_n}/{mm_n}/{yyyy}m{mm}-NAB-Monthly-Business-Survey-Final.pdf"}
+      - {name: dam_news, template: "https://www.nab.com.au/content/dam/nab/documents/news/{yyyy}m{mm}-nab-monthly-business-survey.pdf"}
+      - {name: dam_news_mnb, template: "https://www.nab.com.au/content/dam/nab/documents/news/{yyyy}m{mm}-nab-monthly-business-survey-mnb.pdf"}
   westpac_mi_sentiment:
-    name: Westpac-Melbourne Institute Consumer Sentiment Index
-    publisher: Melbourne Institute / Westpac
+    name: Westpac-Melbourne Institute Consumer Sentiment Index (via the free Westpac monthly bulletin)
+    publisher: Westpac Economics / Melbourne Institute
     terms_url: https://melbourneinstitute.unimelb.edu.au/publications/macroeconomic-reports/time-series-data
-    terms_note: Full time series is a paid subscription product. Only the free monthly press releases are read here.
+    terms_note: The Melbourne Institute sells the full series and blocks automated access (403). Only Westpac's free monthly bulletin is read, for headline values.
     seeds:
-      - https://melbourneinstitute.unimelb.edu.au/publications/macroeconomic-reports/time-series-data
-      - https://melbourneinstitute.unimelb.edu.au/__data/assets/pdf_file/0008/5571152/PressReleaseCSI20260609.pdf
       - https://www.westpac.com.au/docs/pdf/aw/economics-research/er20240116BullConsumerSentiment.pdf
-    follow: "(?i)melbourneinstitute\\.unimelb\\.edu\\.au/(publications|__data)"
-    doc: "(?i)(PressReleaseCSI|ConsumerSentiment).*\\.pdf"
-    keywords: ["consumer sentiment", "index", "unemployment expectations"]
+    follow: "(?i)westpac\\.com\\.au/docs/pdf/aw/economics-research"
+    doc: "(?i)BullConsumerSentiment\\.pdf"
+    keywords: ["consumer sentiment index", "unemployment expectations", "time to buy a dwelling"]
+    probe_periods: ["2026-10", "2026-06", "2025-09", "2024-01", "2023-11", "2022-04", "2020-09", "2018-06", "2016-03", "2013-05"]
+    probes:
+      - {name: bulletin_docs_path, template: "https://www.westpac.com.au/docs/pdf/aw/economics-research/er{yyyymmdd}BullConsumerSentiment.pdf", days: [6, 21]}
+      - {name: bulletin_dam_path, template: "https://www.westpac.com.au/content/dam/public/wbc/documents/pdf/aw/economics-research/er{yyyymmdd}BullConsumerSentiment.pdf", days: [6, 21]}
   spglobal_flash_pmi:
     name: S&P Global Australia PMI (Manufacturing, Services, Composite; Flash and Final)
     publisher: S&P Global
     terms_url: https://www.pmi.spglobal.com/Public/Home/PressRelease/13f6c568b3fc4184af475304b54b083d
-    terms_note: Release states unauthorised copying or distribution is not permitted. Subscriber history is not accessed. Internal use of headline values only.
-    seeds:
-      - https://www.pmi.spglobal.com/Public/Home/PressRelease/13f6c568b3fc4184af475304b54b083d
-      - https://www.pmi.spglobal.com/Public/Release/PressReleases
-    follow: "(?i)pmi\\.spglobal\\.com/Public/(Home|Release)"
-    doc: "(?i)PressRelease/[0-9a-f]{32}"
-    keywords: ["australia", "composite", "manufacturing pmi", "services pmi", "flash"]
+    terms_note: Release states unauthorised copying or distribution is not permitted; history is subscriber-only.
+    skip: "Dropped. The runner is refused (HTTP 403) on the release pages, the terms prohibit copying, and history is subscriber-only."
+    seeds: []
+    follow: "(?i)x^"
+    doc: "(?i)x^"
+    keywords: ["composite"]
   aigroup_index:
     name: Australian Industry Group (Australian Industry Index; PMI and PCI history)
     publisher: Australian Industry Group
     terms_url: https://www.australianindustrygroup.com.au/terms-of-usage/
     terms_note: Browsing or printing permitted for non-commercial, personal or internal business use. Time series is free to members on request by email.
     seeds:
-      - https://www.australianindustrygroup.com.au/resourcecentre/economics/performance-indicators/PMI/
       - https://www.australianindustrygroup.com.au/news-insights/research-economics/australian-industry-index/
+      - https://www.australianindustrygroup.com.au/resourcecentre/economics/performance-indicators/PMI/
+      - https://www.australianindustrygroup.com.au/news-insights/research-economics/economics-intelligence/
       - https://www.aigroup.com.au/globalassets/news/reports/2022/research-and-economics/pmi_october_2022.pdf
-    follow: "(?i)(australianindustrygroup|aigroup)\\.com\\.au/(resourcecentre|news-insights|economics)"
+    follow: "(?i)australianindustrygroup\\.com\\.au/(resourcecentre/economics|news-insights/research-economics/(economics-intelligence|australian-industry-index))"
     doc: "(?i)(pmi|industry[-_ ]index).*\\.pdf"
-    keywords: ["index", "pmi", "seasonally adjusted", "points"]
+    save_pages: "(?i)key-australian-industry-indicators|australian-industry-index/?$"
+    keywords: ["australian industry index", "pmi", "seasonally adjusted", "index points"]
+    probe_periods: ["2026-11", "2026-09", "2026-01", "2025-06", "2024-03", "2022-10", "2021-06", "2019-08", "2018-05", "2016-11"]
+    probes:
+      - {name: pmi_pdf_old_site, template: "https://www.aigroup.com.au/globalassets/news/reports/{yyyy}/research-and-economics/pmi_{month}_{yyyy}.pdf"}
+      - {name: key_indicators_page, template: "https://www.australianindustrygroup.com.au/news-insights/research-economics/economics-intelligence/{yyyy}/key-australian-industry-indicators-{month}-{yyyy}/"}

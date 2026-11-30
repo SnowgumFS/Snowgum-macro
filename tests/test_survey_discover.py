@@ -69,3 +69,61 @@ def test_config_file_is_well_formed():
     for sid, s in cfg["surveys"].items():
         assert {"name", "terms_url", "terms_note", "seeds", "follow", "doc", "keywords"} <= set(s), sid
         import re; re.compile(s["follow"]); re.compile(s["doc"])
+
+
+# ---- URL-pattern probing, saved pages, skip and retry ----
+def test_expand_handles_month_names_next_month_and_year_rollover():
+    t = "https://x/{yyyy_n}/{mm_n}/N-{Month}-{yyyy}-{month}-{Mon}-{yy}-{mm}.pdf"
+    assert sd.expand(t, "2025-09") == ["https://x/2025/10/N-September-2025-september-Sep-25-09.pdf"]
+    assert sd.expand(t, "2025-12")[0].startswith("https://x/2026/01/")
+
+def test_expand_date_scan_uses_weekdays_only():
+    urls = sd.expand("https://x/er{yyyymmdd}.pdf", "2024-01", days=(6, 21))
+    days = [u[-6:-4] for u in urls]
+    assert days == ["08", "09", "10", "11", "12", "15", "16", "17", "18", "19"]       # 1 Jan 2024 was a Monday: weekends (6,7,13,14,20,21) skipped
+
+def test_probe_reports_found_and_verifies_the_month_in_the_text():
+    pages = {"https://ex.test/robots.txt": "",
+             "https://ex.test/2025/N-September-2025.html": "<p>Survey for September 2025. Business conditions rose.</p>",
+             "https://ex.test/2024/N-March-2024.html": "<p>Survey for February 2024 only.</p>"}      # exists, but names the wrong month
+    spec = {**SPEC, "probe_periods": ["2025-09", "2024-03", "2023-01"], "probes": [{"name": "p", "template": "https://ex.test/{yyyy}/N-{Month}-{yyyy}.html"}]}
+    import pathlib, tempfile
+    out = pathlib.Path(tempfile.mkdtemp()); (out / "text").mkdir()
+    rep = "\n".join(sd.probe(fetcher(pages), "t", spec, out))
+    assert "2025-09: FOUND" in rep and "month-verified: yes" in rep
+    assert "2024-03: FOUND" in rep and "month-verified: NO" in rep
+    assert "2023-01: not found" in rep and "2 of 3 months found, 1 month-verified" in rep
+
+def test_probe_date_scan_stops_at_first_hit():
+    pages = {"https://ex.test/robots.txt": "", "https://ex.test/er20240116.html": "January 2024 sentiment"}
+    spec = {**SPEC, "probe_periods": ["2024-01"], "probes": [{"name": "p", "template": "https://ex.test/er{yyyymmdd}.html", "days": [6, 21]}]}
+    import pathlib, tempfile
+    out = pathlib.Path(tempfile.mkdtemp()); (out / "text").mkdir()
+    f = fetcher(pages); rep = "\n".join(sd.probe(f, "t", spec, out))
+    assert "FOUND https://ex.test/er20240116.html" in rep and not any(u.endswith("er20240117.html") for u in f.s.calls)
+
+def test_busy_server_is_retried_once():
+    class Busy:
+        def __init__(self): self.n = 0
+        def get(self, url, headers=None, timeout=None):
+            class R: pass
+            r = R()
+            if url.endswith("robots.txt"): r.status_code, r.content, r.text = 200, b"", ""
+            else:
+                self.n += 1; r.status_code = 503 if self.n == 1 else 200; r.content, r.text = b"ok", "ok"
+            return r
+    f = sd.Fetcher(pause=0, session=Busy(), retry_wait=0)
+    assert f.get("https://ex.test/a")[0] == 200
+
+def test_skipped_survey_is_reported_and_not_fetched(tmp_path):
+    cfg = {"surveys": {"s": {**SPEC, "skip": "blocked"}}}
+    f = fetcher({"https://ex.test/robots.txt": ""})
+    rep = sd.run(cfg, f=f, outdir=tmp_path / "o")
+    assert "SKIPPED: blocked" in rep and f.s.calls == []
+
+def test_save_pages_keeps_text_of_matching_pages(tmp_path):
+    pages = {"https://ex.test/robots.txt": "", "https://ex.test/start": '<a href="/list/key-indicators-nov">k</a>',
+             "https://ex.test/list/key-indicators-nov": "<html><script>x=1</script><p>Index 49.6 points</p></html>"}
+    spec = {**SPEC, "save_pages": "key-indicators", "follow": r"ex\.test/list"}
+    rep = sd.run({"surveys": {"t": spec}}, f=fetcher(pages), outdir=tmp_path / "o")
+    assert "saved page text" in rep and any("Index 49.6 points" in p.read_text() for p in (tmp_path / "o" / "text").iterdir())

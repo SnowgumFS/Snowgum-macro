@@ -143,6 +143,7 @@ def report(rows, today):
               f"   {'USABLE in a backtest and live' if usable else 'NOT USABLE: ' + '; '.join(why)}", ""]
         edge = extreme_latest(s)
         if edge: L.insert(len(L) - 1, f"   WATCH: {edge}")
+        if spec.get("note"): L.insert(len(L) - 1, f"   NOTE: {spec['note']}")
         if not usable and spec.get("url") and any("STALE" in w for w in why):
             try:
                 L.insert(len(L) - 1, rba_diagnostic(spec["url"], spec["series"][0][0]))

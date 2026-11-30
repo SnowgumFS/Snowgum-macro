@@ -3,3 +3,8 @@
 survey_discovery/
 data/surveys/
 reference/
+
+# Python caches
+__pycache__/
+*.pyc
+.pytest_cache/

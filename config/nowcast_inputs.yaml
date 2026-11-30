@@ -67,6 +67,9 @@ abs:
     freq: Q
     lag_days: 70
     transform: dlog
+    # Annotation supplied by Snowgum on 2026-12-01 (not verified by the pipeline): the 2026Q3 fall of about 17% reflects a
+    # material change in tax settings announced in the federal budget. It is a genuine policy shock, not a data error.
+    note: "2026Q3 fall reflects a federal budget tax-setting change (genuine, per Snowgum 2026-12-01; not independently verified)"
   # --- Added 2026-12-01 from the ABS flows listed in docs/data/candidate_series.txt. Labels below use the exact dimension codes
   # shown there. Group "investment" lets the factor model treat leading construction/capex signals as their own block.
   # capex_expected_short is a LABEL GUESS for the expected-expenditure series (the listing sample showed actuals only);
