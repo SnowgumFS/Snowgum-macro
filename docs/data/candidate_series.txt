@@ -1,0 +1,1099 @@
+SERIES INSIDE THE SHORTLISTED ABS FLOWS (discovery only; nothing here is used by any model yet)
+
+-- flow HSI_M: 38556 rows, 1134 series
+   dimensions:
+     MEASURE: Measure (3): 7: Household spending; 8: Household spending - Percentage change from previous period; 9: Household spending - Through the year percentage change
+     CATEGORY: Category (14): 10: Food; 15: Alcoholic beverages and tobacco; 1: Goods; 20: Clothing and footwear; 2: Services; 30: Furnishings and household equipment; 35: Health; 3: Discretionary; 40: Transport; 4: Non Discretionary; 50: Recreation and culture; 60: Hotels, cafes and restaurants; 65: Miscellaneous goods and services; TOT: Total
+     PRICE_ADJUSTMENT: Price Adjustment (1): CUR: Current Price
+     TSEST: Adjustment Type (3): 10: Original; 20: Seasonally Adjusted; 30: Trend
+     STATE: State (9): 1: New South Wales; 2: Victoria; 3: Queensland; 4: South Australia; 5: Western Australia; 6: Tasmania; 7: Northern Territory; 8: Australian Capital Territory; AUS: Australia
+     FREQ: Frequency (1): M: Monthly
+     UNIT_MEASURE: Unit of Measure (2): AUD: Australian Dollars; PCT: Percent
+   headline-looking series (Australia, seasonally adjusted or trend): 476
+     7: Household spending | 65: Miscellaneous goods and services | CUR: Current Price | 20: Seasonally Adjusted | AUS: Australia | M: Monthly | AUD: Australian Dollars
+     7: Household spending | 20: Clothing and footwear | CUR: Current Price | 20: Seasonally Adjusted | 1: New South Wales | M: Monthly | AUD: Australian Dollars
+     7: Household spending | 30: Furnishings and household equipment | CUR: Current Price | 30: Trend | 5: Western Australia | M: Monthly | AUD: Australian Dollars
+     9: Household spending - Through the year percentage change | 50: Recreation and culture | CUR: Current Price | 20: Seasonally Adjusted | 5: Western Australia | M: Monthly | PCT: Percent
+     7: Household spending | 60: Hotels, cafes and restaurants | CUR: Current Price | 20: Seasonally Adjusted | 1: New South Wales | M: Monthly | AUD: Australian Dollars
+     8: Household spending - Percentage change from previous period | 65: Miscellaneous goods and services | CUR: Current Price | 20: Seasonally Adjusted | 5: Western Australia | M: Monthly | PCT: Percent
+     9: Household spending - Through the year percentage change | 10: Food | CUR: Current Price | 20: Seasonally Adjusted | AUS: Australia | M: Monthly | PCT: Percent
+     7: Household spending | 50: Recreation and culture | CUR: Current Price | 30: Trend | 2: Victoria | M: Monthly | AUD: Australian Dollars
+     7: Household spending | 2: Services | CUR: Current Price | 20: Seasonally Adjusted | 7: Northern Territory | M: Monthly | AUD: Australian Dollars
+     7: Household spending | 15: Alcoholic beverages and tobacco | CUR: Current Price | 30: Trend | AUS: Australia | M: Monthly | AUD: Australian Dollars
+     8: Household spending - Percentage change from previous period | 20: Clothing and footwear | CUR: Current Price | 20: Seasonally Adjusted | 5: Western Australia | M: Monthly | PCT: Percent
+     7: Household spending | 40: Transport | CUR: Current Price | 20: Seasonally Adjusted | 1: New South Wales | M: Monthly | AUD: Australian Dollars
+     9: Household spending - Through the year percentage change | 3: Discretionary | CUR: Current Price | 30: Trend | 8: Australian Capital Territory | M: Monthly | PCT: Percent
+     7: Household spending | 50: Recreation and culture | CUR: Current Price | 20: Seasonally Adjusted | 2: Victoria | M: Monthly | AUD: Australian Dollars
+     7: Household spending | 40: Transport | CUR: Current Price | 20: Seasonally Adjusted | 5: Western Australia | M: Monthly | AUD: Australian Dollars
+     7: Household spending | 60: Hotels, cafes and restaurants | CUR: Current Price | 20: Seasonally Adjusted | 6: Tasmania | M: Monthly | AUD: Australian Dollars
+     7: Household spending | TOT: Total | CUR: Current Price | 20: Seasonally Adjusted | AUS: Australia | M: Monthly | AUD: Australian Dollars
+     9: Household spending - Through the year percentage change | TOT: Total | CUR: Current Price | 20: Seasonally Adjusted | 4: South Australia | M: Monthly | PCT: Percent
+     9: Household spending - Through the year percentage change | 35: Health | CUR: Current Price | 30: Trend | 8: Australian Capital Territory | M: Monthly | PCT: Percent
+     7: Household spending | 50: Recreation and culture | CUR: Current Price | 30: Trend | 4: South Australia | M: Monthly | AUD: Australian Dollars
+     9: Household spending - Through the year percentage change | 65: Miscellaneous goods and services | CUR: Current Price | 20: Seasonally Adjusted | AUS: Australia | M: Monthly | PCT: Percent
+     8: Household spending - Percentage change from previous period | 20: Clothing and footwear | CUR: Current Price | 30: Trend | 8: Australian Capital Territory | M: Monthly | PCT: Percent
+     9: Household spending - Through the year percentage change | 60: Hotels, cafes and restaurants | CUR: Current Price | 20: Seasonally Adjusted | 4: South Australia | M: Monthly | PCT: Percent
+     7: Household spending | 10: Food | CUR: Current Price | 20: Seasonally Adjusted | 7: Northern Territory | M: Monthly | AUD: Australian Dollars
+     7: Household spending | 65: Miscellaneous goods and services | CUR: Current Price | 20: Seasonally Adjusted | 3: Queensland | M: Monthly | AUD: Australian Dollars
+     7: Household spending | 2: Services | CUR: Current Price | 20: Seasonally Adjusted | 8: Australian Capital Territory | M: Monthly | AUD: Australian Dollars
+     7: Household spending | 50: Recreation and culture | CUR: Current Price | 30: Trend | 8: Australian Capital Territory | M: Monthly | AUD: Australian Dollars
+     9: Household spending - Through the year percentage change | 1: Goods | CUR: Current Price | 20: Seasonally Adjusted | 8: Australian Capital Territory | M: Monthly | PCT: Percent
+     7: Household spending | 3: Discretionary | CUR: Current Price | 20: Seasonally Adjusted | 5: Western Australia | M: Monthly | AUD: Australian Dollars
+     9: Household spending - Through the year percentage change | 20: Clothing and footwear | CUR: Current Price | 20: Seasonally Adjusted | 8: Australian Capital Territory | M: Monthly | PCT: Percent
+     7: Household spending | 2: Services | CUR: Current Price | 30: Trend | AUS: Australia | M: Monthly | AUD: Australian Dollars
+     7: Household spending | 15: Alcoholic beverages and tobacco | CUR: Current Price | 20: Seasonally Adjusted | 8: Australian Capital Territory | M: Monthly | AUD: Australian Dollars
+     7: Household spending | 50: Recreation and culture | CUR: Current Price | 30: Trend | AUS: Australia | M: Monthly | AUD: Australian Dollars
+     9: Household spending - Through the year percentage change | TOT: Total | CUR: Current Price | 30: Trend | 4: South Australia | M: Monthly | PCT: Percent
+     7: Household spending | 3: Discretionary | CUR: Current Price | 30: Trend | 4: South Australia | M: Monthly | AUD: Australian Dollars
+     7: Household spending | 60: Hotels, cafes and restaurants | CUR: Current Price | 20: Seasonally Adjusted | 3: Queensland | M: Monthly | AUD: Australian Dollars
+     8: Household spending - Percentage change from previous period | 10: Food | CUR: Current Price | 20: Seasonally Adjusted | AUS: Australia | M: Monthly | PCT: Percent
+     9: Household spending - Through the year percentage change | 65: Miscellaneous goods and services | CUR: Current Price | 30: Trend | 5: Western Australia | M: Monthly | PCT: Percent
+     7: Household spending | 10: Food | CUR: Current Price | 20: Seasonally Adjusted | 8: Australian Capital Territory | M: Monthly | AUD: Australian Dollars
+     7: Household spending | 15: Alcoholic beverages and tobacco | CUR: Current Price | 20: Seasonally Adjusted | 2: Victoria | M: Monthly | AUD: Australian Dollars
+     8: Household spending - Percentage change from previous period | TOT: Total | CUR: Current Price | 30: Trend | 5: Western Australia | M: Monthly | PCT: Percent
+     8: Household spending - Percentage change from previous period | 3: Discretionary | CUR: Current Price | 30: Trend | 8: Australian Capital Territory | M: Monthly | PCT: Percent
+     8: Household spending - Percentage change from previous period | 50: Recreation and culture | CUR: Current Price | 30: Trend | 4: South Australia | M: Monthly | PCT: Percent
+     7: Household spending | TOT: Total | CUR: Current Price | 30: Trend | 6: Tasmania | M: Monthly | AUD: Australian Dollars
+     8: Household spending - Percentage change from previous period | 15: Alcoholic beverages and tobacco | CUR: Current Price | 30: Trend | AUS: Australia | M: Monthly | PCT: Percent
+     9: Household spending - Through the year percentage change | 35: Health | CUR: Current Price | 30: Trend | AUS: Australia | M: Monthly | PCT: Percent
+     7: Household spending | 65: Miscellaneous goods and services | CUR: Current Price | 30: Trend | 4: South Australia | M: Monthly | AUD: Australian Dollars
+     9: Household spending - Through the year percentage change | 65: Miscellaneous goods and services | CUR: Current Price | 20: Seasonally Adjusted | 8: Australian Capital Territory | M: Monthly | PCT: Percent
+     9: Household spending - Through the year percentage change | TOT: Total | CUR: Current Price | 30: Trend | 8: Australian Capital Territory | M: Monthly | PCT: Percent
+     9: Household spending - Through the year percentage change | 10: Food | CUR: Current Price | 20: Seasonally Adjusted | 5: Western Australia | M: Monthly | PCT: Percent
+     8: Household spending - Percentage change from previous period | 60: Hotels, cafes and restaurants | CUR: Current Price | 30: Trend | 5: Western Australia | M: Monthly | PCT: Percent
+     7: Household spending | 60: Hotels, cafes and restaurants | CUR: Current Price | 30: Trend | 4: South Australia | M: Monthly | AUD: Australian Dollars
+     9: Household spending - Through the year percentage change | 20: Clothing and footwear | CUR: Current Price | 30: Trend | 4: South Australia | M: Monthly | PCT: Percent
+     9: Household spending - Through the year percentage change | 60: Hotels, cafes and restaurants | CUR: Current Price | 20: Seasonally Adjusted | 8: Australian Capital Territory | M: Monthly | PCT: Percent
+     7: Household spending | 40: Transport | CUR: Current Price | 30: Trend | 3: Queensland | M: Monthly | AUD: Australian Dollars
+     9: Household spending - Through the year percentage change | 20: Clothing and footwear | CUR: Current Price | 30: Trend | 8: Australian Capital Territory | M: Monthly | PCT: Percent
+     7: Household spending | 60: Hotels, cafes and restaurants | CUR: Current Price | 20: Seasonally Adjusted | 4: South Australia | M: Monthly | AUD: Australian Dollars
+     7: Household spending | 10: Food | CUR: Current Price | 20: Seasonally Adjusted | 2: Victoria | M: Monthly | AUD: Australian Dollars
+     7: Household spending | 50: Recreation and culture | CUR: Current Price | 30: Trend | 6: Tasmania | M: Monthly | AUD: Australian Dollars
+     7: Household spending | TOT: Total | CUR: Current Price | 20: Seasonally Adjusted | 4: South Australia | M: Monthly | AUD: Australian Dollars
+     7: Household spending | 20: Clothing and footwear | CUR: Current Price | 20: Seasonally Adjusted | 8: Australian Capital Territory | M: Monthly | AUD: Australian Dollars
+     7: Household spending | 30: Furnishings and household equipment | CUR: Current Price | 20: Seasonally Adjusted | 5: Western Australia | M: Monthly | AUD: Australian Dollars
+     8: Household spending - Percentage change from previous period | 2: Services | CUR: Current Price | 20: Seasonally Adjusted | 4: South Australia | M: Monthly | PCT: Percent
+     7: Household spending | 3: Discretionary | CUR: Current Price | 30: Trend | 2: Victoria | M: Monthly | AUD: Australian Dollars
+     7: Household spending | 1: Goods | CUR: Current Price | 20: Seasonally Adjusted | 7: Northern Territory | M: Monthly | AUD: Australian Dollars
+     7: Household spending | 4: Non Discretionary | CUR: Current Price | 20: Seasonally Adjusted | 2: Victoria | M: Monthly | AUD: Australian Dollars
+     7: Household spending | 40: Transport | CUR: Current Price | 30: Trend | 5: Western Australia | M: Monthly | AUD: Australian Dollars
+     7: Household spending | 35: Health | CUR: Current Price | 20: Seasonally Adjusted | 4: South Australia | M: Monthly | AUD: Australian Dollars
+     7: Household spending | 10: Food | CUR: Current Price | 30: Trend | 6: Tasmania | M: Monthly | AUD: Australian Dollars
+     7: Household spending | 1: Goods | CUR: Current Price | 30: Trend | 8: Australian Capital Territory | M: Monthly | AUD: Australian Dollars
+
+-- flow RT: 12042 rows, 729 series
+   dimensions:
+     MEASURE: Measure (4): M1: Current Prices; M2: Current Prices Percentage Change from Previous Period; M3: Chain Volume Measures; M4: Chain Volume Measures Percentage Change from Previous Period
+     INDUSTRY: Industry (22): 01: Supermarket and grocery stores; 02: Liquor retailing; 03: Other specialised food retailing; 04: Furniture, floor coverings, houseware and textile goods retailing; 05: Electrical and electronic goods retailing; 06: Hardware, building and garden supplies retailing; 07: Clothing retailing; 08: Footwear and other personal accessory retailing; 09: Department stores; 10: Newspaper and book retailing; 11: Other recreational goods retailing; 12: Pharmaceutical, cosmetic and toiletry goods retailing; 13: Other retailing n.e.c.; 14: Cafes, restaurants and catering services ...
+     TSEST: Adjustment Type (3): 10: Original; 20: Seasonally Adjusted; 30: Trend
+     REGION: Region (9): 1: New South Wales; 2: Victoria; 3: Queensland; 4: South Australia; 5: Western Australia; 6: Tasmania; 7: Northern Territory; 8: Australian Capital Territory; AUS: Australia
+     FREQ: Frequency (2): M: Monthly; Q: Quarterly
+     UNIT_MEASURE: Unit of Measure (2): AUD: Australian Dollars; PCT: Percent
+   headline-looking series (Australia, seasonally adjusted or trend): 466
+     M1: Current Prices | 12: Pharmaceutical, cosmetic and toiletry goods retailing | 20: Seasonally Adjusted | 1: New South Wales | M: Monthly | AUD: Australian Dollars
+     M1: Current Prices | 42: Household goods retailing | 20: Seasonally Adjusted | 2: Victoria | M: Monthly | AUD: Australian Dollars
+     M1: Current Prices | 43: Clothing, footwear and personal accessory retailing | 20: Seasonally Adjusted | AUS: Australia | M: Monthly | AUD: Australian Dollars
+     M1: Current Prices | 12: Pharmaceutical, cosmetic and toiletry goods retailing | 20: Seasonally Adjusted | 5: Western Australia | M: Monthly | AUD: Australian Dollars
+     M1: Current Prices | 41: Food retailing | 20: Seasonally Adjusted | 3: Queensland | M: Monthly | AUD: Australian Dollars
+     M1: Current Prices | 13: Other retailing n.e.c. | 20: Seasonally Adjusted | 1: New South Wales | M: Monthly | AUD: Australian Dollars
+     M3: Chain Volume Measures | 20: Total | 20: Seasonally Adjusted | 3: Queensland | Q: Quarterly | AUD: Australian Dollars
+     M1: Current Prices | 03: Other specialised food retailing | 20: Seasonally Adjusted | 5: Western Australia | M: Monthly | AUD: Australian Dollars
+     M1: Current Prices | 08: Footwear and other personal accessory retailing | 20: Seasonally Adjusted | 5: Western Australia | M: Monthly | AUD: Australian Dollars
+     M1: Current Prices | 46: Cafes, restaurants and takeaway food services | 20: Seasonally Adjusted | 7: Northern Territory | M: Monthly | AUD: Australian Dollars
+     M4: Chain Volume Measures Percentage Change from Previous Period | 41: Food retailing | 20: Seasonally Adjusted | AUS: Australia | Q: Quarterly | PCT: Percent
+     M1: Current Prices | 10: Newspaper and book retailing | 20: Seasonally Adjusted | 7: Northern Territory | M: Monthly | AUD: Australian Dollars
+     M1: Current Prices | 45: Other retailing | 20: Seasonally Adjusted | 4: South Australia | M: Monthly | AUD: Australian Dollars
+     M1: Current Prices | 14: Cafes, restaurants and catering services | 20: Seasonally Adjusted | 2: Victoria | M: Monthly | AUD: Australian Dollars
+     M1: Current Prices | 41: Food retailing | 20: Seasonally Adjusted | 5: Western Australia | M: Monthly | AUD: Australian Dollars
+     M1: Current Prices | 11: Other recreational goods retailing | 20: Seasonally Adjusted | 3: Queensland | M: Monthly | AUD: Australian Dollars
+     M3: Chain Volume Measures | 20: Total | 20: Seasonally Adjusted | AUS: Australia | Q: Quarterly | AUD: Australian Dollars
+     M1: Current Prices | 42: Household goods retailing | 20: Seasonally Adjusted | 8: Australian Capital Territory | M: Monthly | AUD: Australian Dollars
+     M1: Current Prices | 05: Electrical and electronic goods retailing | 20: Seasonally Adjusted | 1: New South Wales | M: Monthly | AUD: Australian Dollars
+     M1: Current Prices | 10: Newspaper and book retailing | 20: Seasonally Adjusted | 6: Tasmania | M: Monthly | AUD: Australian Dollars
+     M4: Chain Volume Measures Percentage Change from Previous Period | 42: Household goods retailing | 20: Seasonally Adjusted | AUS: Australia | Q: Quarterly | PCT: Percent
+     M1: Current Prices | 45: Other retailing | 20: Seasonally Adjusted | 1: New South Wales | M: Monthly | AUD: Australian Dollars
+     M2: Current Prices Percentage Change from Previous Period | 44: Department stores | 20: Seasonally Adjusted | AUS: Australia | M: Monthly | PCT: Percent
+     M1: Current Prices | 41: Food retailing | 20: Seasonally Adjusted | 2: Victoria | M: Monthly | AUD: Australian Dollars
+     M1: Current Prices | 14: Cafes, restaurants and catering services | 20: Seasonally Adjusted | 1: New South Wales | M: Monthly | AUD: Australian Dollars
+     M3: Chain Volume Measures | 44: Department stores | 20: Seasonally Adjusted | AUS: Australia | Q: Quarterly | AUD: Australian Dollars
+     M1: Current Prices | 14: Cafes, restaurants and catering services | 20: Seasonally Adjusted | AUS: Australia | M: Monthly | AUD: Australian Dollars
+     M2: Current Prices Percentage Change from Previous Period | 20: Total | 20: Seasonally Adjusted | 4: South Australia | M: Monthly | PCT: Percent
+     M1: Current Prices | 15: Takeaway food services | 20: Seasonally Adjusted | 4: South Australia | M: Monthly | AUD: Australian Dollars
+     M4: Chain Volume Measures Percentage Change from Previous Period | 20: Total | 20: Seasonally Adjusted | 4: South Australia | Q: Quarterly | PCT: Percent
+     M1: Current Prices | 09: Department stores | 20: Seasonally Adjusted | 1: New South Wales | M: Monthly | AUD: Australian Dollars
+     M1: Current Prices | 05: Electrical and electronic goods retailing | 20: Seasonally Adjusted | 2: Victoria | M: Monthly | AUD: Australian Dollars
+     M1: Current Prices | 10: Newspaper and book retailing | 20: Seasonally Adjusted | 5: Western Australia | M: Monthly | AUD: Australian Dollars
+     M1: Current Prices | 08: Footwear and other personal accessory retailing | 20: Seasonally Adjusted | 2: Victoria | M: Monthly | AUD: Australian Dollars
+     M1: Current Prices | 46: Cafes, restaurants and takeaway food services | 20: Seasonally Adjusted | 3: Queensland | M: Monthly | AUD: Australian Dollars
+     M3: Chain Volume Measures | 20: Total | 20: Seasonally Adjusted | 7: Northern Territory | Q: Quarterly | AUD: Australian Dollars
+     M1: Current Prices | 13: Other retailing n.e.c. | 20: Seasonally Adjusted | 6: Tasmania | M: Monthly | AUD: Australian Dollars
+     M1: Current Prices | 06: Hardware, building and garden supplies retailing | 20: Seasonally Adjusted | 4: South Australia | M: Monthly | AUD: Australian Dollars
+     M1: Current Prices | 46: Cafes, restaurants and takeaway food services | 20: Seasonally Adjusted | 2: Victoria | M: Monthly | AUD: Australian Dollars
+     M1: Current Prices | 41: Food retailing | 20: Seasonally Adjusted | 4: South Australia | M: Monthly | AUD: Australian Dollars
+     M1: Current Prices | 46: Cafes, restaurants and takeaway food services | 20: Seasonally Adjusted | 6: Tasmania | M: Monthly | AUD: Australian Dollars
+     M3: Chain Volume Measures | 20: Total | 20: Seasonally Adjusted | 4: South Australia | Q: Quarterly | AUD: Australian Dollars
+     M1: Current Prices | 08: Footwear and other personal accessory retailing | 20: Seasonally Adjusted | 6: Tasmania | M: Monthly | AUD: Australian Dollars
+     M1: Current Prices | 44: Department stores | 20: Seasonally Adjusted | 6: Tasmania | M: Monthly | AUD: Australian Dollars
+     M1: Current Prices | 14: Cafes, restaurants and catering services | 20: Seasonally Adjusted | 7: Northern Territory | M: Monthly | AUD: Australian Dollars
+     M1: Current Prices | 20: Total | 20: Seasonally Adjusted | 2: Victoria | M: Monthly | AUD: Australian Dollars
+     M1: Current Prices | 03: Other specialised food retailing | 20: Seasonally Adjusted | 2: Victoria | M: Monthly | AUD: Australian Dollars
+     M1: Current Prices | 13: Other retailing n.e.c. | 20: Seasonally Adjusted | 2: Victoria | M: Monthly | AUD: Australian Dollars
+     M1: Current Prices | 07: Clothing retailing | 20: Seasonally Adjusted | 1: New South Wales | M: Monthly | AUD: Australian Dollars
+     M1: Current Prices | 13: Other retailing n.e.c. | 20: Seasonally Adjusted | 3: Queensland | M: Monthly | AUD: Australian Dollars
+     M1: Current Prices | 06: Hardware, building and garden supplies retailing | 20: Seasonally Adjusted | 6: Tasmania | M: Monthly | AUD: Australian Dollars
+     M1: Current Prices | 20: Total | 20: Seasonally Adjusted | 5: Western Australia | M: Monthly | AUD: Australian Dollars
+     M1: Current Prices | 43: Clothing, footwear and personal accessory retailing | 20: Seasonally Adjusted | 6: Tasmania | M: Monthly | AUD: Australian Dollars
+     M1: Current Prices | 15: Takeaway food services | 20: Seasonally Adjusted | 6: Tasmania | M: Monthly | AUD: Australian Dollars
+     M1: Current Prices | 45: Other retailing | 20: Seasonally Adjusted | 6: Tasmania | M: Monthly | AUD: Australian Dollars
+     M1: Current Prices | 15: Takeaway food services | 20: Seasonally Adjusted | 1: New South Wales | M: Monthly | AUD: Australian Dollars
+     M1: Current Prices | 02: Liquor retailing | 20: Seasonally Adjusted | 2: Victoria | M: Monthly | AUD: Australian Dollars
+     M1: Current Prices | 10: Newspaper and book retailing | 20: Seasonally Adjusted | 1: New South Wales | M: Monthly | AUD: Australian Dollars
+     M3: Chain Volume Measures | 20: Total | 20: Seasonally Adjusted | 5: Western Australia | Q: Quarterly | AUD: Australian Dollars
+     M1: Current Prices | 09: Department stores | 20: Seasonally Adjusted | 3: Queensland | M: Monthly | AUD: Australian Dollars
+     M1: Current Prices | 15: Takeaway food services | 20: Seasonally Adjusted | 5: Western Australia | M: Monthly | AUD: Australian Dollars
+     M1: Current Prices | 20: Total | 20: Seasonally Adjusted | 6: Tasmania | M: Monthly | AUD: Australian Dollars
+     M1: Current Prices | 05: Electrical and electronic goods retailing | 20: Seasonally Adjusted | 4: South Australia | M: Monthly | AUD: Australian Dollars
+     M1: Current Prices | 46: Cafes, restaurants and takeaway food services | 20: Seasonally Adjusted | 1: New South Wales | M: Monthly | AUD: Australian Dollars
+     M1: Current Prices | 42: Household goods retailing | 20: Seasonally Adjusted | 1: New South Wales | M: Monthly | AUD: Australian Dollars
+     M1: Current Prices | 09: Department stores | 20: Seasonally Adjusted | 2: Victoria | M: Monthly | AUD: Australian Dollars
+     M1: Current Prices | 46: Cafes, restaurants and takeaway food services | 20: Seasonally Adjusted | 4: South Australia | M: Monthly | AUD: Australian Dollars
+     M1: Current Prices | 20: Total | 20: Seasonally Adjusted | 3: Queensland | M: Monthly | AUD: Australian Dollars
+     M1: Current Prices | 06: Hardware, building and garden supplies retailing | 20: Seasonally Adjusted | 8: Australian Capital Territory | M: Monthly | AUD: Australian Dollars
+     M1: Current Prices | 45: Other retailing | 20: Seasonally Adjusted | 7: Northern Territory | M: Monthly | AUD: Australian Dollars
+
+-- flow ITGS: 5214 rows, 158 series
+   dimensions:
+     MEASURE: Measure (1): M1: Current Prices
+     DATA_ITEM: Data Item (54): 1000: Goods Credit; Total goods; 1050: Goods Credit; General merchandise; 1100: Goods Credit; Rural goods; 1150: Goods Credit; Meat and meat preparations; 1200: Goods Credit; Cereal grains and cereal preparations; 1250: Goods Credit; Wool and sheepskins; 1300: Goods Credit; Other rural; 1350: Goods Credit; Non-rural goods; 1400: Goods Credit; Metal ores and minerals; 1450: Goods Credit; Coal, coke and briquettes; 1500: Goods Credit; Other mineral fuels; 1550: Goods Credit; Metals (excl. non-monetary gold); 1600: Goods Credit; Machinery; 1650: Goods Credit; Transport equipment ...
+     TSEST: Adjustment Type (3): 10: Original; 20: Seasonally Adjusted; 30: Trend
+     REGION: Region (1): AUS: Australia
+     FREQ: Frequency (1): M: Monthly
+     UNIT_MEASURE: Unit of Measure (1): AUD: Australian Dollars
+   headline-looking series (Australia, seasonally adjusted or trend): 104
+     M1: Current Prices | 3150: Goods Debit; Organic and inorganic chemicals | 20: Seasonally Adjusted | AUS: Australia | M: Monthly | AUD: Australian Dollars
+     M1: Current Prices | 1900: Goods Credit; Non-monetary gold | 30: Trend | AUS: Australia | M: Monthly | AUD: Australian Dollars
+     M1: Current Prices | 1400: Goods Credit; Metal ores and minerals | 30: Trend | AUS: Australia | M: Monthly | AUD: Australian Dollars
+     M1: Current Prices | 1650: Goods Credit; Transport equipment | 20: Seasonally Adjusted | AUS: Australia | M: Monthly | AUD: Australian Dollars
+     M1: Current Prices | 3550: Goods Debit; Non-monetary gold | 30: Trend | AUS: Australia | M: Monthly | AUD: Australian Dollars
+     M1: Current Prices | 2900: Goods Debit; Primary industrial supplies n.e.s. | 20: Seasonally Adjusted | AUS: Australia | M: Monthly | AUD: Australian Dollars
+     M1: Current Prices | 1500: Goods Credit; Other mineral fuels | 20: Seasonally Adjusted | AUS: Australia | M: Monthly | AUD: Australian Dollars
+     M1: Current Prices | 2400: Goods Debit; Consumption goods n.e.s. | 20: Seasonally Adjusted | AUS: Australia | M: Monthly | AUD: Australian Dollars
+     M1: Current Prices | 1300: Goods Credit; Other rural | 20: Seasonally Adjusted | AUS: Australia | M: Monthly | AUD: Australian Dollars
+     M1: Current Prices | 1000: Goods Credit; Total goods | 30: Trend | AUS: Australia | M: Monthly | AUD: Australian Dollars
+     M1: Current Prices | 1150: Goods Credit; Meat and meat preparations | 20: Seasonally Adjusted | AUS: Australia | M: Monthly | AUD: Australian Dollars
+     M1: Current Prices | 2700: Goods Debit; Industrial transport equipment n.e.s. | 20: Seasonally Adjusted | AUS: Australia | M: Monthly | AUD: Australian Dollars
+     M1: Current Prices | 3450: Goods Debit; Other merchandise goods | 20: Seasonally Adjusted | AUS: Australia | M: Monthly | AUD: Australian Dollars
+     M1: Current Prices | 3150: Goods Debit; Organic and inorganic chemicals | 30: Trend | AUS: Australia | M: Monthly | AUD: Australian Dollars
+     M1: Current Prices | 2600: Goods Debit; Telecommunications equipment | 30: Trend | AUS: Australia | M: Monthly | AUD: Australian Dollars
+     M1: Current Prices | 2050: Goods Debit; General merchandise | 20: Seasonally Adjusted | AUS: Australia | M: Monthly | AUD: Australian Dollars
+     M1: Current Prices | 1600: Goods Credit; Machinery | 20: Seasonally Adjusted | AUS: Australia | M: Monthly | AUD: Australian Dollars
+     M1: Current Prices | 2550: Goods Debit; ADP equipment | 20: Seasonally Adjusted | AUS: Australia | M: Monthly | AUD: Australian Dollars
+     M1: Current Prices | 3500: Goods Debit; Goods procured in ports by carriers | 30: Trend | AUS: Australia | M: Monthly | AUD: Australian Dollars
+     M1: Current Prices | 1500: Goods Credit; Other mineral fuels | 30: Trend | AUS: Australia | M: Monthly | AUD: Australian Dollars
+     M1: Current Prices | 2050: Goods Debit; General merchandise | 30: Trend | AUS: Australia | M: Monthly | AUD: Australian Dollars
+     M1: Current Prices | 1250: Goods Credit; Wool and sheepskins | 30: Trend | AUS: Australia | M: Monthly | AUD: Australian Dollars
+     M1: Current Prices | 3000: Goods Debit; Parts for transport equipment | 20: Seasonally Adjusted | AUS: Australia | M: Monthly | AUD: Australian Dollars
+     M1: Current Prices | 2350: Goods Debit; Toys, books and leisure goods | 20: Seasonally Adjusted | AUS: Australia | M: Monthly | AUD: Australian Dollars
+     M1: Current Prices | 3300: Goods Debit; Iron and steel | 30: Trend | AUS: Australia | M: Monthly | AUD: Australian Dollars
+     M1: Current Prices | 2700: Goods Debit; Industrial transport equipment n.e.s. | 30: Trend | AUS: Australia | M: Monthly | AUD: Australian Dollars
+     M1: Current Prices | 2200: Goods Debit; Household electrical items | 20: Seasonally Adjusted | AUS: Australia | M: Monthly | AUD: Australian Dollars
+     M1: Current Prices | 3050: Goods Debit; Parts for ADP equipment | 30: Trend | AUS: Australia | M: Monthly | AUD: Australian Dollars
+     M1: Current Prices | 1200: Goods Credit; Cereal grains and cereal preparations | 20: Seasonally Adjusted | AUS: Australia | M: Monthly | AUD: Australian Dollars
+     M1: Current Prices | 1700: Goods Credit; Other manufactures | 30: Trend | AUS: Australia | M: Monthly | AUD: Australian Dollars
+     M1: Current Prices | 3300: Goods Debit; Iron and steel | 20: Seasonally Adjusted | AUS: Australia | M: Monthly | AUD: Australian Dollars
+     M1: Current Prices | 3550: Goods Debit; Non-monetary gold | 20: Seasonally Adjusted | AUS: Australia | M: Monthly | AUD: Australian Dollars
+     M1: Current Prices | 170: Balance on goods | 30: Trend | AUS: Australia | M: Monthly | AUD: Australian Dollars
+     M1: Current Prices | 3100: Goods Debit; Other parts for capital goods | 30: Trend | AUS: Australia | M: Monthly | AUD: Australian Dollars
+     M1: Current Prices | 2950: Goods Debit; Fuels and lubricants | 20: Seasonally Adjusted | AUS: Australia | M: Monthly | AUD: Australian Dollars
+     M1: Current Prices | 2500: Goods Debit; Machinery and industrial equipment | 20: Seasonally Adjusted | AUS: Australia | M: Monthly | AUD: Australian Dollars
+     M1: Current Prices | 2650: Goods Debit; Civil aircraft and confidentialised items | 20: Seasonally Adjusted | AUS: Australia | M: Monthly | AUD: Australian Dollars
+     M1: Current Prices | 3200: Goods Debit; Paper and paperboard | 30: Trend | AUS: Australia | M: Monthly | AUD: Australian Dollars
+     M1: Current Prices | 1000: Goods Credit; Total goods | 20: Seasonally Adjusted | AUS: Australia | M: Monthly | AUD: Australian Dollars
+     M1: Current Prices | 2300: Goods Debit; Textiles, clothing and footwear | 30: Trend | AUS: Australia | M: Monthly | AUD: Australian Dollars
+     M1: Current Prices | 2250: Goods Debit; Non-industrial transport equipment | 20: Seasonally Adjusted | AUS: Australia | M: Monthly | AUD: Australian Dollars
+     M1: Current Prices | 2300: Goods Debit; Textiles, clothing and footwear | 20: Seasonally Adjusted | AUS: Australia | M: Monthly | AUD: Australian Dollars
+     M1: Current Prices | 2150: Goods Debit; Food and beverages, mainly for consumption | 20: Seasonally Adjusted | AUS: Australia | M: Monthly | AUD: Australian Dollars
+     M1: Current Prices | 1150: Goods Credit; Meat and meat preparations | 30: Trend | AUS: Australia | M: Monthly | AUD: Australian Dollars
+     M1: Current Prices | 1200: Goods Credit; Cereal grains and cereal preparations | 30: Trend | AUS: Australia | M: Monthly | AUD: Australian Dollars
+     M1: Current Prices | 1800: Goods Credit; Goods procured in ports by carriers | 20: Seasonally Adjusted | AUS: Australia | M: Monthly | AUD: Australian Dollars
+     M1: Current Prices | 2000: Goods Debit; Total goods | 20: Seasonally Adjusted | AUS: Australia | M: Monthly | AUD: Australian Dollars
+     M1: Current Prices | 3450: Goods Debit; Other merchandise goods | 30: Trend | AUS: Australia | M: Monthly | AUD: Australian Dollars
+     M1: Current Prices | 1350: Goods Credit; Non-rural goods | 20: Seasonally Adjusted | AUS: Australia | M: Monthly | AUD: Australian Dollars
+     M1: Current Prices | 2950: Goods Debit; Fuels and lubricants | 30: Trend | AUS: Australia | M: Monthly | AUD: Australian Dollars
+     M1: Current Prices | 3400: Goods Debit; Processed industrial supplies n.e.s. | 20: Seasonally Adjusted | AUS: Australia | M: Monthly | AUD: Australian Dollars
+     M1: Current Prices | 2100: Goods Debit; Consumption goods | 30: Trend | AUS: Australia | M: Monthly | AUD: Australian Dollars
+     M1: Current Prices | 3100: Goods Debit; Other parts for capital goods | 20: Seasonally Adjusted | AUS: Australia | M: Monthly | AUD: Australian Dollars
+     M1: Current Prices | 1600: Goods Credit; Machinery | 30: Trend | AUS: Australia | M: Monthly | AUD: Australian Dollars
+     M1: Current Prices | 2550: Goods Debit; ADP equipment | 30: Trend | AUS: Australia | M: Monthly | AUD: Australian Dollars
+     M1: Current Prices | 3250: Goods Debit; Textile yarn and fabrics | 30: Trend | AUS: Australia | M: Monthly | AUD: Australian Dollars
+     M1: Current Prices | 1550: Goods Credit; Metals (excl. non-monetary gold) | 20: Seasonally Adjusted | AUS: Australia | M: Monthly | AUD: Australian Dollars
+     M1: Current Prices | 3200: Goods Debit; Paper and paperboard | 20: Seasonally Adjusted | AUS: Australia | M: Monthly | AUD: Australian Dollars
+     M1: Current Prices | 2250: Goods Debit; Non-industrial transport equipment | 30: Trend | AUS: Australia | M: Monthly | AUD: Australian Dollars
+     M1: Current Prices | 1450: Goods Credit; Coal, coke and briquettes | 30: Trend | AUS: Australia | M: Monthly | AUD: Australian Dollars
+     M1: Current Prices | 1850: Goods Credit; Net exports of goods under merchanting | 30: Trend | AUS: Australia | M: Monthly | AUD: Australian Dollars
+     M1: Current Prices | 2400: Goods Debit; Consumption goods n.e.s. | 30: Trend | AUS: Australia | M: Monthly | AUD: Australian Dollars
+     M1: Current Prices | 1350: Goods Credit; Non-rural goods | 30: Trend | AUS: Australia | M: Monthly | AUD: Australian Dollars
+     M1: Current Prices | 2750: Goods Debit; Capital goods n.e.s. | 20: Seasonally Adjusted | AUS: Australia | M: Monthly | AUD: Australian Dollars
+     M1: Current Prices | 2800: Goods Debit; Intermediate and other merchandise goods | 30: Trend | AUS: Australia | M: Monthly | AUD: Australian Dollars
+     M1: Current Prices | 1050: Goods Credit; General merchandise | 30: Trend | AUS: Australia | M: Monthly | AUD: Australian Dollars
+     M1: Current Prices | 2800: Goods Debit; Intermediate and other merchandise goods | 20: Seasonally Adjusted | AUS: Australia | M: Monthly | AUD: Australian Dollars
+     M1: Current Prices | 2350: Goods Debit; Toys, books and leisure goods | 30: Trend | AUS: Australia | M: Monthly | AUD: Australian Dollars
+     M1: Current Prices | 3050: Goods Debit; Parts for ADP equipment | 20: Seasonally Adjusted | AUS: Australia | M: Monthly | AUD: Australian Dollars
+     M1: Current Prices | 2900: Goods Debit; Primary industrial supplies n.e.s. | 30: Trend | AUS: Australia | M: Monthly | AUD: Australian Dollars
+
+-- flow BOP_GOODS: 4300 rows, 430 series
+   dimensions:
+     MEASURE: Measure (2): 2: Chain Volume Measures; 3: Implicit Price Indexes
+     DATA_ITEM: Data Item (215): 00: Live animals (excl. fish (not marine mammals) crustaceans, molluscs and aquatic invertebrates of SITC Division 03); 02: Dairy products and birds eggs; 03: Fish (excl. marine mammals) crustaceans, molluscs and aquatic invertebrates, and preparations thereof (excl. extracts and juices of fish, crustaceans, molluscs or other aquatic invertebrates, prepared or preserved of SITC 01710); 05: Vegetables and fruit; 07: Coffee, tea, cocoa, spices, and manufactures thereof; 08: Feeding stuff for animals (excl. unmilled cereals); 09: Miscellaneous edible products and preparations; 1000: Total goods credits; 1050: Total general merchandise; 1100: Total rural goods; 1150: Meat and meat preparation; 1200: Cereal grains and cereal preparations; 1250: Wool and sheepskins; 12: Tobacco and tobacco manufactures ...
+     EXP_IMP: Exports/Imports (2): EXP: Exports; IMP: Imports
+     TSEST: Adjustment Type (1): 10: Original
+     FREQ: Frequency (1): Q: Quarterly
+     UNIT_MEASURE: Unit of Measure (2): AUD: Australian Dollars; IN: Index Numbers
+   headline-looking series (Australia, seasonally adjusted or trend): 0
+
+-- flow BA_GCCSA: 2045736 rows, 61992 series
+   dimensions:
+     MEASURE: Measure (3): 1: Number of dwelling units; 2: Value of building jobs; 3: Number of building jobs valued $50,000 or more
+     VALUE: Value Range (7): 1: Total; 2: Value of $50 million and over; 3: Value of $20 million to less than $50 million; 4: Value of $5 million to less than $20 million; 5: Value of $1 million to less than $5 million; 6: Value of $250,000 to less than $1 million; 7: Value of $50,000 to less than $250,000
+     SECTOR: Sector of Ownership (3): 1: Private Sector; 5: Public Sector; 9: Total Sectors
+     WORK_TYPE: Type of work (7): 1: New; 2: Alterations and additions; 3: Alterations and additions creating dwellings; 4: Alterations and additions not creating dwellings; 7: Conversions; 8: Alterations and additions including conversions; TOT: Total Work
+     BUILDING_TYPE: Type of building (34): 100: Total Residential; 110: Houses; 120: Semi-detached, row or terrace houses, townhouses - Total; 121: Semi-detached, row or terrace houses, townhouses - One storey; 122: Semi-detached, row or terrace houses, townhouses - Two or more storeys; 130: Apartments - Total including those attached to a house; 131: Apartments - In a one or two storey block; 132: Apartments - In a three storey block; 133: Apartments - In a four to eight storey block; 134: Apartments - In a nine or more storey block; 135: Apartments - In a four or more storey block; 150: Total Other Residential; 200: Commercial Buildings - Total; 210: Retail and wholesale trade buildings ...
+     TSEST: Adjustment Type (1): 10: Original
+     REGION: Region (24): 1: New South Wales; 1GSYD: Greater Sydney; 1RNSW: Rest of NSW; 2: Victoria; 2GMEL: Greater Melbourne; 2RVIC: Rest of Vic.; 3: Queensland; 3GBRI: Greater Brisbane; 3RQLD: Rest of Qld; 4: South Australia; 4GADE: Greater Adelaide; 4RSAU: Rest of SA; 5: Western Australia; 5GPER: Greater Perth ...
+     FREQ: Frequency (1): M: Monthly
+     UNIT_MEASURE: Unit of Measure (2): AUD: Australian Dollars; NUM: Number
+   headline-looking series (Australia, seasonally adjusted or trend): 0
+
+-- flow BUILDING_ACTIVITY: 29360 rows, 2936 series
+   dimensions:
+     MEASURE: Measure (8): M1: Value of work done during quarter; M2: Value of work yet to be done; M3: Value of work commenced; M4: Value of work completed; M5: Value of work under construction; M6: Dwelling units commenced; M7: Dwelling units completed; M8: Dwelling units under construction
+     REGION: State (9): 1: New South Wales; 2: Victoria; 3: Queensland; 4: South Australia; 5: Western Australia; 6: Tasmania; 7: Northern Territory; 8: Australian Capital Territory; AUS: Australia
+     PRICE_ADJ: Price Adjustment (2): CUR: Current Price; CVM: Chain Volume Measures
+     BLD_WORK_TYPE: Type of work (3): 1: New; 8: Alterations and additions including conversions; TOT: Total Work
+     SECTOR_OWN: Sector of Ownership (3): 1: Private Sector; 5: Public Sector; 9: Total Sectors
+     TYPE_BLDG: Type of building (6): 100: Total Residential; 110: Houses; 150: Total Other Residential; 700: Total Non-residential; 800: Dwellings excluding new residential; TOT: All Buildings
+     TSEST: Adjustment Type (3): 10: Original; 20: Seasonally Adjusted; 30: Trend
+     FREQ: Frequency (1): Q: Quarterly
+     UNIT_MEASURE: Unit of Measure (2): AUD: Australian Dollars; NUM: Number
+   headline-looking series (Australia, seasonally adjusted or trend): 753
+     M1: Value of work done during quarter | 5: Western Australia | CVM: Chain Volume Measures | TOT: Total Work | 9: Total Sectors | 100: Total Residential | 20: Seasonally Adjusted | Q: Quarterly | AUD: Australian Dollars
+     M1: Value of work done during quarter | 5: Western Australia | CUR: Current Price | TOT: Total Work | 9: Total Sectors | 700: Total Non-residential | 30: Trend | Q: Quarterly | AUD: Australian Dollars
+     M1: Value of work done during quarter | 4: South Australia | CVM: Chain Volume Measures | 1: New | 9: Total Sectors | 150: Total Other Residential | 20: Seasonally Adjusted | Q: Quarterly | AUD: Australian Dollars
+     M1: Value of work done during quarter | 6: Tasmania | CUR: Current Price | TOT: Total Work | 9: Total Sectors | TOT: All Buildings | 20: Seasonally Adjusted | Q: Quarterly | AUD: Australian Dollars
+     M3: Value of work commenced | AUS: Australia | CVM: Chain Volume Measures | TOT: Total Work | 9: Total Sectors | 100: Total Residential | 20: Seasonally Adjusted | Q: Quarterly | AUD: Australian Dollars
+     M3: Value of work commenced | AUS: Australia | CUR: Current Price | 1: New | 9: Total Sectors | 150: Total Other Residential | 30: Trend | Q: Quarterly | AUD: Australian Dollars
+     M7: Dwelling units completed | 8: Australian Capital Territory | CUR: Current Price | TOT: Total Work | 9: Total Sectors | TOT: All Buildings | 30: Trend | Q: Quarterly | NUM: Number
+     M1: Value of work done during quarter | 8: Australian Capital Territory | CUR: Current Price | TOT: Total Work | 9: Total Sectors | 700: Total Non-residential | 20: Seasonally Adjusted | Q: Quarterly | AUD: Australian Dollars
+     M3: Value of work commenced | 5: Western Australia | CVM: Chain Volume Measures | 1: New | 9: Total Sectors | 100: Total Residential | 20: Seasonally Adjusted | Q: Quarterly | AUD: Australian Dollars
+     M6: Dwelling units commenced | 4: South Australia | CUR: Current Price | 1: New | 5: Public Sector | 100: Total Residential | 20: Seasonally Adjusted | Q: Quarterly | NUM: Number
+     M6: Dwelling units commenced | AUS: Australia | CUR: Current Price | 1: New | 9: Total Sectors | 100: Total Residential | 30: Trend | Q: Quarterly | NUM: Number
+     M7: Dwelling units completed | 5: Western Australia | CUR: Current Price | 1: New | 9: Total Sectors | 150: Total Other Residential | 20: Seasonally Adjusted | Q: Quarterly | NUM: Number
+     M6: Dwelling units commenced | 4: South Australia | CUR: Current Price | TOT: Total Work | 5: Public Sector | TOT: All Buildings | 20: Seasonally Adjusted | Q: Quarterly | NUM: Number
+     M3: Value of work commenced | 4: South Australia | CVM: Chain Volume Measures | 1: New | 9: Total Sectors | 110: Houses | 30: Trend | Q: Quarterly | AUD: Australian Dollars
+     M3: Value of work commenced | 2: Victoria | CVM: Chain Volume Measures | 1: New | 9: Total Sectors | 110: Houses | 20: Seasonally Adjusted | Q: Quarterly | AUD: Australian Dollars
+     M1: Value of work done during quarter | 4: South Australia | CVM: Chain Volume Measures | TOT: Total Work | 9: Total Sectors | TOT: All Buildings | 20: Seasonally Adjusted | Q: Quarterly | AUD: Australian Dollars
+     M1: Value of work done during quarter | AUS: Australia | CUR: Current Price | 1: New | 5: Public Sector | 150: Total Other Residential | 20: Seasonally Adjusted | Q: Quarterly | AUD: Australian Dollars
+     M3: Value of work commenced | 6: Tasmania | CVM: Chain Volume Measures | 8: Alterations and additions including conversions | 9: Total Sectors | 100: Total Residential | 30: Trend | Q: Quarterly | AUD: Australian Dollars
+     M7: Dwelling units completed | 4: South Australia | CUR: Current Price | 1: New | 1: Private Sector | 150: Total Other Residential | 30: Trend | Q: Quarterly | NUM: Number
+     M1: Value of work done during quarter | 4: South Australia | CUR: Current Price | 8: Alterations and additions including conversions | 9: Total Sectors | 100: Total Residential | 30: Trend | Q: Quarterly | AUD: Australian Dollars
+     M7: Dwelling units completed | 8: Australian Capital Territory | CUR: Current Price | 1: New | 1: Private Sector | 110: Houses | 30: Trend | Q: Quarterly | NUM: Number
+     M1: Value of work done during quarter | 6: Tasmania | CUR: Current Price | 1: New | 9: Total Sectors | 150: Total Other Residential | 30: Trend | Q: Quarterly | AUD: Australian Dollars
+     M1: Value of work done during quarter | 3: Queensland | CUR: Current Price | 8: Alterations and additions including conversions | 9: Total Sectors | 100: Total Residential | 20: Seasonally Adjusted | Q: Quarterly | AUD: Australian Dollars
+     M1: Value of work done during quarter | 4: South Australia | CUR: Current Price | TOT: Total Work | 9: Total Sectors | TOT: All Buildings | 30: Trend | Q: Quarterly | AUD: Australian Dollars
+     M1: Value of work done during quarter | AUS: Australia | CUR: Current Price | 8: Alterations and additions including conversions | 1: Private Sector | 100: Total Residential | 20: Seasonally Adjusted | Q: Quarterly | AUD: Australian Dollars
+     M4: Value of work completed | AUS: Australia | CUR: Current Price | 1: New | 9: Total Sectors | 150: Total Other Residential | 30: Trend | Q: Quarterly | AUD: Australian Dollars
+     M3: Value of work commenced | 3: Queensland | CVM: Chain Volume Measures | TOT: Total Work | 1: Private Sector | 700: Total Non-residential | 30: Trend | Q: Quarterly | AUD: Australian Dollars
+     M1: Value of work done during quarter | 8: Australian Capital Territory | CUR: Current Price | TOT: Total Work | 9: Total Sectors | TOT: All Buildings | 20: Seasonally Adjusted | Q: Quarterly | AUD: Australian Dollars
+     M1: Value of work done during quarter | AUS: Australia | CVM: Chain Volume Measures | 1: New | 1: Private Sector | 100: Total Residential | 20: Seasonally Adjusted | Q: Quarterly | AUD: Australian Dollars
+     M7: Dwelling units completed | 8: Australian Capital Territory | CUR: Current Price | 1: New | 9: Total Sectors | 110: Houses | 30: Trend | Q: Quarterly | NUM: Number
+     M7: Dwelling units completed | AUS: Australia | CUR: Current Price | 1: New | 5: Public Sector | 100: Total Residential | 20: Seasonally Adjusted | Q: Quarterly | NUM: Number
+     M1: Value of work done during quarter | 6: Tasmania | CVM: Chain Volume Measures | 1: New | 9: Total Sectors | 100: Total Residential | 30: Trend | Q: Quarterly | AUD: Australian Dollars
+     M1: Value of work done during quarter | 5: Western Australia | CVM: Chain Volume Measures | 1: New | 9: Total Sectors | 100: Total Residential | 20: Seasonally Adjusted | Q: Quarterly | AUD: Australian Dollars
+     M1: Value of work done during quarter | 8: Australian Capital Territory | CVM: Chain Volume Measures | TOT: Total Work | 1: Private Sector | 700: Total Non-residential | 30: Trend | Q: Quarterly | AUD: Australian Dollars
+     M1: Value of work done during quarter | AUS: Australia | CUR: Current Price | TOT: Total Work | 1: Private Sector | 100: Total Residential | 30: Trend | Q: Quarterly | AUD: Australian Dollars
+     M1: Value of work done during quarter | 3: Queensland | CUR: Current Price | 1: New | 9: Total Sectors | 110: Houses | 20: Seasonally Adjusted | Q: Quarterly | AUD: Australian Dollars
+     M7: Dwelling units completed | 8: Australian Capital Territory | CUR: Current Price | 1: New | 9: Total Sectors | 110: Houses | 20: Seasonally Adjusted | Q: Quarterly | NUM: Number
+     M7: Dwelling units completed | AUS: Australia | CUR: Current Price | 1: New | 1: Private Sector | 110: Houses | 30: Trend | Q: Quarterly | NUM: Number
+     M6: Dwelling units commenced | AUS: Australia | CUR: Current Price | 1: New | 1: Private Sector | 150: Total Other Residential | 30: Trend | Q: Quarterly | NUM: Number
+     M6: Dwelling units commenced | 5: Western Australia | CUR: Current Price | 1: New | 5: Public Sector | 110: Houses | 30: Trend | Q: Quarterly | NUM: Number
+     M7: Dwelling units completed | 4: South Australia | CUR: Current Price | TOT: Total Work | 9: Total Sectors | TOT: All Buildings | 30: Trend | Q: Quarterly | NUM: Number
+     M6: Dwelling units commenced | 5: Western Australia | CUR: Current Price | TOT: Total Work | 9: Total Sectors | 800: Dwellings excluding new residential | 30: Trend | Q: Quarterly | NUM: Number
+     M1: Value of work done during quarter | 5: Western Australia | CVM: Chain Volume Measures | 8: Alterations and additions including conversions | 9: Total Sectors | 100: Total Residential | 30: Trend | Q: Quarterly | AUD: Australian Dollars
+     M1: Value of work done during quarter | 1: New South Wales | CUR: Current Price | 1: New | 9: Total Sectors | 110: Houses | 30: Trend | Q: Quarterly | AUD: Australian Dollars
+     M1: Value of work done during quarter | 4: South Australia | CVM: Chain Volume Measures | TOT: Total Work | 1: Private Sector | 700: Total Non-residential | 30: Trend | Q: Quarterly | AUD: Australian Dollars
+     M1: Value of work done during quarter | 4: South Australia | CUR: Current Price | TOT: Total Work | 1: Private Sector | 700: Total Non-residential | 20: Seasonally Adjusted | Q: Quarterly | AUD: Australian Dollars
+     M1: Value of work done during quarter | 1: New South Wales | CUR: Current Price | TOT: Total Work | 9: Total Sectors | 100: Total Residential | 30: Trend | Q: Quarterly | AUD: Australian Dollars
+     M3: Value of work commenced | AUS: Australia | CUR: Current Price | 1: New | 1: Private Sector | 100: Total Residential | 20: Seasonally Adjusted | Q: Quarterly | AUD: Australian Dollars
+     M3: Value of work commenced | 7: Northern Territory | CVM: Chain Volume Measures | 1: New | 9: Total Sectors | 100: Total Residential | 30: Trend | Q: Quarterly | AUD: Australian Dollars
+     M7: Dwelling units completed | AUS: Australia | CUR: Current Price | 1: New | 5: Public Sector | 150: Total Other Residential | 20: Seasonally Adjusted | Q: Quarterly | NUM: Number
+     M6: Dwelling units commenced | 4: South Australia | CUR: Current Price | TOT: Total Work | 1: Private Sector | 800: Dwellings excluding new residential | 30: Trend | Q: Quarterly | NUM: Number
+     M7: Dwelling units completed | 8: Australian Capital Territory | CUR: Current Price | 1: New | 9: Total Sectors | 100: Total Residential | 30: Trend | Q: Quarterly | NUM: Number
+     M6: Dwelling units commenced | 5: Western Australia | CUR: Current Price | 1: New | 9: Total Sectors | 110: Houses | 20: Seasonally Adjusted | Q: Quarterly | NUM: Number
+     M1: Value of work done during quarter | 5: Western Australia | CVM: Chain Volume Measures | TOT: Total Work | 9: Total Sectors | 700: Total Non-residential | 30: Trend | Q: Quarterly | AUD: Australian Dollars
+     M1: Value of work done during quarter | 1: New South Wales | CVM: Chain Volume Measures | 1: New | 9: Total Sectors | 110: Houses | 30: Trend | Q: Quarterly | AUD: Australian Dollars
+     M1: Value of work done during quarter | 8: Australian Capital Territory | CUR: Current Price | 1: New | 9: Total Sectors | 100: Total Residential | 30: Trend | Q: Quarterly | AUD: Australian Dollars
+     M6: Dwelling units commenced | 5: Western Australia | CUR: Current Price | TOT: Total Work | 5: Public Sector | 800: Dwellings excluding new residential | 20: Seasonally Adjusted | Q: Quarterly | NUM: Number
+     M1: Value of work done during quarter | 5: Western Australia | CUR: Current Price | 1: New | 9: Total Sectors | 110: Houses | 30: Trend | Q: Quarterly | AUD: Australian Dollars
+     M7: Dwelling units completed | 5: Western Australia | CUR: Current Price | 1: New | 5: Public Sector | 110: Houses | 30: Trend | Q: Quarterly | NUM: Number
+     M1: Value of work done during quarter | AUS: Australia | CVM: Chain Volume Measures | 1: New | 9: Total Sectors | 150: Total Other Residential | 30: Trend | Q: Quarterly | AUD: Australian Dollars
+     M1: Value of work done during quarter | 5: Western Australia | CVM: Chain Volume Measures | TOT: Total Work | 9: Total Sectors | TOT: All Buildings | 30: Trend | Q: Quarterly | AUD: Australian Dollars
+     M1: Value of work done during quarter | 6: Tasmania | CVM: Chain Volume Measures | TOT: Total Work | 1: Private Sector | 700: Total Non-residential | 30: Trend | Q: Quarterly | AUD: Australian Dollars
+     M3: Value of work commenced | 3: Queensland | CVM: Chain Volume Measures | TOT: Total Work | 9: Total Sectors | TOT: All Buildings | 20: Seasonally Adjusted | Q: Quarterly | AUD: Australian Dollars
+     M7: Dwelling units completed | 4: South Australia | CUR: Current Price | 1: New | 5: Public Sector | 150: Total Other Residential | 30: Trend | Q: Quarterly | NUM: Number
+     M1: Value of work done during quarter | 5: Western Australia | CUR: Current Price | 1: New | 9: Total Sectors | 150: Total Other Residential | 20: Seasonally Adjusted | Q: Quarterly | AUD: Australian Dollars
+     M1: Value of work done during quarter | 8: Australian Capital Territory | CUR: Current Price | TOT: Total Work | 9: Total Sectors | TOT: All Buildings | 30: Trend | Q: Quarterly | AUD: Australian Dollars
+     M3: Value of work commenced | AUS: Australia | CUR: Current Price | 1: New | 1: Private Sector | 110: Houses | 20: Seasonally Adjusted | Q: Quarterly | AUD: Australian Dollars
+     M1: Value of work done during quarter | 7: Northern Territory | CVM: Chain Volume Measures | 1: New | 9: Total Sectors | 100: Total Residential | 30: Trend | Q: Quarterly | AUD: Australian Dollars
+     M6: Dwelling units commenced | 4: South Australia | CUR: Current Price | 1: New | 9: Total Sectors | 110: Houses | 20: Seasonally Adjusted | Q: Quarterly | NUM: Number
+     M1: Value of work done during quarter | 2: Victoria | CUR: Current Price | TOT: Total Work | 9: Total Sectors | TOT: All Buildings | 30: Trend | Q: Quarterly | AUD: Australian Dollars
+
+-- flow CWD: 1650 rows, 150 series
+   dimensions:
+     MEASURE: Measure (1): M1: Value of work done
+     PRICE_ADJUSTMENT: Price Adjustment (2): CUR: Current Price; CVM: Chain Volume Measures
+     SECTOR_OWN: Sector of Ownership (3): 1: Private Sector; 5: Public Sector; 9: Total Sectors
+     CONSTRUCTION_TYPE: Type of Construction (3): 03: Total building; 04: Engineering construction; TOT: Total construction
+     TSEST: Adjustment Type (3): 10: Original; 20: Seasonally Adjusted; 30: Trend
+     REGION: Region (9): 1: New South Wales; 2: Victoria; 3: Queensland; 4: South Australia; 5: Western Australia; 6: Tasmania; 7: Northern Territory; 8: Australian Capital Territory; AUS: Australia
+     FREQ: Frequency (1): Q: Quarterly
+     UNIT_MEASURE: Unit of Measure (1): AUD: Australian Dollars
+   headline-looking series (Australia, seasonally adjusted or trend): 84
+     M1: Value of work done | CVM: Chain Volume Measures | 9: Total Sectors | TOT: Total construction | 20: Seasonally Adjusted | 2: Victoria | Q: Quarterly | AUD: Australian Dollars
+     M1: Value of work done | CVM: Chain Volume Measures | 9: Total Sectors | 03: Total building | 20: Seasonally Adjusted | 7: Northern Territory | Q: Quarterly | AUD: Australian Dollars
+     M1: Value of work done | CVM: Chain Volume Measures | 9: Total Sectors | 03: Total building | 30: Trend | 6: Tasmania | Q: Quarterly | AUD: Australian Dollars
+     M1: Value of work done | CVM: Chain Volume Measures | 9: Total Sectors | 04: Engineering construction | 30: Trend | 5: Western Australia | Q: Quarterly | AUD: Australian Dollars
+     M1: Value of work done | CUR: Current Price | 9: Total Sectors | TOT: Total construction | 30: Trend | AUS: Australia | Q: Quarterly | AUD: Australian Dollars
+     M1: Value of work done | CUR: Current Price | 1: Private Sector | 04: Engineering construction | 20: Seasonally Adjusted | AUS: Australia | Q: Quarterly | AUD: Australian Dollars
+     M1: Value of work done | CUR: Current Price | 5: Public Sector | TOT: Total construction | 20: Seasonally Adjusted | AUS: Australia | Q: Quarterly | AUD: Australian Dollars
+     M1: Value of work done | CVM: Chain Volume Measures | 5: Public Sector | 04: Engineering construction | 30: Trend | AUS: Australia | Q: Quarterly | AUD: Australian Dollars
+     M1: Value of work done | CVM: Chain Volume Measures | 9: Total Sectors | TOT: Total construction | 30: Trend | 1: New South Wales | Q: Quarterly | AUD: Australian Dollars
+     M1: Value of work done | CVM: Chain Volume Measures | 9: Total Sectors | TOT: Total construction | 30: Trend | 5: Western Australia | Q: Quarterly | AUD: Australian Dollars
+     M1: Value of work done | CVM: Chain Volume Measures | 9: Total Sectors | 03: Total building | 30: Trend | 2: Victoria | Q: Quarterly | AUD: Australian Dollars
+     M1: Value of work done | CVM: Chain Volume Measures | 9: Total Sectors | 04: Engineering construction | 20: Seasonally Adjusted | 6: Tasmania | Q: Quarterly | AUD: Australian Dollars
+     M1: Value of work done | CUR: Current Price | 1: Private Sector | TOT: Total construction | 20: Seasonally Adjusted | AUS: Australia | Q: Quarterly | AUD: Australian Dollars
+     M1: Value of work done | CUR: Current Price | 1: Private Sector | TOT: Total construction | 30: Trend | AUS: Australia | Q: Quarterly | AUD: Australian Dollars
+     M1: Value of work done | CUR: Current Price | 1: Private Sector | 03: Total building | 30: Trend | AUS: Australia | Q: Quarterly | AUD: Australian Dollars
+     M1: Value of work done | CUR: Current Price | 5: Public Sector | 03: Total building | 30: Trend | AUS: Australia | Q: Quarterly | AUD: Australian Dollars
+     M1: Value of work done | CVM: Chain Volume Measures | 9: Total Sectors | 04: Engineering construction | 20: Seasonally Adjusted | 1: New South Wales | Q: Quarterly | AUD: Australian Dollars
+     M1: Value of work done | CUR: Current Price | 9: Total Sectors | TOT: Total construction | 20: Seasonally Adjusted | AUS: Australia | Q: Quarterly | AUD: Australian Dollars
+     M1: Value of work done | CUR: Current Price | 5: Public Sector | 04: Engineering construction | 20: Seasonally Adjusted | AUS: Australia | Q: Quarterly | AUD: Australian Dollars
+     M1: Value of work done | CVM: Chain Volume Measures | 9: Total Sectors | TOT: Total construction | 20: Seasonally Adjusted | 6: Tasmania | Q: Quarterly | AUD: Australian Dollars
+     M1: Value of work done | CVM: Chain Volume Measures | 9: Total Sectors | 03: Total building | 20: Seasonally Adjusted | 6: Tasmania | Q: Quarterly | AUD: Australian Dollars
+     M1: Value of work done | CVM: Chain Volume Measures | 9: Total Sectors | 04: Engineering construction | 30: Trend | 4: South Australia | Q: Quarterly | AUD: Australian Dollars
+     M1: Value of work done | CUR: Current Price | 9: Total Sectors | 04: Engineering construction | 20: Seasonally Adjusted | AUS: Australia | Q: Quarterly | AUD: Australian Dollars
+     M1: Value of work done | CUR: Current Price | 1: Private Sector | 04: Engineering construction | 30: Trend | AUS: Australia | Q: Quarterly | AUD: Australian Dollars
+     M1: Value of work done | CVM: Chain Volume Measures | 1: Private Sector | 04: Engineering construction | 30: Trend | AUS: Australia | Q: Quarterly | AUD: Australian Dollars
+     M1: Value of work done | CVM: Chain Volume Measures | 9: Total Sectors | 04: Engineering construction | 30: Trend | 6: Tasmania | Q: Quarterly | AUD: Australian Dollars
+     M1: Value of work done | CVM: Chain Volume Measures | 9: Total Sectors | 04: Engineering construction | 30: Trend | 8: Australian Capital Territory | Q: Quarterly | AUD: Australian Dollars
+     M1: Value of work done | CUR: Current Price | 5: Public Sector | 04: Engineering construction | 30: Trend | AUS: Australia | Q: Quarterly | AUD: Australian Dollars
+     M1: Value of work done | CVM: Chain Volume Measures | 1: Private Sector | TOT: Total construction | 30: Trend | AUS: Australia | Q: Quarterly | AUD: Australian Dollars
+     M1: Value of work done | CVM: Chain Volume Measures | 5: Public Sector | 04: Engineering construction | 20: Seasonally Adjusted | AUS: Australia | Q: Quarterly | AUD: Australian Dollars
+     M1: Value of work done | CVM: Chain Volume Measures | 9: Total Sectors | TOT: Total construction | 20: Seasonally Adjusted | 7: Northern Territory | Q: Quarterly | AUD: Australian Dollars
+     M1: Value of work done | CVM: Chain Volume Measures | 9: Total Sectors | 03: Total building | 20: Seasonally Adjusted | 1: New South Wales | Q: Quarterly | AUD: Australian Dollars
+     M1: Value of work done | CVM: Chain Volume Measures | 9: Total Sectors | 03: Total building | 20: Seasonally Adjusted | 4: South Australia | Q: Quarterly | AUD: Australian Dollars
+     M1: Value of work done | CVM: Chain Volume Measures | 9: Total Sectors | 03: Total building | 30: Trend | 1: New South Wales | Q: Quarterly | AUD: Australian Dollars
+     M1: Value of work done | CUR: Current Price | 9: Total Sectors | 03: Total building | 20: Seasonally Adjusted | AUS: Australia | Q: Quarterly | AUD: Australian Dollars
+     M1: Value of work done | CUR: Current Price | 1: Private Sector | 03: Total building | 20: Seasonally Adjusted | AUS: Australia | Q: Quarterly | AUD: Australian Dollars
+     M1: Value of work done | CUR: Current Price | 5: Public Sector | TOT: Total construction | 30: Trend | AUS: Australia | Q: Quarterly | AUD: Australian Dollars
+     M1: Value of work done | CVM: Chain Volume Measures | 5: Public Sector | TOT: Total construction | 20: Seasonally Adjusted | AUS: Australia | Q: Quarterly | AUD: Australian Dollars
+     M1: Value of work done | CVM: Chain Volume Measures | 5: Public Sector | TOT: Total construction | 30: Trend | AUS: Australia | Q: Quarterly | AUD: Australian Dollars
+     M1: Value of work done | CVM: Chain Volume Measures | 9: Total Sectors | TOT: Total construction | 30: Trend | 6: Tasmania | Q: Quarterly | AUD: Australian Dollars
+     M1: Value of work done | CVM: Chain Volume Measures | 9: Total Sectors | TOT: Total construction | 30: Trend | 7: Northern Territory | Q: Quarterly | AUD: Australian Dollars
+     M1: Value of work done | CVM: Chain Volume Measures | 9: Total Sectors | 03: Total building | 20: Seasonally Adjusted | 2: Victoria | Q: Quarterly | AUD: Australian Dollars
+     M1: Value of work done | CVM: Chain Volume Measures | 9: Total Sectors | 03: Total building | 20: Seasonally Adjusted | 3: Queensland | Q: Quarterly | AUD: Australian Dollars
+     M1: Value of work done | CUR: Current Price | 9: Total Sectors | 03: Total building | 30: Trend | AUS: Australia | Q: Quarterly | AUD: Australian Dollars
+     M1: Value of work done | CVM: Chain Volume Measures | 9: Total Sectors | 03: Total building | 30: Trend | AUS: Australia | Q: Quarterly | AUD: Australian Dollars
+     M1: Value of work done | CVM: Chain Volume Measures | 9: Total Sectors | TOT: Total construction | 20: Seasonally Adjusted | AUS: Australia | Q: Quarterly | AUD: Australian Dollars
+     M1: Value of work done | CVM: Chain Volume Measures | 9: Total Sectors | TOT: Total construction | 20: Seasonally Adjusted | 4: South Australia | Q: Quarterly | AUD: Australian Dollars
+     M1: Value of work done | CVM: Chain Volume Measures | 9: Total Sectors | 03: Total building | 30: Trend | 4: South Australia | Q: Quarterly | AUD: Australian Dollars
+     M1: Value of work done | CVM: Chain Volume Measures | 9: Total Sectors | 04: Engineering construction | 20: Seasonally Adjusted | 8: Australian Capital Territory | Q: Quarterly | AUD: Australian Dollars
+     M1: Value of work done | CVM: Chain Volume Measures | 9: Total Sectors | 04: Engineering construction | 30: Trend | 3: Queensland | Q: Quarterly | AUD: Australian Dollars
+     M1: Value of work done | CVM: Chain Volume Measures | 9: Total Sectors | 04: Engineering construction | 30: Trend | 7: Northern Territory | Q: Quarterly | AUD: Australian Dollars
+     M1: Value of work done | CVM: Chain Volume Measures | 9: Total Sectors | TOT: Total construction | 20: Seasonally Adjusted | 8: Australian Capital Territory | Q: Quarterly | AUD: Australian Dollars
+     M1: Value of work done | CVM: Chain Volume Measures | 9: Total Sectors | TOT: Total construction | 30: Trend | 8: Australian Capital Territory | Q: Quarterly | AUD: Australian Dollars
+     M1: Value of work done | CVM: Chain Volume Measures | 9: Total Sectors | 03: Total building | 20: Seasonally Adjusted | 5: Western Australia | Q: Quarterly | AUD: Australian Dollars
+     M1: Value of work done | CVM: Chain Volume Measures | 9: Total Sectors | 03: Total building | 30: Trend | 8: Australian Capital Territory | Q: Quarterly | AUD: Australian Dollars
+     M1: Value of work done | CVM: Chain Volume Measures | 1: Private Sector | 03: Total building | 20: Seasonally Adjusted | AUS: Australia | Q: Quarterly | AUD: Australian Dollars
+     M1: Value of work done | CVM: Chain Volume Measures | 5: Public Sector | 03: Total building | 20: Seasonally Adjusted | AUS: Australia | Q: Quarterly | AUD: Australian Dollars
+     M1: Value of work done | CVM: Chain Volume Measures | 9: Total Sectors | TOT: Total construction | 30: Trend | 4: South Australia | Q: Quarterly | AUD: Australian Dollars
+     M1: Value of work done | CVM: Chain Volume Measures | 9: Total Sectors | 03: Total building | 20: Seasonally Adjusted | AUS: Australia | Q: Quarterly | AUD: Australian Dollars
+     M1: Value of work done | CVM: Chain Volume Measures | 1: Private Sector | 03: Total building | 30: Trend | AUS: Australia | Q: Quarterly | AUD: Australian Dollars
+     M1: Value of work done | CVM: Chain Volume Measures | 9: Total Sectors | TOT: Total construction | 30: Trend | 3: Queensland | Q: Quarterly | AUD: Australian Dollars
+     M1: Value of work done | CVM: Chain Volume Measures | 9: Total Sectors | 03: Total building | 30: Trend | 3: Queensland | Q: Quarterly | AUD: Australian Dollars
+     M1: Value of work done | CVM: Chain Volume Measures | 9: Total Sectors | 04: Engineering construction | 20: Seasonally Adjusted | AUS: Australia | Q: Quarterly | AUD: Australian Dollars
+     M1: Value of work done | CVM: Chain Volume Measures | 9: Total Sectors | 04: Engineering construction | 20: Seasonally Adjusted | 7: Northern Territory | Q: Quarterly | AUD: Australian Dollars
+     M1: Value of work done | CVM: Chain Volume Measures | 9: Total Sectors | TOT: Total construction | 20: Seasonally Adjusted | 3: Queensland | Q: Quarterly | AUD: Australian Dollars
+     M1: Value of work done | CVM: Chain Volume Measures | 9: Total Sectors | TOT: Total construction | 20: Seasonally Adjusted | 5: Western Australia | Q: Quarterly | AUD: Australian Dollars
+     M1: Value of work done | CVM: Chain Volume Measures | 9: Total Sectors | TOT: Total construction | 30: Trend | AUS: Australia | Q: Quarterly | AUD: Australian Dollars
+     M1: Value of work done | CVM: Chain Volume Measures | 9: Total Sectors | TOT: Total construction | 30: Trend | 2: Victoria | Q: Quarterly | AUD: Australian Dollars
+     M1: Value of work done | CVM: Chain Volume Measures | 9: Total Sectors | 03: Total building | 30: Trend | 5: Western Australia | Q: Quarterly | AUD: Australian Dollars
+     M1: Value of work done | CVM: Chain Volume Measures | 9: Total Sectors | 03: Total building | 30: Trend | 7: Northern Territory | Q: Quarterly | AUD: Australian Dollars
+
+-- flow JV: 1056 rows, 96 series
+   dimensions:
+     MEASURE: Measure (2): M1: Job Vacancies; M2: Standard Error of Job Vacancies
+     SECTOR: Sector (3): 1: Private; 2: Public; 7: Private and Public
+     INDUSTRY: Industry (19): B: Mining; C: Manufacturing; D: Electricity, Gas, Water and Waste Services; E: Construction; F: Wholesale Trade; G: Retail Trade; H: Accommodation and Food Services; I: Transport, Postal and Warehousing; J: Information Media and Telecommunications; K: Financial and Insurance Services; L: Rental, Hiring and Real Estate Services; M: Professional, Scientific and Technical Services; N: Administrative and Support Services; O: Public Administration and Safety ...
+     TSEST: Adjustment Type (3): 10: Original; 20: Seasonally Adjusted; 30: Trend
+     REGION: Region (9): 1: New South Wales; 2: Victoria; 3: Queensland; 4: South Australia; 5: Western Australia; 6: Tasmania; 7: Northern Territory; 8: Australian Capital Territory; AUS: Australia
+     FREQ: Frequency (1): Q: Quarterly
+     UNIT_MEASURE: Unit of Measure (1): NUM: Number
+   headline-looking series (Australia, seasonally adjusted or trend): 6
+     M1: Job Vacancies | 2: Public | TOT: All Industries | 30: Trend | AUS: Australia | Q: Quarterly | NUM: Number
+     M1: Job Vacancies | 1: Private | TOT: All Industries | 30: Trend | AUS: Australia | Q: Quarterly | NUM: Number
+     M1: Job Vacancies | 7: Private and Public | TOT: All Industries | 30: Trend | AUS: Australia | Q: Quarterly | NUM: Number
+     M1: Job Vacancies | 2: Public | TOT: All Industries | 20: Seasonally Adjusted | AUS: Australia | Q: Quarterly | NUM: Number
+     M1: Job Vacancies | 1: Private | TOT: All Industries | 20: Seasonally Adjusted | AUS: Australia | Q: Quarterly | NUM: Number
+     M1: Job Vacancies | 7: Private and Public | TOT: All Industries | 20: Seasonally Adjusted | AUS: Australia | Q: Quarterly | NUM: Number
+
+-- flow LF_HOURS: 1088 rows, 32 series
+   dimensions:
+     MEASURE: Measure (4): M18: Employed Persons - Monthly hours worked in all jobs; M19: Full-time Employed - Monthly hours worked in all jobs; M20: Part-time Employed - Monthly hours worked in all jobs; M32: Hours worked by sector
+     SEX: Sex (3): 1: Males; 2: Females; 3: Persons
+     AGE: Age (1): 1599: Total (age)
+     HOURS: Hours worked by sector (1): TOT: Industry Total
+     TSEST: Adjustment Type (2): 20: Seasonally Adjusted; 30: Trend
+     REGION: Region (9): 1: New South Wales; 2: Victoria; 3: Queensland; 4: South Australia; 5: Western Australia; 6: Tasmania; 7: Northern Territory; 8: Australian Capital Territory; AUS: Australia
+     FREQ: Frequency (1): M: Monthly
+     UNIT_MEASURE: Unit of Measure (1): HR: Hours
+   headline-looking series (Australia, seasonally adjusted or trend): 23
+     M18: Employed Persons - Monthly hours worked in all jobs | 2: Females | 1599: Total (age) | TOT: Industry Total | 30: Trend | AUS: Australia | M: Monthly | HR: Hours
+     M18: Employed Persons - Monthly hours worked in all jobs | 1: Males | 1599: Total (age) | TOT: Industry Total | 20: Seasonally Adjusted | AUS: Australia | M: Monthly | HR: Hours
+     M20: Part-time Employed - Monthly hours worked in all jobs | 1: Males | 1599: Total (age) | TOT: Industry Total | 30: Trend | AUS: Australia | M: Monthly | HR: Hours
+     M32: Hours worked by sector | 3: Persons | 1599: Total (age) | TOT: Industry Total | 30: Trend | 4: South Australia | M: Monthly | HR: Hours
+     M20: Part-time Employed - Monthly hours worked in all jobs | 3: Persons | 1599: Total (age) | TOT: Industry Total | 20: Seasonally Adjusted | AUS: Australia | M: Monthly | HR: Hours
+     M19: Full-time Employed - Monthly hours worked in all jobs | 1: Males | 1599: Total (age) | TOT: Industry Total | 20: Seasonally Adjusted | AUS: Australia | M: Monthly | HR: Hours
+     M19: Full-time Employed - Monthly hours worked in all jobs | 1: Males | 1599: Total (age) | TOT: Industry Total | 30: Trend | AUS: Australia | M: Monthly | HR: Hours
+     M20: Part-time Employed - Monthly hours worked in all jobs | 2: Females | 1599: Total (age) | TOT: Industry Total | 30: Trend | AUS: Australia | M: Monthly | HR: Hours
+     M20: Part-time Employed - Monthly hours worked in all jobs | 3: Persons | 1599: Total (age) | TOT: Industry Total | 30: Trend | AUS: Australia | M: Monthly | HR: Hours
+     M19: Full-time Employed - Monthly hours worked in all jobs | 2: Females | 1599: Total (age) | TOT: Industry Total | 20: Seasonally Adjusted | AUS: Australia | M: Monthly | HR: Hours
+     M18: Employed Persons - Monthly hours worked in all jobs | 3: Persons | 1599: Total (age) | TOT: Industry Total | 30: Trend | AUS: Australia | M: Monthly | HR: Hours
+     M19: Full-time Employed - Monthly hours worked in all jobs | 3: Persons | 1599: Total (age) | TOT: Industry Total | 30: Trend | AUS: Australia | M: Monthly | HR: Hours
+     M19: Full-time Employed - Monthly hours worked in all jobs | 3: Persons | 1599: Total (age) | TOT: Industry Total | 20: Seasonally Adjusted | AUS: Australia | M: Monthly | HR: Hours
+     M32: Hours worked by sector | 3: Persons | 1599: Total (age) | TOT: Industry Total | 30: Trend | 8: Australian Capital Territory | M: Monthly | HR: Hours
+     M18: Employed Persons - Monthly hours worked in all jobs | 3: Persons | 1599: Total (age) | TOT: Industry Total | 20: Seasonally Adjusted | AUS: Australia | M: Monthly | HR: Hours
+     M19: Full-time Employed - Monthly hours worked in all jobs | 2: Females | 1599: Total (age) | TOT: Industry Total | 30: Trend | AUS: Australia | M: Monthly | HR: Hours
+     M18: Employed Persons - Monthly hours worked in all jobs | 2: Females | 1599: Total (age) | TOT: Industry Total | 20: Seasonally Adjusted | AUS: Australia | M: Monthly | HR: Hours
+     M18: Employed Persons - Monthly hours worked in all jobs | 1: Males | 1599: Total (age) | TOT: Industry Total | 30: Trend | AUS: Australia | M: Monthly | HR: Hours
+     M18: Employed Persons - Monthly hours worked in all jobs | 3: Persons | 1599: Total (age) | TOT: Industry Total | 20: Seasonally Adjusted | 5: Western Australia | M: Monthly | HR: Hours
+     M20: Part-time Employed - Monthly hours worked in all jobs | 2: Females | 1599: Total (age) | TOT: Industry Total | 20: Seasonally Adjusted | AUS: Australia | M: Monthly | HR: Hours
+     M32: Hours worked by sector | 3: Persons | 1599: Total (age) | TOT: Industry Total | 30: Trend | 5: Western Australia | M: Monthly | HR: Hours
+     M18: Employed Persons - Monthly hours worked in all jobs | 3: Persons | 1599: Total (age) | TOT: Industry Total | 20: Seasonally Adjusted | 4: South Australia | M: Monthly | HR: Hours
+     M20: Part-time Employed - Monthly hours worked in all jobs | 1: Males | 1599: Total (age) | TOT: Industry Total | 20: Seasonally Adjusted | AUS: Australia | M: Monthly | HR: Hours
+
+-- flow LABOUR_ACCT_Q: 70550 rows, 7055 series
+   dimensions:
+     MEASURE: Measure (77): M10: Jobs; Job vacancies; M11: Jobs; Proportion of vacant jobs; M12: Jobs; Filled jobs; M13: Jobs; Filled jobs ; Private sector; M14: Jobs; Filled jobs ; Public sector; M15: Jobs; Labour Account main jobs; M16: Jobs; Labour Account secondary jobs; M17: Jobs; Proportion of secondary jobs; M18: Persons; Labour Account labour force; M19: Persons; Labour Account employed persons; M1: Payments; Average income per Labour Account employed person; M20: Persons; Labour Account main job holders; M21: Persons; Labour Account multiple job holders; M22: Persons; Ratio of multiple job holders (proportion of main job holders) ...
+     ASGS_2016: Region (1): AUS: Australia
+     LABOURACCT_IND: Industry (107): 01XX: Agriculture (01); 02XX: Aquaculture (02); 03XX: Forestry & logging (03); 04XX: Fishing, hunting & trapping (04); 05XX: Agriculture, forestry & fishing support services (05); 06XX: Coal mining (06); 07XX: Oil & gas extraction (07); 08XX: Metal ore mining (08); 09XX: Non-metallic mineral mining & quarrying (09); 10XX: Exploration & other support services (10); 11XX: Food product manufacturing (11); 12XX: Beverage & tobacco product manufacturing (12); 13XX: Textile, leather, clothing & footwear manufacturing (13); 14XX: Wood product manufacturing (14) ...
+     TSEST: Adjustment Type (3): 10: Original; 20: Seasonally Adjusted; 30: Trend
+     FREQ: Frequency (1): Q: Quarterly
+     UNIT_MEASURE: Unit of Measure (4): AUD: Australian Dollars; HR: Hours; NUM: Number; PCT: Percent
+   headline-looking series (Australia, seasonally adjusted or trend): 2808
+     M7: Volume; Average hours actually worked per Labour Account employed person | AUS: Australia | P: Education and training (P) | 30: Trend | Q: Quarterly | HR: Hours
+     M16: Jobs; Labour Account secondary jobs | AUS: Australia | A: Agriculture, forestry and fishing (A) | 30: Trend | Q: Quarterly | NUM: Number
+     M2: Payments; Average hourly income per Labour Account employed person | AUS: Australia | G: Retail trade (G) | 30: Trend | Q: Quarterly | AUD: Australian Dollars
+     M59: Payments; Other related costs to employers - Percentage changes | AUS: Australia | R: Arts and recreation services (R) | 30: Trend | Q: Quarterly | PCT: Percent
+     M2: Payments; Average hourly income per Labour Account employed person | AUS: Australia | A: Agriculture, forestry and fishing (A) | 30: Trend | Q: Quarterly | AUD: Australian Dollars
+     M58: Payments; Labour income from self-employment - Percentage changes | AUS: Australia | J: Information media and telecommunications (J) | 30: Trend | Q: Quarterly | PCT: Percent
+     M14: Jobs; Filled jobs ; Public sector | AUS: Australia | J: Information media and telecommunications (J) | 30: Trend | Q: Quarterly | NUM: Number
+     M23: Persons; Rate of multiple job holding (proportion of employed persons) | AUS: Australia | F: Wholesale trade (F) | 30: Trend | Q: Quarterly | PCT: Percent
+     M67: Persons; Labour Force Survey underutilised persons - Percentage changes | AUS: Australia | TOTAL: Total all industries | 30: Trend | Q: Quarterly | PCT: Percent
+     M18: Persons; Labour Account labour force | AUS: Australia | F: Wholesale trade (F) | 30: Trend | Q: Quarterly | NUM: Number
+     M67: Persons; Labour Force Survey underutilised persons - Percentage changes | AUS: Australia | A: Agriculture, forestry and fishing (A) | 20: Seasonally Adjusted | Q: Quarterly | PCT: Percent
+     M52: Payments; Average hourly income per Labour Account employed person - Percentage changes | AUS: Australia | D: Electricity, gas, water and waste services (D) | 20: Seasonally Adjusted | Q: Quarterly | PCT: Percent
+     M9: Jobs; Total jobs | AUS: Australia | I: Transport, postal and warehousing (I) | 20: Seasonally Adjusted | Q: Quarterly | NUM: Number
+     M15: Jobs; Labour Account main jobs | AUS: Australia | N: Administrative and support services (N) | 30: Trend | Q: Quarterly | NUM: Number
+     M54: Payments; Average labour cost per hour paid - Percentage changes | AUS: Australia | C: Manufacturing (C) | 30: Trend | Q: Quarterly | PCT: Percent
+     M29: Volume; Labour Account hours paid for | AUS: Australia | TOTAL: Total all industries | 30: Trend | Q: Quarterly | HR: Hours
+     M59: Payments; Other related costs to employers - Percentage changes | AUS: Australia | B: Mining (B) | 20: Seasonally Adjusted | Q: Quarterly | PCT: Percent
+     M64: Persons; Labour Account main job holders - Percentage changes | AUS: Australia | I: Transport, postal and warehousing (I) | 30: Trend | Q: Quarterly | PCT: Percent
+     M60: Payments; Total labour costs - Percentage changes | AUS: Australia | I: Transport, postal and warehousing (I) | 20: Seasonally Adjusted | Q: Quarterly | PCT: Percent
+     M44: Jobs; Filled jobs ; Private sector - Percentage changes | AUS: Australia | P: Education and training (P) | 30: Trend | Q: Quarterly | PCT: Percent
+     M58: Payments; Labour income from self-employment - Percentage changes | AUS: Australia | O: Public administration and safety (O) | 20: Seasonally Adjusted | Q: Quarterly | PCT: Percent
+     M70: Persons; Ratio of multiple job holders (proportion of main job holders) - Percentage changes | AUS: Australia | M: Professional, scientific and technical services (M) | 30: Trend | Q: Quarterly | PCT: Percent
+     M54: Payments; Average labour cost per hour paid - Percentage changes | AUS: Australia | D: Electricity, gas, water and waste services (D) | 30: Trend | Q: Quarterly | PCT: Percent
+     M25: Persons; Labour Force Survey underutilised persons | AUS: Australia | S: Other services (S) | 20: Seasonally Adjusted | Q: Quarterly | NUM: Number
+     M58: Payments; Labour income from self-employment - Percentage changes | AUS: Australia | B: Mining (B) | 30: Trend | Q: Quarterly | PCT: Percent
+     M52: Payments; Average hourly income per Labour Account employed person - Percentage changes | AUS: Australia | M: Professional, scientific and technical services (M) | 20: Seasonally Adjusted | Q: Quarterly | PCT: Percent
+     M67: Persons; Labour Force Survey underutilised persons - Percentage changes | AUS: Australia | G: Retail trade (G) | 20: Seasonally Adjusted | Q: Quarterly | PCT: Percent
+     M23: Persons; Rate of multiple job holding (proportion of employed persons) | AUS: Australia | TOTAL: Total all industries | 20: Seasonally Adjusted | Q: Quarterly | PCT: Percent
+     M60: Payments; Total labour costs - Percentage changes | AUS: Australia | N: Administrative and support services (N) | 20: Seasonally Adjusted | Q: Quarterly | PCT: Percent
+     M50: Jobs; Proportion of vacant jobs - Percentage changes | AUS: Australia | D: Electricity, gas, water and waste services (D) | 20: Seasonally Adjusted | Q: Quarterly | PCT: Percent
+     M59: Payments; Other related costs to employers - Percentage changes | AUS: Australia | J: Information media and telecommunications (J) | 30: Trend | Q: Quarterly | PCT: Percent
+     M29: Volume; Labour Account hours paid for | AUS: Australia | L: Rental, hiring and real estate services (L) | 30: Trend | Q: Quarterly | HR: Hours
+     M38: Payments; Total labour costs | AUS: Australia | O: Public administration and safety (O) | 20: Seasonally Adjusted | Q: Quarterly | AUD: Australian Dollars
+     M79: Volume; Labour Account overtime hours - Percentage changes | AUS: Australia | TOTAL: Total all industries | 30: Trend | Q: Quarterly | PCT: Percent
+     M62: Persons; Labour Account employed persons - Percentage changes | AUS: Australia | K: Financial and insurance services (K) | 20: Seasonally Adjusted | Q: Quarterly | PCT: Percent
+     M23: Persons; Rate of multiple job holding (proportion of employed persons) | AUS: Australia | G: Retail trade (G) | 30: Trend | Q: Quarterly | PCT: Percent
+     M52: Payments; Average hourly income per Labour Account employed person - Percentage changes | AUS: Australia | L: Rental, hiring and real estate services (L) | 20: Seasonally Adjusted | Q: Quarterly | PCT: Percent
+     M11: Jobs; Proportion of vacant jobs | AUS: Australia | L: Rental, hiring and real estate services (L) | 20: Seasonally Adjusted | Q: Quarterly | PCT: Percent
+     M29: Volume; Labour Account hours paid for | AUS: Australia | M: Professional, scientific and technical services (M) | 20: Seasonally Adjusted | Q: Quarterly | HR: Hours
+     M3: Payments; Average labour cost per job | AUS: Australia | M: Professional, scientific and technical services (M) | 20: Seasonally Adjusted | Q: Quarterly | AUD: Australian Dollars
+     M11: Jobs; Proportion of vacant jobs | AUS: Australia | D: Electricity, gas, water and waste services (D) | 30: Trend | Q: Quarterly | PCT: Percent
+     M10: Jobs; Job vacancies | AUS: Australia | Q: Health care and social assistance (Q) | 20: Seasonally Adjusted | Q: Quarterly | NUM: Number
+     M65: Persons; Labour Account multiple job holders - Percentage changes | AUS: Australia | J: Information media and telecommunications (J) | 30: Trend | Q: Quarterly | PCT: Percent
+     M63: Persons; Labour Account labour force - Percentage changes | AUS: Australia | R: Arts and recreation services (R) | 30: Trend | Q: Quarterly | PCT: Percent
+     M64: Persons; Labour Account main job holders - Percentage changes | AUS: Australia | F: Wholesale trade (F) | 30: Trend | Q: Quarterly | PCT: Percent
+     M31: Volume; Labour Account overtime hours | AUS: Australia | TOTAL: Total all industries | 20: Seasonally Adjusted | Q: Quarterly | HR: Hours
+     M11: Jobs; Proportion of vacant jobs | AUS: Australia | L: Rental, hiring and real estate services (L) | 30: Trend | Q: Quarterly | PCT: Percent
+     M26: Persons; Labour Force Survey underemployed persons | AUS: Australia | H: Accommodation and food services (H) | 30: Trend | Q: Quarterly | NUM: Number
+     M59: Payments; Other related costs to employers - Percentage changes | AUS: Australia | I: Transport, postal and warehousing (I) | 30: Trend | Q: Quarterly | PCT: Percent
+     M69: Persons; Rate of multiple job holding (proportion of employed persons) - Percentage changes | AUS: Australia | I: Transport, postal and warehousing (I) | 20: Seasonally Adjusted | Q: Quarterly | PCT: Percent
+     M5: Payments; Average labour cost per hour paid | AUS: Australia | R: Arts and recreation services (R) | 30: Trend | Q: Quarterly | AUD: Australian Dollars
+     M28: Volume; Labour Account hours actually worked in all jobs | AUS: Australia | J: Information media and telecommunications (J) | 20: Seasonally Adjusted | Q: Quarterly | HR: Hours
+     M77: Volume; Labour Account hours paid for - Percentage changes | AUS: Australia | O: Public administration and safety (O) | 30: Trend | Q: Quarterly | PCT: Percent
+     M22: Persons; Ratio of multiple job holders (proportion of main job holders) | AUS: Australia | P: Education and training (P) | 30: Trend | Q: Quarterly | PCT: Percent
+     M43: Jobs; Filled jobs - Percentage changes | AUS: Australia | B: Mining (B) | 20: Seasonally Adjusted | Q: Quarterly | PCT: Percent
+     M49: Jobs; Proportion of secondary jobs - Percentage changes | AUS: Australia | S: Other services (S) | 20: Seasonally Adjusted | Q: Quarterly | PCT: Percent
+     M44: Jobs; Filled jobs ; Private sector - Percentage changes | AUS: Australia | R: Arts and recreation services (R) | 30: Trend | Q: Quarterly | PCT: Percent
+     M55: Payments; Average labour cost per hour worked - Percentage changes | AUS: Australia | K: Financial and insurance services (K) | 20: Seasonally Adjusted | Q: Quarterly | PCT: Percent
+     M57: Payments; Compensation of employees - Percentage changes | AUS: Australia | R: Arts and recreation services (R) | 30: Trend | Q: Quarterly | PCT: Percent
+     M54: Payments; Average labour cost per hour paid - Percentage changes | AUS: Australia | I: Transport, postal and warehousing (I) | 30: Trend | Q: Quarterly | PCT: Percent
+     M7: Volume; Average hours actually worked per Labour Account employed person | AUS: Australia | B: Mining (B) | 20: Seasonally Adjusted | Q: Quarterly | HR: Hours
+     M64: Persons; Labour Account main job holders - Percentage changes | AUS: Australia | K: Financial and insurance services (K) | 30: Trend | Q: Quarterly | PCT: Percent
+     M49: Jobs; Proportion of secondary jobs - Percentage changes | AUS: Australia | Q: Health care and social assistance (Q) | 20: Seasonally Adjusted | Q: Quarterly | PCT: Percent
+     M75: Volume; Hours sought but not worked - Percentage changes | AUS: Australia | L: Rental, hiring and real estate services (L) | 30: Trend | Q: Quarterly | PCT: Percent
+     M1: Payments; Average income per Labour Account employed person | AUS: Australia | M: Professional, scientific and technical services (M) | 30: Trend | Q: Quarterly | AUD: Australian Dollars
+     M74: Volume; Average weekly hours actually worked per Labour Account employed person - Percentage changes | AUS: Australia | A: Agriculture, forestry and fishing (A) | 20: Seasonally Adjusted | Q: Quarterly | PCT: Percent
+     M55: Payments; Average labour cost per hour worked - Percentage changes | AUS: Australia | O: Public administration and safety (O) | 20: Seasonally Adjusted | Q: Quarterly | PCT: Percent
+     M40: Payments; Other related costs to employers | AUS: Australia | G: Retail trade (G) | 20: Seasonally Adjusted | Q: Quarterly | AUD: Australian Dollars
+     M74: Volume; Average weekly hours actually worked per Labour Account employed person - Percentage changes | AUS: Australia | TOTAL: Total all industries | 30: Trend | Q: Quarterly | PCT: Percent
+     M50: Jobs; Proportion of vacant jobs - Percentage changes | AUS: Australia | C: Manufacturing (C) | 20: Seasonally Adjusted | Q: Quarterly | PCT: Percent
+
+-- flow CAPEX: 9564 rows, 870 series
+   dimensions:
+     MEASURE: Measure (3): M1: Actual Expenditure; M2: Short Term Expected Expenditure; M3: Long Term Expected Expenditure
+     PRICE_ADJUSTMENT: Price Adjustment (2): CUR: Current Price; CVM: Chain Volume Measures
+     ASSET: Type of Asset (3): 1: Buildings and Structures; 2: Equipment, Plant and Machinery; TOT: Total
+     INDUSTRY: Industry (39): 06: Coal Mining; 07: Oil and Gas Extraction; 08: Metal Ore Mining; 09: Non-Metallic Mineral Mining and Quarrying; 10: Exploration and Other Mining Support Services; 11: Food Product Manufacturing; 12: Beverage and Tobacco Product Manufacturing; 13: Textile, Leather, Clothing and Footwear Manufacturing; 14: Wood Product Manufacturing; 15: Pulp, Paper and Converted Paper Product Manufacturing; 16: Printing (including the Reproduction of Recorded Media); 17: Petroleum and Coal Product Manufacturing; 18: Basic Chemical and Chemical Product Manufacturing; 19: Polymer Product and Rubber Product Manufacturing ...
+     TSEST: Adjustment Type (3): 10: Original; 20: Seasonally Adjusted; 30: Trend
+     STATE: State (9): 1: New South Wales; 2: Victoria; 3: Queensland; 4: South Australia; 5: Western Australia; 6: Tasmania; 7: Northern Territory; 8: Australian Capital Territory; AUS: Australia
+     FREQ: Frequency (1): Q: Quarterly
+     UNIT_MEASURE: Unit of Measure (1): AUD: Australian Dollars
+   headline-looking series (Australia, seasonally adjusted or trend): 354
+     M1: Actual Expenditure | CUR: Current Price | TOT: Total | 20: Non-Metallic Mineral Product Manufacturing | 20: Seasonally Adjusted | AUS: Australia | Q: Quarterly | AUD: Australian Dollars
+     M1: Actual Expenditure | CUR: Current Price | 1: Buildings and Structures | P07: Transport, Postal and Warehousing | 30: Trend | AUS: Australia | Q: Quarterly | AUD: Australian Dollars
+     M1: Actual Expenditure | CUR: Current Price | 1: Buildings and Structures | P08: Information Media and Telecommunications | 30: Trend | AUS: Australia | Q: Quarterly | AUD: Australian Dollars
+     M1: Actual Expenditure | CUR: Current Price | 2: Equipment, Plant and Machinery | TOT: Total, including Education and Health | 20: Seasonally Adjusted | AUS: Australia | Q: Quarterly | AUD: Australian Dollars
+     M1: Actual Expenditure | CUR: Current Price | 2: Equipment, Plant and Machinery | P05: Wholesale Trade | 20: Seasonally Adjusted | AUS: Australia | Q: Quarterly | AUD: Australian Dollars
+     M1: Actual Expenditure | CVM: Chain Volume Measures | 2: Equipment, Plant and Machinery | S: Other Services | 30: Trend | AUS: Australia | Q: Quarterly | AUD: Australian Dollars
+     M1: Actual Expenditure | CUR: Current Price | TOT: Total | TOT: Total, including Education and Health | 30: Trend | AUS: Australia | Q: Quarterly | AUD: Australian Dollars
+     M1: Actual Expenditure | CVM: Chain Volume Measures | TOT: Total | P06: Retail Trade | 20: Seasonally Adjusted | AUS: Australia | Q: Quarterly | AUD: Australian Dollars
+     M1: Actual Expenditure | CVM: Chain Volume Measures | TOT: Total | P09: Financial and Insurance Services | 30: Trend | AUS: Australia | Q: Quarterly | AUD: Australian Dollars
+     M1: Actual Expenditure | CVM: Chain Volume Measures | TOT: Total | P95: Non-Mining, including Education and Health | 30: Trend | AUS: Australia | Q: Quarterly | AUD: Australian Dollars
+     M1: Actual Expenditure | CUR: Current Price | 2: Equipment, Plant and Machinery | P14: Health Care and Social Assistance | 30: Trend | AUS: Australia | Q: Quarterly | AUD: Australian Dollars
+     M1: Actual Expenditure | CUR: Current Price | TOT: Total | P13: Education and Training | 30: Trend | AUS: Australia | Q: Quarterly | AUD: Australian Dollars
+     M1: Actual Expenditure | CUR: Current Price | TOT: Total | TOT: Total, including Education and Health | 20: Seasonally Adjusted | 1: New South Wales | Q: Quarterly | AUD: Australian Dollars
+     M1: Actual Expenditure | CUR: Current Price | 1: Buildings and Structures | TOT: Total, including Education and Health | 30: Trend | 4: South Australia | Q: Quarterly | AUD: Australian Dollars
+     M1: Actual Expenditure | CUR: Current Price | TOT: Total | TOT: Total, including Education and Health | 30: Trend | 8: Australian Capital Territory | Q: Quarterly | AUD: Australian Dollars
+     M1: Actual Expenditure | CVM: Chain Volume Measures | 1: Buildings and Structures | TOT: Total, including Education and Health | 30: Trend | 1: New South Wales | Q: Quarterly | AUD: Australian Dollars
+     M1: Actual Expenditure | CVM: Chain Volume Measures | TOT: Total | TOT: Total, including Education and Health | 30: Trend | 5: Western Australia | Q: Quarterly | AUD: Australian Dollars
+     M1: Actual Expenditure | CUR: Current Price | 1: Buildings and Structures | P01: Mining | 30: Trend | AUS: Australia | Q: Quarterly | AUD: Australian Dollars
+     M1: Actual Expenditure | CVM: Chain Volume Measures | 1: Buildings and Structures | P02: Manufacturing | 30: Trend | AUS: Australia | Q: Quarterly | AUD: Australian Dollars
+     M1: Actual Expenditure | CUR: Current Price | TOT: Total | P02: Manufacturing | 20: Seasonally Adjusted | AUS: Australia | Q: Quarterly | AUD: Australian Dollars
+     M1: Actual Expenditure | CVM: Chain Volume Measures | TOT: Total | P03: Electricity, Gas, Water and Waste Services | 20: Seasonally Adjusted | AUS: Australia | Q: Quarterly | AUD: Australian Dollars
+     M1: Actual Expenditure | CVM: Chain Volume Measures | 2: Equipment, Plant and Machinery | TOT: Total, including Education and Health | 20: Seasonally Adjusted | 6: Tasmania | Q: Quarterly | AUD: Australian Dollars
+     M1: Actual Expenditure | CVM: Chain Volume Measures | 1: Buildings and Structures | TOT: Total, including Education and Health | 20: Seasonally Adjusted | 1: New South Wales | Q: Quarterly | AUD: Australian Dollars
+     M1: Actual Expenditure | CUR: Current Price | 1: Buildings and Structures | S: Other Services | 20: Seasonally Adjusted | AUS: Australia | Q: Quarterly | AUD: Australian Dollars
+     M1: Actual Expenditure | CUR: Current Price | 1: Buildings and Structures | P11: Professional, Scientific and Technical Services | 30: Trend | AUS: Australia | Q: Quarterly | AUD: Australian Dollars
+     M1: Actual Expenditure | CVM: Chain Volume Measures | 1: Buildings and Structures | H: Accommodation and Food Services | 30: Trend | AUS: Australia | Q: Quarterly | AUD: Australian Dollars
+     M1: Actual Expenditure | CUR: Current Price | 2: Equipment, Plant and Machinery | P10: Rental, Hiring and Real Estate Services | 30: Trend | AUS: Australia | Q: Quarterly | AUD: Australian Dollars
+     M1: Actual Expenditure | CVM: Chain Volume Measures | 2: Equipment, Plant and Machinery | P95: Non-Mining, including Education and Health | 30: Trend | AUS: Australia | Q: Quarterly | AUD: Australian Dollars
+     M1: Actual Expenditure | CUR: Current Price | TOT: Total | TOT: Total, including Education and Health | 20: Seasonally Adjusted | AUS: Australia | Q: Quarterly | AUD: Australian Dollars
+     M1: Actual Expenditure | CUR: Current Price | TOT: Total | P05: Wholesale Trade | 30: Trend | AUS: Australia | Q: Quarterly | AUD: Australian Dollars
+     M1: Actual Expenditure | CVM: Chain Volume Measures | TOT: Total | P09: Financial and Insurance Services | 20: Seasonally Adjusted | AUS: Australia | Q: Quarterly | AUD: Australian Dollars
+     M1: Actual Expenditure | CUR: Current Price | TOT: Total | 23: Transport Equipment Manufacturing | 20: Seasonally Adjusted | AUS: Australia | Q: Quarterly | AUD: Australian Dollars
+     M1: Actual Expenditure | CUR: Current Price | TOT: Total | 12: Beverage and Tobacco Product Manufacturing | 30: Trend | AUS: Australia | Q: Quarterly | AUD: Australian Dollars
+     M1: Actual Expenditure | CUR: Current Price | TOT: Total | 22: Fabricated Metal Product Manufacturing | 30: Trend | AUS: Australia | Q: Quarterly | AUD: Australian Dollars
+     M1: Actual Expenditure | CUR: Current Price | 2: Equipment, Plant and Machinery | TOT: Total, including Education and Health | 30: Trend | 8: Australian Capital Territory | Q: Quarterly | AUD: Australian Dollars
+     M1: Actual Expenditure | CVM: Chain Volume Measures | 2: Equipment, Plant and Machinery | TOT: Total, including Education and Health | 20: Seasonally Adjusted | 5: Western Australia | Q: Quarterly | AUD: Australian Dollars
+     M1: Actual Expenditure | CVM: Chain Volume Measures | 1: Buildings and Structures | TOT: Total, including Education and Health | 20: Seasonally Adjusted | 2: Victoria | Q: Quarterly | AUD: Australian Dollars
+     M1: Actual Expenditure | CVM: Chain Volume Measures | TOT: Total | TOT: Total, including Education and Health | 20: Seasonally Adjusted | 6: Tasmania | Q: Quarterly | AUD: Australian Dollars
+     M1: Actual Expenditure | CUR: Current Price | 1: Buildings and Structures | P07: Transport, Postal and Warehousing | 20: Seasonally Adjusted | AUS: Australia | Q: Quarterly | AUD: Australian Dollars
+     M1: Actual Expenditure | CUR: Current Price | 1: Buildings and Structures | P95: Non-Mining, including Education and Health | 20: Seasonally Adjusted | AUS: Australia | Q: Quarterly | AUD: Australian Dollars
+     M1: Actual Expenditure | CVM: Chain Volume Measures | 1: Buildings and Structures | P04: Construction | 20: Seasonally Adjusted | AUS: Australia | Q: Quarterly | AUD: Australian Dollars
+     M1: Actual Expenditure | CVM: Chain Volume Measures | 2: Equipment, Plant and Machinery | P06: Retail Trade | 20: Seasonally Adjusted | AUS: Australia | Q: Quarterly | AUD: Australian Dollars
+     M1: Actual Expenditure | CVM: Chain Volume Measures | 2: Equipment, Plant and Machinery | P09: Financial and Insurance Services | 20: Seasonally Adjusted | AUS: Australia | Q: Quarterly | AUD: Australian Dollars
+     M1: Actual Expenditure | CUR: Current Price | TOT: Total | H: Accommodation and Food Services | 20: Seasonally Adjusted | AUS: Australia | Q: Quarterly | AUD: Australian Dollars
+     M1: Actual Expenditure | CVM: Chain Volume Measures | TOT: Total | N: Administrative and Support Services | 30: Trend | AUS: Australia | Q: Quarterly | AUD: Australian Dollars
+     M1: Actual Expenditure | CUR: Current Price | 2: Equipment, Plant and Machinery | P13: Education and Training | 20: Seasonally Adjusted | AUS: Australia | Q: Quarterly | AUD: Australian Dollars
+     M1: Actual Expenditure | CUR: Current Price | 1: Buildings and Structures | TOT: Total, including Education and Health | 30: Trend | 3: Queensland | Q: Quarterly | AUD: Australian Dollars
+     M1: Actual Expenditure | CUR: Current Price | 1: Buildings and Structures | TOT: Total, including Education and Health | 30: Trend | 5: Western Australia | Q: Quarterly | AUD: Australian Dollars
+     M1: Actual Expenditure | CUR: Current Price | TOT: Total | TOT: Total, including Education and Health | 20: Seasonally Adjusted | 8: Australian Capital Territory | Q: Quarterly | AUD: Australian Dollars
+     M1: Actual Expenditure | CVM: Chain Volume Measures | 1: Buildings and Structures | TOT: Total, including Education and Health | 30: Trend | 2: Victoria | Q: Quarterly | AUD: Australian Dollars
+     M1: Actual Expenditure | CVM: Chain Volume Measures | 1: Buildings and Structures | TOT: Total, including Education and Health | 30: Trend | AUS: Australia | Q: Quarterly | AUD: Australian Dollars
+     M1: Actual Expenditure | CUR: Current Price | 2: Equipment, Plant and Machinery | P10: Rental, Hiring and Real Estate Services | 20: Seasonally Adjusted | AUS: Australia | Q: Quarterly | AUD: Australian Dollars
+     M1: Actual Expenditure | CUR: Current Price | 2: Equipment, Plant and Machinery | P02: Manufacturing | 30: Trend | AUS: Australia | Q: Quarterly | AUD: Australian Dollars
+     M1: Actual Expenditure | CVM: Chain Volume Measures | 2: Equipment, Plant and Machinery | N: Administrative and Support Services | 30: Trend | AUS: Australia | Q: Quarterly | AUD: Australian Dollars
+     M1: Actual Expenditure | CUR: Current Price | TOT: Total | 24: Machinery and Equipment Manufacturing | 20: Seasonally Adjusted | AUS: Australia | Q: Quarterly | AUD: Australian Dollars
+     M1: Actual Expenditure | CVM: Chain Volume Measures | TOT: Total | TOT: Total, including Education and Health | 20: Seasonally Adjusted | 7: Northern Territory | Q: Quarterly | AUD: Australian Dollars
+     M1: Actual Expenditure | CVM: Chain Volume Measures | 1: Buildings and Structures | TOT: Total, including Education and Health | 20: Seasonally Adjusted | 3: Queensland | Q: Quarterly | AUD: Australian Dollars
+     M1: Actual Expenditure | CUR: Current Price | 1: Buildings and Structures | P01: Mining | 20: Seasonally Adjusted | AUS: Australia | Q: Quarterly | AUD: Australian Dollars
+     M1: Actual Expenditure | CUR: Current Price | 2: Equipment, Plant and Machinery | TOT: Total, including Education and Health | 30: Trend | AUS: Australia | Q: Quarterly | AUD: Australian Dollars
+     M1: Actual Expenditure | CUR: Current Price | 2: Equipment, Plant and Machinery | P03: Electricity, Gas, Water and Waste Services | 30: Trend | AUS: Australia | Q: Quarterly | AUD: Australian Dollars
+     M1: Actual Expenditure | CVM: Chain Volume Measures | 2: Equipment, Plant and Machinery | P03: Electricity, Gas, Water and Waste Services | 20: Seasonally Adjusted | AUS: Australia | Q: Quarterly | AUD: Australian Dollars
+     M1: Actual Expenditure | CVM: Chain Volume Measures | TOT: Total | P95: Non-Mining, including Education and Health | 20: Seasonally Adjusted | AUS: Australia | Q: Quarterly | AUD: Australian Dollars
+     M1: Actual Expenditure | CVM: Chain Volume Measures | TOT: Total | S: Other Services | 20: Seasonally Adjusted | AUS: Australia | Q: Quarterly | AUD: Australian Dollars
+     M1: Actual Expenditure | CVM: Chain Volume Measures | TOT: Total | P06: Retail Trade | 30: Trend | AUS: Australia | Q: Quarterly | AUD: Australian Dollars
+     M1: Actual Expenditure | CUR: Current Price | TOT: Total | P13: Education and Training | 20: Seasonally Adjusted | AUS: Australia | Q: Quarterly | AUD: Australian Dollars
+     M1: Actual Expenditure | CUR: Current Price | 2: Equipment, Plant and Machinery | P14: Health Care and Social Assistance | 20: Seasonally Adjusted | AUS: Australia | Q: Quarterly | AUD: Australian Dollars
+     M1: Actual Expenditure | CUR: Current Price | TOT: Total | 12: Beverage and Tobacco Product Manufacturing | 20: Seasonally Adjusted | AUS: Australia | Q: Quarterly | AUD: Australian Dollars
+     M1: Actual Expenditure | CUR: Current Price | TOT: Total | 22: Fabricated Metal Product Manufacturing | 20: Seasonally Adjusted | AUS: Australia | Q: Quarterly | AUD: Australian Dollars
+     M1: Actual Expenditure | CUR: Current Price | 1: Buildings and Structures | TOT: Total, including Education and Health | 20: Seasonally Adjusted | 4: South Australia | Q: Quarterly | AUD: Australian Dollars
+     M1: Actual Expenditure | CUR: Current Price | 1: Buildings and Structures | TOT: Total, including Education and Health | 20: Seasonally Adjusted | 6: Tasmania | Q: Quarterly | AUD: Australian Dollars
+
+-- flow QBIS: 11341 rows, 1031 series
+   dimensions:
+     MEASURE: Measure (13): M10: Profit before Income Tax quarterly percentage change; M11: Inventories to sales ratio; M12: Sales to wages ratio; M13: Gross operating profit to sales ratio; M1: Sales; M2: Sales quarterly percentage change; M3: Inventories; M4: Inventories quarterly percentage change; M5: Wages; M6: Wages quarterly percentage change; M7: Gross Operating Profits; M8: Gross Operating Profits quarterly percentage change; M9: Profit before Income Tax
+     PRICE_ADJUSTMENT: Price Adjustment (2): CUR: Current Price; CVM: Chain Volume Measures
+     INDUSTRY: Industry (18): B: Mining; C: Manufacturing; D: Electricity, Gas, Water and Waste Services; E: Construction; F: Wholesale Trade; G: Retail Trade; H: Accommodation and Food Services; I: Transport, Postal and Warehousing; J: Information Media and Telecommunications; K: Financial and Insurance Services; L: Rental, Hiring and Real Estate Services; M: Professional, Scientific and Technical Services; N: Administrative and Support Services; P: Education and Training ...
+     SCOPE: Business Scope (3): 2: CORP; 3: UNINCORP; TOT: TOTAL
+     TSEST: Adjustment Type (3): 10: Original; 20: Seasonally Adjusted; 30: Trend
+     REGION: Region (9): 1: New South Wales; 2: Victoria; 3: Queensland; 4: South Australia; 5: Western Australia; 6: Tasmania; 7: Northern Territory; 8: Australian Capital Territory; AUS: Australia
+     FREQ: Frequency (1): Q: Quarterly
+     UNIT_MEASURE: Unit of Measure (3): AUD: Australian Dollars; NUM: Number; PCT: Percent
+   headline-looking series (Australia, seasonally adjusted or trend): 614
+     M2: Sales quarterly percentage change | CUR: Current Price | F: Wholesale Trade | TOT: TOTAL | 20: Seasonally Adjusted | AUS: Australia | Q: Quarterly | PCT: Percent
+     M7: Gross Operating Profits | CUR: Current Price | TOT: All Industries | 3: UNINCORP | 20: Seasonally Adjusted | AUS: Australia | Q: Quarterly | AUD: Australian Dollars
+     M4: Inventories quarterly percentage change | CUR: Current Price | M: Professional, Scientific and Technical Services | TOT: TOTAL | 20: Seasonally Adjusted | AUS: Australia | Q: Quarterly | PCT: Percent
+     M4: Inventories quarterly percentage change | CVM: Chain Volume Measures | F: Wholesale Trade | TOT: TOTAL | 20: Seasonally Adjusted | AUS: Australia | Q: Quarterly | PCT: Percent
+     M8: Gross Operating Profits quarterly percentage change | CUR: Current Price | H: Accommodation and Food Services | TOT: TOTAL | 30: Trend | AUS: Australia | Q: Quarterly | PCT: Percent
+     M7: Gross Operating Profits | CUR: Current Price | N: Administrative and Support Services | 3: UNINCORP | 30: Trend | AUS: Australia | Q: Quarterly | AUD: Australian Dollars
+     M8: Gross Operating Profits quarterly percentage change | CUR: Current Price | M: Professional, Scientific and Technical Services | 2: CORP | 20: Seasonally Adjusted | AUS: Australia | Q: Quarterly | PCT: Percent
+     M1: Sales | CUR: Current Price | TOT: All Industries | TOT: TOTAL | 20: Seasonally Adjusted | 7: Northern Territory | Q: Quarterly | AUD: Australian Dollars
+     M2: Sales quarterly percentage change | CUR: Current Price | TOT: All Industries | TOT: TOTAL | 30: Trend | 4: South Australia | Q: Quarterly | PCT: Percent
+     M1: Sales | CVM: Chain Volume Measures | F: Wholesale Trade | TOT: TOTAL | 30: Trend | AUS: Australia | Q: Quarterly | AUD: Australian Dollars
+     M8: Gross Operating Profits quarterly percentage change | CUR: Current Price | N: Administrative and Support Services | TOT: TOTAL | 30: Trend | AUS: Australia | Q: Quarterly | PCT: Percent
+     M8: Gross Operating Profits quarterly percentage change | CUR: Current Price | G: Retail Trade | 3: UNINCORP | 30: Trend | AUS: Australia | Q: Quarterly | PCT: Percent
+     M2: Sales quarterly percentage change | CVM: Chain Volume Measures | C: Manufacturing | TOT: TOTAL | 20: Seasonally Adjusted | AUS: Australia | Q: Quarterly | PCT: Percent
+     M8: Gross Operating Profits quarterly percentage change | CUR: Current Price | Q: Health Care and Social Assistance | TOT: TOTAL | 30: Trend | AUS: Australia | Q: Quarterly | PCT: Percent
+     M2: Sales quarterly percentage change | CVM: Chain Volume Measures | E: Construction | TOT: TOTAL | 30: Trend | AUS: Australia | Q: Quarterly | PCT: Percent
+     M6: Wages quarterly percentage change | CUR: Current Price | P: Education and Training | TOT: TOTAL | 30: Trend | AUS: Australia | Q: Quarterly | PCT: Percent
+     M7: Gross Operating Profits | CUR: Current Price | F: Wholesale Trade | TOT: TOTAL | 30: Trend | AUS: Australia | Q: Quarterly | AUD: Australian Dollars
+     M8: Gross Operating Profits quarterly percentage change | CUR: Current Price | N: Administrative and Support Services | 2: CORP | 30: Trend | AUS: Australia | Q: Quarterly | PCT: Percent
+     M6: Wages quarterly percentage change | CUR: Current Price | E: Construction | TOT: TOTAL | 30: Trend | AUS: Australia | Q: Quarterly | PCT: Percent
+     M5: Wages | CUR: Current Price | G: Retail Trade | TOT: TOTAL | 30: Trend | AUS: Australia | Q: Quarterly | AUD: Australian Dollars
+     M5: Wages | CUR: Current Price | J: Information Media and Telecommunications | TOT: TOTAL | 20: Seasonally Adjusted | AUS: Australia | Q: Quarterly | AUD: Australian Dollars
+     M3: Inventories | CVM: Chain Volume Measures | TOT: All Industries | TOT: TOTAL | 30: Trend | AUS: Australia | Q: Quarterly | AUD: Australian Dollars
+     M1: Sales | CUR: Current Price | TOT: All Industries | TOT: TOTAL | 30: Trend | 8: Australian Capital Territory | Q: Quarterly | AUD: Australian Dollars
+     M1: Sales | CVM: Chain Volume Measures | C: Manufacturing | TOT: TOTAL | 30: Trend | AUS: Australia | Q: Quarterly | AUD: Australian Dollars
+     M7: Gross Operating Profits | CUR: Current Price | G: Retail Trade | TOT: TOTAL | 20: Seasonally Adjusted | AUS: Australia | Q: Quarterly | AUD: Australian Dollars
+     M2: Sales quarterly percentage change | CUR: Current Price | TOT: All Industries | TOT: TOTAL | 30: Trend | 8: Australian Capital Territory | Q: Quarterly | PCT: Percent
+     M4: Inventories quarterly percentage change | CVM: Chain Volume Measures | B: Mining | TOT: TOTAL | 30: Trend | AUS: Australia | Q: Quarterly | PCT: Percent
+     M1: Sales | CUR: Current Price | TOT: All Industries | TOT: TOTAL | 20: Seasonally Adjusted | 8: Australian Capital Territory | Q: Quarterly | AUD: Australian Dollars
+     M1: Sales | CUR: Current Price | R: Arts and Recreation Services | TOT: TOTAL | 20: Seasonally Adjusted | AUS: Australia | Q: Quarterly | AUD: Australian Dollars
+     M6: Wages quarterly percentage change | CUR: Current Price | K: Financial and Insurance Services | TOT: TOTAL | 30: Trend | AUS: Australia | Q: Quarterly | PCT: Percent
+     M1: Sales | CUR: Current Price | TOT: All Industries | TOT: TOTAL | 20: Seasonally Adjusted | 2: Victoria | Q: Quarterly | AUD: Australian Dollars
+     M4: Inventories quarterly percentage change | CVM: Chain Volume Measures | H: Accommodation and Food Services | TOT: TOTAL | 20: Seasonally Adjusted | AUS: Australia | Q: Quarterly | PCT: Percent
+     M8: Gross Operating Profits quarterly percentage change | CUR: Current Price | L: Rental, Hiring and Real Estate Services | TOT: TOTAL | 20: Seasonally Adjusted | AUS: Australia | Q: Quarterly | PCT: Percent
+     M2: Sales quarterly percentage change | CUR: Current Price | E: Construction | TOT: TOTAL | 20: Seasonally Adjusted | AUS: Australia | Q: Quarterly | PCT: Percent
+     M8: Gross Operating Profits quarterly percentage change | CUR: Current Price | L: Rental, Hiring and Real Estate Services | 3: UNINCORP | 30: Trend | AUS: Australia | Q: Quarterly | PCT: Percent
+     M2: Sales quarterly percentage change | CVM: Chain Volume Measures | M: Professional, Scientific and Technical Services | TOT: TOTAL | 30: Trend | AUS: Australia | Q: Quarterly | PCT: Percent
+     M6: Wages quarterly percentage change | CUR: Current Price | P: Education and Training | TOT: TOTAL | 20: Seasonally Adjusted | AUS: Australia | Q: Quarterly | PCT: Percent
+     M3: Inventories | CUR: Current Price | H: Accommodation and Food Services | TOT: TOTAL | 20: Seasonally Adjusted | AUS: Australia | Q: Quarterly | AUD: Australian Dollars
+     M8: Gross Operating Profits quarterly percentage change | CUR: Current Price | R: Arts and Recreation Services | 3: UNINCORP | 30: Trend | AUS: Australia | Q: Quarterly | PCT: Percent
+     M9: Profit before Income Tax | CUR: Current Price | J: Information Media and Telecommunications | 2: CORP | 30: Trend | AUS: Australia | Q: Quarterly | AUD: Australian Dollars
+     M4: Inventories quarterly percentage change | CUR: Current Price | N: Administrative and Support Services | TOT: TOTAL | 30: Trend | AUS: Australia | Q: Quarterly | PCT: Percent
+     M4: Inventories quarterly percentage change | CVM: Chain Volume Measures | L: Rental, Hiring and Real Estate Services | TOT: TOTAL | 30: Trend | AUS: Australia | Q: Quarterly | PCT: Percent
+     M7: Gross Operating Profits | CUR: Current Price | D: Electricity, Gas, Water and Waste Services | TOT: TOTAL | 20: Seasonally Adjusted | AUS: Australia | Q: Quarterly | AUD: Australian Dollars
+     M7: Gross Operating Profits | CUR: Current Price | S: Other Services | 3: UNINCORP | 30: Trend | AUS: Australia | Q: Quarterly | AUD: Australian Dollars
+     M8: Gross Operating Profits quarterly percentage change | CUR: Current Price | S: Other Services | 3: UNINCORP | 30: Trend | AUS: Australia | Q: Quarterly | PCT: Percent
+     M4: Inventories quarterly percentage change | CVM: Chain Volume Measures | B: Mining | TOT: TOTAL | 20: Seasonally Adjusted | AUS: Australia | Q: Quarterly | PCT: Percent
+     M4: Inventories quarterly percentage change | CUR: Current Price | H: Accommodation and Food Services | TOT: TOTAL | 30: Trend | AUS: Australia | Q: Quarterly | PCT: Percent
+     M2: Sales quarterly percentage change | CUR: Current Price | C: Manufacturing | TOT: TOTAL | 20: Seasonally Adjusted | AUS: Australia | Q: Quarterly | PCT: Percent
+     M7: Gross Operating Profits | CUR: Current Price | B: Mining | 3: UNINCORP | 30: Trend | AUS: Australia | Q: Quarterly | AUD: Australian Dollars
+     M5: Wages | CUR: Current Price | L: Rental, Hiring and Real Estate Services | TOT: TOTAL | 30: Trend | AUS: Australia | Q: Quarterly | AUD: Australian Dollars
+     M7: Gross Operating Profits | CUR: Current Price | H: Accommodation and Food Services | 2: CORP | 30: Trend | AUS: Australia | Q: Quarterly | AUD: Australian Dollars
+     M8: Gross Operating Profits quarterly percentage change | CUR: Current Price | TOT: All Industries | 3: UNINCORP | 20: Seasonally Adjusted | AUS: Australia | Q: Quarterly | PCT: Percent
+     M5: Wages | CUR: Current Price | C: Manufacturing | TOT: TOTAL | 20: Seasonally Adjusted | AUS: Australia | Q: Quarterly | AUD: Australian Dollars
+     M8: Gross Operating Profits quarterly percentage change | CUR: Current Price | F: Wholesale Trade | 3: UNINCORP | 30: Trend | AUS: Australia | Q: Quarterly | PCT: Percent
+     M2: Sales quarterly percentage change | CUR: Current Price | S: Other Services | TOT: TOTAL | 30: Trend | AUS: Australia | Q: Quarterly | PCT: Percent
+     M1: Sales | CVM: Chain Volume Measures | L: Rental, Hiring and Real Estate Services | TOT: TOTAL | 20: Seasonally Adjusted | AUS: Australia | Q: Quarterly | AUD: Australian Dollars
+     M2: Sales quarterly percentage change | CVM: Chain Volume Measures | N: Administrative and Support Services | TOT: TOTAL | 20: Seasonally Adjusted | AUS: Australia | Q: Quarterly | PCT: Percent
+     M2: Sales quarterly percentage change | CUR: Current Price | J: Information Media and Telecommunications | TOT: TOTAL | 20: Seasonally Adjusted | AUS: Australia | Q: Quarterly | PCT: Percent
+     M2: Sales quarterly percentage change | CVM: Chain Volume Measures | J: Information Media and Telecommunications | TOT: TOTAL | 20: Seasonally Adjusted | AUS: Australia | Q: Quarterly | PCT: Percent
+     M8: Gross Operating Profits quarterly percentage change | CUR: Current Price | I: Transport, Postal and Warehousing | TOT: TOTAL | 20: Seasonally Adjusted | AUS: Australia | Q: Quarterly | PCT: Percent
+     M9: Profit before Income Tax | CUR: Current Price | E: Construction | 2: CORP | 20: Seasonally Adjusted | AUS: Australia | Q: Quarterly | AUD: Australian Dollars
+     M8: Gross Operating Profits quarterly percentage change | CUR: Current Price | N: Administrative and Support Services | 3: UNINCORP | 20: Seasonally Adjusted | AUS: Australia | Q: Quarterly | PCT: Percent
+     M3: Inventories | CVM: Chain Volume Measures | I: Transport, Postal and Warehousing | TOT: TOTAL | 30: Trend | AUS: Australia | Q: Quarterly | AUD: Australian Dollars
+     M7: Gross Operating Profits | CUR: Current Price | TOT: All Industries | TOT: TOTAL | 20: Seasonally Adjusted | AUS: Australia | Q: Quarterly | AUD: Australian Dollars
+     M3: Inventories | CUR: Current Price | B: Mining | TOT: TOTAL | 30: Trend | AUS: Australia | Q: Quarterly | AUD: Australian Dollars
+     M4: Inventories quarterly percentage change | CUR: Current Price | R: Arts and Recreation Services | TOT: TOTAL | 20: Seasonally Adjusted | AUS: Australia | Q: Quarterly | PCT: Percent
+     M7: Gross Operating Profits | CUR: Current Price | M: Professional, Scientific and Technical Services | 2: CORP | 30: Trend | AUS: Australia | Q: Quarterly | AUD: Australian Dollars
+     M1: Sales | CVM: Chain Volume Measures | N: Administrative and Support Services | TOT: TOTAL | 20: Seasonally Adjusted | AUS: Australia | Q: Quarterly | AUD: Australian Dollars
+     M1: Sales | CVM: Chain Volume Measures | E: Construction | TOT: TOTAL | 20: Seasonally Adjusted | AUS: Australia | Q: Quarterly | AUD: Australian Dollars
+     M4: Inventories quarterly percentage change | CVM: Chain Volume Measures | N: Administrative and Support Services | TOT: TOTAL | 20: Seasonally Adjusted | AUS: Australia | Q: Quarterly | PCT: Percent
+
+-- flow ANA_SFD: 32872 rows, 3360 series
+   dimensions:
+     MEASURE: Measure (5): C: Current prices; PCT_RC: Current prices - Revisions to Percentage Changes; PCT_RCH: Chain Volume Measures - Revisions to Percentage Changes; PCT_VCH: Chain volume measures - Percentage changes; VCH: Chain volume measures
+     DATA_ITEM: Data Item (59): COE: Total compensation of employees; FCE: Final consumption expenditure; FCEH: Final consumption expenditure; FCE_ALTH: Final consumption expenditure - Alcoholic beverages; FCE_AMSH: Final consumption expenditure - Accommodation services; FCE_BPAH: Final consumption expenditure - Newspapers, books and stationery; FCE_CFFH: Final consumption expenditure - Clothing and footwear; FCE_CGTH: Final consumption expenditure - Cigarettes and tobacco; FCE_CSP: Final consumption expenditure - Sporting, recreational and cultural entertainment services; FCE_CTRH: Final consumption expenditure - Catering services; FCE_EDUH: Final consumption expenditure - Education services; FCE_FARH: Final consumption expenditure - Transport services; FCE_FHEH: Final consumption expenditure - Furnishings and household equipment; FCE_FHG: Final consumption expenditure - Furniture, floor coverings and household goods ...
+     SECTOR: Sector (10): GEC: Public corporations - Commonwealth; GES: Public corporations; GES_SL: Public corporations - State and local; GGC: General government - National; GGS: General government; GGS_SL: General government - State and local; GSS: Public; PHS: Households; PSS: Private; SSS: All sectors
+     TSEST: Adjustment Type (3): 10: Original; 20: Seasonally Adjusted; 30: Trend
+     REGION: Region (8): 1: New South Wales; 2: Victoria; 3: Queensland; 4: South Australia; 5: Western Australia; 6: Tasmania; 7: Northern Territory; 8: Australian Capital Territory
+     FREQ: Frequency (1): Q: Quarterly
+     UNIT_MEASURE: Unit of Measure (2): AUD: Australian Dollars; NA: Not Applicable
+   headline-looking series (Australia, seasonally adjusted or trend): 867
+     VCH: Chain volume measures | GFC: Gross fixed capital formation | GSS: Public | 30: Trend | 5: Western Australia | Q: Quarterly | NA: Not Applicable
+     VCH: Chain volume measures | GFC: Gross fixed capital formation | GES: Public corporations | 30: Trend | 5: Western Australia | Q: Quarterly | NA: Not Applicable
+     VCH: Chain volume measures | FCE_CFFH: Final consumption expenditure - Clothing and footwear | PHS: Households | 30: Trend | 8: Australian Capital Territory | Q: Quarterly | NA: Not Applicable
+     VCH: Chain volume measures | PFD: Final demand | PSS: Private | 30: Trend | 8: Australian Capital Territory | Q: Quarterly | NA: Not Applicable
+     C: Current prices | GFC_DWL: Gross fixed capital formation - Dwellings - Total | PSS: Private | 20: Seasonally Adjusted | 4: South Australia | Q: Quarterly | NA: Not Applicable
+     C: Current prices | FCE_FNAH: Final consumption expenditure - Food | PHS: Households | 20: Seasonally Adjusted | 5: Western Australia | Q: Quarterly | NA: Not Applicable
+     C: Current prices | FCE_IFSH: Final consumption expenditure - Insurance and other financial services | PHS: Households | 20: Seasonally Adjusted | 5: Western Australia | Q: Quarterly | NA: Not Applicable
+     C: Current prices | GFC_BUS: Gross fixed capital formation - Business investment | PSS: Private | 20: Seasonally Adjusted | 5: Western Australia | Q: Quarterly | NA: Not Applicable
+     C: Current prices | FCE: Final consumption expenditure | GGS_SL: General government - State and local | 20: Seasonally Adjusted | 8: Australian Capital Territory | Q: Quarterly | NA: Not Applicable
+     C: Current prices | GFC_CBR: Gross fixed capital formation - Cultivated biological resources | PSS: Private | 30: Trend | 5: Western Australia | Q: Quarterly | NA: Not Applicable
+     PCT_RC: Current prices - Revisions to Percentage Changes | GFC: Gross fixed capital formation | GES: Public corporations | 20: Seasonally Adjusted | 4: South Australia | Q: Quarterly | NA: Not Applicable
+     PCT_RC: Current prices - Revisions to Percentage Changes | FCE_HCRH: Final consumption expenditure - Hotels, cafes and restaurants | PHS: Households | 20: Seasonally Adjusted | 8: Australian Capital Territory | Q: Quarterly | NA: Not Applicable
+     PCT_RC: Current prices - Revisions to Percentage Changes | GFC_IPP: Gross fixed capital formation - Intellectual property products | PSS: Private | 20: Seasonally Adjusted | 8: Australian Capital Territory | Q: Quarterly | NA: Not Applicable
+     PCT_RCH: Chain Volume Measures - Revisions to Percentage Changes | FCE_RECH: Final consumption expenditure - Recreation and culture | PHS: Households | 20: Seasonally Adjusted | 4: South Australia | Q: Quarterly | NA: Not Applicable
+     PCT_RCH: Chain Volume Measures - Revisions to Percentage Changes | FCEH: Final consumption expenditure | PHS: Households | 20: Seasonally Adjusted | 5: Western Australia | Q: Quarterly | NA: Not Applicable
+     PCT_RCH: Chain Volume Measures - Revisions to Percentage Changes | GFC: Gross fixed capital formation | GGC: General government - National | 20: Seasonally Adjusted | 5: Western Australia | Q: Quarterly | NA: Not Applicable
+     PCT_VCH: Chain volume measures - Percentage changes | FCE: Final consumption expenditure | PHS: Households | 20: Seasonally Adjusted | 4: South Australia | Q: Quarterly | NA: Not Applicable
+     VCH: Chain volume measures | FCE_ALTH: Final consumption expenditure - Alcoholic beverages | PHS: Households | 20: Seasonally Adjusted | 5: Western Australia | Q: Quarterly | NA: Not Applicable
+     C: Current prices | GFC: Gross fixed capital formation | GGS_SL: General government - State and local | 20: Seasonally Adjusted | 8: Australian Capital Territory | Q: Quarterly | NA: Not Applicable
+     C: Current prices | FCE_ALTH: Final consumption expenditure - Alcoholic beverages | PHS: Households | 30: Trend | 4: South Australia | Q: Quarterly | NA: Not Applicable
+     C: Current prices | GFC_NDW: Gross fixed capital formation - Dwellings - New and Used | PSS: Private | 30: Trend | 4: South Australia | Q: Quarterly | NA: Not Applicable
+     C: Current prices | FCE_EDUH: Final consumption expenditure - Education services | PHS: Households | 30: Trend | 5: Western Australia | Q: Quarterly | NA: Not Applicable
+     C: Current prices | FCE_CGTH: Final consumption expenditure - Cigarettes and tobacco | PHS: Households | 30: Trend | 8: Australian Capital Territory | Q: Quarterly | NA: Not Applicable
+     C: Current prices | GFC: Gross fixed capital formation | PSS: Private | 30: Trend | 8: Australian Capital Territory | Q: Quarterly | NA: Not Applicable
+     PCT_RC: Current prices - Revisions to Percentage Changes | GFC: Gross fixed capital formation | GSS: Public | 20: Seasonally Adjusted | 4: South Australia | Q: Quarterly | NA: Not Applicable
+     PCT_RC: Current prices - Revisions to Percentage Changes | SFD: STATE FINAL DEMAND | SSS: All sectors | 20: Seasonally Adjusted | 5: Western Australia | Q: Quarterly | NA: Not Applicable
+     PCT_RCH: Chain Volume Measures - Revisions to Percentage Changes | GFC_EQP: Gross fixed capital formation - Machinery and equipment - Total | PSS: Private | 20: Seasonally Adjusted | 4: South Australia | Q: Quarterly | NA: Not Applicable
+     PCT_RCH: Chain Volume Measures - Revisions to Percentage Changes | FCE_MVPH: Final consumption expenditure - Purchase of vehicles | PHS: Households | 20: Seasonally Adjusted | 5: Western Australia | Q: Quarterly | NA: Not Applicable
+     VCH: Chain volume measures | FCE_FHEH: Final consumption expenditure - Furnishings and household equipment | PHS: Households | 20: Seasonally Adjusted | 4: South Australia | Q: Quarterly | NA: Not Applicable
+     VCH: Chain volume measures | GFC_NNB: Gross fixed capital formation - Non-dwelling construction - New building | PSS: Private | 20: Seasonally Adjusted | 4: South Australia | Q: Quarterly | NA: Not Applicable
+     VCH: Chain volume measures | FCE_NEI: Final consumption expenditure - Net expenditure interstate | PHS: Households | 20: Seasonally Adjusted | 5: Western Australia | Q: Quarterly | NA: Not Applicable
+     VCH: Chain volume measures | FCE_GEFH: Final consumption expenditure - Electricity, gas and other fuel | PHS: Households | 20: Seasonally Adjusted | 8: Australian Capital Territory | Q: Quarterly | NA: Not Applicable
+     VCH: Chain volume measures | GFC_RET: Gross fixed capital formation - Ownership transfer costs | PSS: Private | 20: Seasonally Adjusted | 8: Australian Capital Territory | Q: Quarterly | NA: Not Applicable
+     VCH: Chain volume measures | FCE_IFSH: Final consumption expenditure - Insurance and other financial services | PHS: Households | 30: Trend | 4: South Australia | Q: Quarterly | NA: Not Applicable
+     VCH: Chain volume measures | GFC_BUS: Gross fixed capital formation - Business investment | PSS: Private | 30: Trend | 4: South Australia | Q: Quarterly | NA: Not Applicable
+     VCH: Chain volume measures | FCE_IFSH: Final consumption expenditure - Insurance and other financial services | PHS: Households | 30: Trend | 5: Western Australia | Q: Quarterly | NA: Not Applicable
+     VCH: Chain volume measures | GFC: Gross fixed capital formation | GGS_SL: General government - State and local | 30: Trend | 8: Australian Capital Territory | Q: Quarterly | NA: Not Applicable
+     VCH: Chain volume measures | FCE: Final consumption expenditure | GGS_SL: General government - State and local | 30: Trend | 8: Australian Capital Territory | Q: Quarterly | NA: Not Applicable
+     C: Current prices | GFC: Gross fixed capital formation | GSS: Public | 20: Seasonally Adjusted | 5: Western Australia | Q: Quarterly | NA: Not Applicable
+     C: Current prices | GFC_AAD: Gross fixed capital formation - Dwellings - Alterations and additions | PSS: Private | 20: Seasonally Adjusted | 8: Australian Capital Territory | Q: Quarterly | NA: Not Applicable
+     C: Current prices | GFC_NNC: Gross fixed capital formation - Non-dwelling construction - New engineering construction | PSS: Private | 20: Seasonally Adjusted | 8: Australian Capital Territory | Q: Quarterly | NA: Not Applicable
+     C: Current prices | GFC: Gross fixed capital formation | GEC: Public corporations - Commonwealth | 30: Trend | 4: South Australia | Q: Quarterly | NA: Not Applicable
+     PCT_RC: Current prices - Revisions to Percentage Changes | FCE_FNAH: Final consumption expenditure - Food | PHS: Households | 20: Seasonally Adjusted | 4: South Australia | Q: Quarterly | NA: Not Applicable
+     PCT_RC: Current prices - Revisions to Percentage Changes | FCE_IFSH: Final consumption expenditure - Insurance and other financial services | PHS: Households | 20: Seasonally Adjusted | 4: South Australia | Q: Quarterly | NA: Not Applicable
+     PCT_RCH: Chain Volume Measures - Revisions to Percentage Changes | GFC: Gross fixed capital formation | GSS: Public | 20: Seasonally Adjusted | 8: Australian Capital Territory | Q: Quarterly | NA: Not Applicable
+     PCT_RCH: Chain Volume Measures - Revisions to Percentage Changes | SFD: STATE FINAL DEMAND | SSS: All sectors | 20: Seasonally Adjusted | 8: Australian Capital Territory | Q: Quarterly | NA: Not Applicable
+     VCH: Chain volume measures | GFC: Gross fixed capital formation | GGS: General government | 20: Seasonally Adjusted | 4: South Australia | Q: Quarterly | NA: Not Applicable
+     VCH: Chain volume measures | GFC: Gross fixed capital formation | GGS: General government | 20: Seasonally Adjusted | 5: Western Australia | Q: Quarterly | NA: Not Applicable
+     VCH: Chain volume measures | GFC_BUS: Gross fixed capital formation - Business investment | PSS: Private | 30: Trend | 5: Western Australia | Q: Quarterly | NA: Not Applicable
+     C: Current prices | FCE: Final consumption expenditure | GGC: General government - National | 20: Seasonally Adjusted | 4: South Australia | Q: Quarterly | NA: Not Applicable
+     C: Current prices | FCE_RDSH: Final consumption expenditure - Rent and other dwelling services | PHS: Households | 20: Seasonally Adjusted | 4: South Australia | Q: Quarterly | NA: Not Applicable
+     C: Current prices | FCE_CFFH: Final consumption expenditure - Clothing and footwear | PHS: Households | 20: Seasonally Adjusted | 8: Australian Capital Territory | Q: Quarterly | NA: Not Applicable
+     C: Current prices | FCE_NEI: Final consumption expenditure - Net expenditure interstate | PHS: Households | 30: Trend | 4: South Australia | Q: Quarterly | NA: Not Applicable
+     C: Current prices | FCE_OGSH: Final consumption expenditure - Other goods and services | PHS: Households | 30: Trend | 8: Australian Capital Territory | Q: Quarterly | NA: Not Applicable
+     PCT_RC: Current prices - Revisions to Percentage Changes | SFD: STATE FINAL DEMAND | SSS: All sectors | 20: Seasonally Adjusted | 4: South Australia | Q: Quarterly | NA: Not Applicable
+     PCT_RCH: Chain Volume Measures - Revisions to Percentage Changes | FCE: Final consumption expenditure | GGC: General government - National | 20: Seasonally Adjusted | 5: Western Australia | Q: Quarterly | NA: Not Applicable
+     PCT_RCH: Chain Volume Measures - Revisions to Percentage Changes | FCE_FNAH: Final consumption expenditure - Food | PHS: Households | 20: Seasonally Adjusted | 8: Australian Capital Territory | Q: Quarterly | NA: Not Applicable
+     PCT_RCH: Chain Volume Measures - Revisions to Percentage Changes | GFC: Gross fixed capital formation | GES: Public corporations | 20: Seasonally Adjusted | 8: Australian Capital Territory | Q: Quarterly | NA: Not Applicable
+     VCH: Chain volume measures | FCE_ALTH: Final consumption expenditure - Alcoholic beverages | PHS: Households | 20: Seasonally Adjusted | 4: South Australia | Q: Quarterly | NA: Not Applicable
+     VCH: Chain volume measures | GFC: Gross fixed capital formation | GEC: Public corporations - Commonwealth | 20: Seasonally Adjusted | 5: Western Australia | Q: Quarterly | NA: Not Applicable
+     VCH: Chain volume measures | GFC_NDW: Gross fixed capital formation - Dwellings - New and Used | PSS: Private | 20: Seasonally Adjusted | 5: Western Australia | Q: Quarterly | NA: Not Applicable
+     VCH: Chain volume measures | FCE: Final consumption expenditure | GGC: General government - National | 30: Trend | 4: South Australia | Q: Quarterly | NA: Not Applicable
+     VCH: Chain volume measures | GFC: Gross fixed capital formation | GSS: Public | 30: Trend | 4: South Australia | Q: Quarterly | NA: Not Applicable
+     VCH: Chain volume measures | SFD: STATE FINAL DEMAND | SSS: All sectors | 30: Trend | 5: Western Australia | Q: Quarterly | NA: Not Applicable
+     VCH: Chain volume measures | FCE_HCRH: Final consumption expenditure - Hotels, cafes and restaurants | PHS: Households | 30: Trend | 8: Australian Capital Territory | Q: Quarterly | NA: Not Applicable
+     VCH: Chain volume measures | FCE_HLTH: Final consumption expenditure - Health | PHS: Households | 30: Trend | 8: Australian Capital Territory | Q: Quarterly | NA: Not Applicable
+     VCH: Chain volume measures | GFC_IPP: Gross fixed capital formation - Intellectual property products | PSS: Private | 30: Trend | 8: Australian Capital Territory | Q: Quarterly | NA: Not Applicable
+     VCH: Chain volume measures | GFC_NNC: Gross fixed capital formation - Non-dwelling construction - New engineering construction | PSS: Private | 30: Trend | 8: Australian Capital Territory | Q: Quarterly | NA: Not Applicable
+     C: Current prices | FCE_IFSH: Final consumption expenditure - Insurance and other financial services | PHS: Households | 20: Seasonally Adjusted | 4: South Australia | Q: Quarterly | NA: Not Applicable
+     C: Current prices | GFC: Gross fixed capital formation | GGC: General government - National | 20: Seasonally Adjusted | 4: South Australia | Q: Quarterly | NA: Not Applicable
+
+-- flow LEND_HOUSING: 8855 rows, 805 series
+   dimensions:
+     MEASURE: Measure (2): FIN_NUM: Number; FIN_VAL: Value
+     DATA_ITEM: Data Item (1): NEWCOMMITS: New loan commitments
+     LOAN_TYPE: Loan Type (1): DV8368: Total fixed term loans and revolving credit
+     LOAN_PURPOSE: Loan Purpose (10): DV8348: External refinancing; DV8349: Internal refinancing; DV8353: Construction of dwellings; DV8355: Alterations, additions and repairs; DV8544: Purchase of newly erected dwellings; DV8545: Purchase of residential land; DV8546: Purchase of existing dwellings; TOTDWELL: Total dwellings excluding refinancing; TOTHOUS: Total housing excluding refinancing; TOTLOANPURP: Total purpose including refinancing
+     LENDER_TYPE: Lender Type (4): MAJ_B: Major Banks; NON_ADI: Non-ADIs; OTH_ADI: Other ADIs; TOT: Total lender type
+     HOUSING_PURPOSE: Housing Purpose (7): DV5167: Owner occupier; DV5167_FHB: Owner occupier First Home Buyers; DV5167_NONFHB: Owner occupier Non-First Home Buyers; DV5168: Investor; DV5168_FHB: Investor First Home Buyers; DV8394: Non-resident; TOT: Total housing purpose
+     TSEST: Adjustment Type (3): 10: Original; 20: Seasonally Adjusted; 30: Trend
+     REGION: Region (9): 1: New South Wales; 2: Victoria; 3: Queensland; 4: South Australia; 5: Western Australia; 6: Tasmania; 7: Northern Territory; 8: Australian Capital Territory; AUS: Australia
+     FREQ: Frequency (1): Q: Quarterly
+     UNIT_MEASURE: Unit of Measure (2): AUD: Australian Dollars; NUM: Number
+   headline-looking series (Australia, seasonally adjusted or trend): 340
+     FIN_VAL: Value | NEWCOMMITS: New loan commitments | DV8368: Total fixed term loans and revolving credit | TOTHOUS: Total housing excluding refinancing | TOT: Total lender type | DV5168_FHB: Investor First Home Buyers | 20: Seasonally Adjusted | 1: New South Wales | Q: Quarterly | AUD: Australian Dollars
+     FIN_VAL: Value | NEWCOMMITS: New loan commitments | DV8368: Total fixed term loans and revolving credit | DV8546: Purchase of existing dwellings | TOT: Total lender type | DV5167: Owner occupier | 20: Seasonally Adjusted | 6: Tasmania | Q: Quarterly | AUD: Australian Dollars
+     FIN_NUM: Number | NEWCOMMITS: New loan commitments | DV8368: Total fixed term loans and revolving credit | DV8353: Construction of dwellings | TOT: Total lender type | DV5167: Owner occupier | 20: Seasonally Adjusted | 5: Western Australia | Q: Quarterly | NUM: Number
+     FIN_NUM: Number | NEWCOMMITS: New loan commitments | DV8368: Total fixed term loans and revolving credit | DV8353: Construction of dwellings | TOT: Total lender type | DV5167: Owner occupier | 30: Trend | 4: South Australia | Q: Quarterly | NUM: Number
+     FIN_VAL: Value | NEWCOMMITS: New loan commitments | DV8368: Total fixed term loans and revolving credit | TOTDWELL: Total dwellings excluding refinancing | TOT: Total lender type | DV5167: Owner occupier | 20: Seasonally Adjusted | 8: Australian Capital Territory | Q: Quarterly | AUD: Australian Dollars
+     FIN_VAL: Value | NEWCOMMITS: New loan commitments | DV8368: Total fixed term loans and revolving credit | TOTDWELL: Total dwellings excluding refinancing | TOT: Total lender type | DV5167_NONFHB: Owner occupier Non-First Home Buyers | 30: Trend | AUS: Australia | Q: Quarterly | AUD: Australian Dollars
+     FIN_VAL: Value | NEWCOMMITS: New loan commitments | DV8368: Total fixed term loans and revolving credit | DV8353: Construction of dwellings | TOT: Total lender type | DV5167: Owner occupier | 20: Seasonally Adjusted | 8: Australian Capital Territory | Q: Quarterly | AUD: Australian Dollars
+     FIN_VAL: Value | NEWCOMMITS: New loan commitments | DV8368: Total fixed term loans and revolving credit | TOTDWELL: Total dwellings excluding refinancing | TOT: Total lender type | DV5168: Investor | 20: Seasonally Adjusted | 3: Queensland | Q: Quarterly | AUD: Australian Dollars
+     FIN_VAL: Value | NEWCOMMITS: New loan commitments | DV8368: Total fixed term loans and revolving credit | DV8355: Alterations, additions and repairs | TOT: Total lender type | DV5168: Investor | 30: Trend | AUS: Australia | Q: Quarterly | AUD: Australian Dollars
+     FIN_NUM: Number | NEWCOMMITS: New loan commitments | DV8368: Total fixed term loans and revolving credit | TOTHOUS: Total housing excluding refinancing | TOT: Total lender type | DV5168_FHB: Investor First Home Buyers | 30: Trend | AUS: Australia | Q: Quarterly | NUM: Number
+     FIN_VAL: Value | NEWCOMMITS: New loan commitments | DV8368: Total fixed term loans and revolving credit | DV8353: Construction of dwellings | TOT: Total lender type | DV5168: Investor | 30: Trend | 3: Queensland | Q: Quarterly | AUD: Australian Dollars
+     FIN_NUM: Number | NEWCOMMITS: New loan commitments | DV8368: Total fixed term loans and revolving credit | DV8546: Purchase of existing dwellings | TOT: Total lender type | DV5167: Owner occupier | 20: Seasonally Adjusted | AUS: Australia | Q: Quarterly | NUM: Number
+     FIN_VAL: Value | NEWCOMMITS: New loan commitments | DV8368: Total fixed term loans and revolving credit | DV8544: Purchase of newly erected dwellings | TOT: Total lender type | DV5167: Owner occupier | 30: Trend | 4: South Australia | Q: Quarterly | AUD: Australian Dollars
+     FIN_VAL: Value | NEWCOMMITS: New loan commitments | DV8368: Total fixed term loans and revolving credit | TOTHOUS: Total housing excluding refinancing | TOT: Total lender type | DV5168_FHB: Investor First Home Buyers | 30: Trend | 2: Victoria | Q: Quarterly | AUD: Australian Dollars
+     FIN_NUM: Number | NEWCOMMITS: New loan commitments | DV8368: Total fixed term loans and revolving credit | DV8353: Construction of dwellings | TOT: Total lender type | DV5167: Owner occupier | 30: Trend | 8: Australian Capital Territory | Q: Quarterly | NUM: Number
+     FIN_VAL: Value | NEWCOMMITS: New loan commitments | DV8368: Total fixed term loans and revolving credit | TOTDWELL: Total dwellings excluding refinancing | MAJ_B: Major Banks | TOT: Total housing purpose | 20: Seasonally Adjusted | AUS: Australia | Q: Quarterly | AUD: Australian Dollars
+     FIN_NUM: Number | NEWCOMMITS: New loan commitments | DV8368: Total fixed term loans and revolving credit | DV8544: Purchase of newly erected dwellings | TOT: Total lender type | DV5168: Investor | 20: Seasonally Adjusted | 4: South Australia | Q: Quarterly | NUM: Number
+     FIN_VAL: Value | NEWCOMMITS: New loan commitments | DV8368: Total fixed term loans and revolving credit | TOTHOUS: Total housing excluding refinancing | TOT: Total lender type | DV5168_FHB: Investor First Home Buyers | 30: Trend | 8: Australian Capital Territory | Q: Quarterly | AUD: Australian Dollars
+     FIN_NUM: Number | NEWCOMMITS: New loan commitments | DV8368: Total fixed term loans and revolving credit | DV8544: Purchase of newly erected dwellings | TOT: Total lender type | DV5167: Owner occupier | 20: Seasonally Adjusted | 5: Western Australia | Q: Quarterly | NUM: Number
+     FIN_NUM: Number | NEWCOMMITS: New loan commitments | DV8368: Total fixed term loans and revolving credit | TOTHOUS: Total housing excluding refinancing | TOT: Total lender type | DV5168_FHB: Investor First Home Buyers | 30: Trend | 8: Australian Capital Territory | Q: Quarterly | NUM: Number
+     FIN_VAL: Value | NEWCOMMITS: New loan commitments | DV8368: Total fixed term loans and revolving credit | DV8544: Purchase of newly erected dwellings | TOT: Total lender type | DV5167: Owner occupier | 20: Seasonally Adjusted | 4: South Australia | Q: Quarterly | AUD: Australian Dollars
+     FIN_VAL: Value | NEWCOMMITS: New loan commitments | DV8368: Total fixed term loans and revolving credit | TOTDWELL: Total dwellings excluding refinancing | TOT: Total lender type | DV5168: Investor | 20: Seasonally Adjusted | 5: Western Australia | Q: Quarterly | AUD: Australian Dollars
+     FIN_VAL: Value | NEWCOMMITS: New loan commitments | DV8368: Total fixed term loans and revolving credit | DV8544: Purchase of newly erected dwellings | TOT: Total lender type | DV5168: Investor | 30: Trend | 8: Australian Capital Territory | Q: Quarterly | AUD: Australian Dollars
+     FIN_VAL: Value | NEWCOMMITS: New loan commitments | DV8368: Total fixed term loans and revolving credit | DV8544: Purchase of newly erected dwellings | TOT: Total lender type | DV5167: Owner occupier | 30: Trend | 1: New South Wales | Q: Quarterly | AUD: Australian Dollars
+     FIN_VAL: Value | NEWCOMMITS: New loan commitments | DV8368: Total fixed term loans and revolving credit | TOTDWELL: Total dwellings excluding refinancing | TOT: Total lender type | DV5168: Investor | 20: Seasonally Adjusted | 1: New South Wales | Q: Quarterly | AUD: Australian Dollars
+     FIN_VAL: Value | NEWCOMMITS: New loan commitments | DV8368: Total fixed term loans and revolving credit | TOTDWELL: Total dwellings excluding refinancing | TOT: Total lender type | DV5167_NONFHB: Owner occupier Non-First Home Buyers | 30: Trend | 2: Victoria | Q: Quarterly | AUD: Australian Dollars
+     FIN_VAL: Value | NEWCOMMITS: New loan commitments | DV8368: Total fixed term loans and revolving credit | TOTDWELL: Total dwellings excluding refinancing | TOT: Total lender type | DV5167_NONFHB: Owner occupier Non-First Home Buyers | 20: Seasonally Adjusted | 5: Western Australia | Q: Quarterly | AUD: Australian Dollars
+     FIN_VAL: Value | NEWCOMMITS: New loan commitments | DV8368: Total fixed term loans and revolving credit | TOTDWELL: Total dwellings excluding refinancing | TOT: Total lender type | DV5167: Owner occupier | 20: Seasonally Adjusted | 6: Tasmania | Q: Quarterly | AUD: Australian Dollars
+     FIN_VAL: Value | NEWCOMMITS: New loan commitments | DV8368: Total fixed term loans and revolving credit | TOTDWELL: Total dwellings excluding refinancing | TOT: Total lender type | DV5168: Investor | 20: Seasonally Adjusted | 6: Tasmania | Q: Quarterly | AUD: Australian Dollars
+     FIN_VAL: Value | NEWCOMMITS: New loan commitments | DV8368: Total fixed term loans and revolving credit | TOTDWELL: Total dwellings excluding refinancing | TOT: Total lender type | DV5167: Owner occupier | 30: Trend | 1: New South Wales | Q: Quarterly | AUD: Australian Dollars
+     FIN_VAL: Value | NEWCOMMITS: New loan commitments | DV8368: Total fixed term loans and revolving credit | TOTHOUS: Total housing excluding refinancing | TOT: Total lender type | DV5168_FHB: Investor First Home Buyers | 20: Seasonally Adjusted | AUS: Australia | Q: Quarterly | AUD: Australian Dollars
+     FIN_VAL: Value | NEWCOMMITS: New loan commitments | DV8368: Total fixed term loans and revolving credit | TOTDWELL: Total dwellings excluding refinancing | OTH_ADI: Other ADIs | TOT: Total housing purpose | 30: Trend | AUS: Australia | Q: Quarterly | AUD: Australian Dollars
+     FIN_NUM: Number | NEWCOMMITS: New loan commitments | DV8368: Total fixed term loans and revolving credit | TOTHOUS: Total housing excluding refinancing | TOT: Total lender type | DV5168_FHB: Investor First Home Buyers | 30: Trend | 4: South Australia | Q: Quarterly | NUM: Number
+     FIN_VAL: Value | NEWCOMMITS: New loan commitments | DV8368: Total fixed term loans and revolving credit | TOTDWELL: Total dwellings excluding refinancing | TOT: Total lender type | DV5167_NONFHB: Owner occupier Non-First Home Buyers | 30: Trend | 7: Northern Territory | Q: Quarterly | AUD: Australian Dollars
+     FIN_NUM: Number | NEWCOMMITS: New loan commitments | DV8368: Total fixed term loans and revolving credit | TOTDWELL: Total dwellings excluding refinancing | TOT: Total lender type | TOT: Total housing purpose | 20: Seasonally Adjusted | AUS: Australia | Q: Quarterly | NUM: Number
+     FIN_NUM: Number | NEWCOMMITS: New loan commitments | DV8368: Total fixed term loans and revolving credit | DV8349: Internal refinancing | TOT: Total lender type | DV5167: Owner occupier | 20: Seasonally Adjusted | AUS: Australia | Q: Quarterly | NUM: Number
+     FIN_NUM: Number | NEWCOMMITS: New loan commitments | DV8368: Total fixed term loans and revolving credit | TOTDWELL: Total dwellings excluding refinancing | TOT: Total lender type | DV5167_NONFHB: Owner occupier Non-First Home Buyers | 20: Seasonally Adjusted | 8: Australian Capital Territory | Q: Quarterly | NUM: Number
+     FIN_VAL: Value | NEWCOMMITS: New loan commitments | DV8368: Total fixed term loans and revolving credit | TOTDWELL: Total dwellings excluding refinancing | TOT: Total lender type | DV5167_NONFHB: Owner occupier Non-First Home Buyers | 20: Seasonally Adjusted | 6: Tasmania | Q: Quarterly | AUD: Australian Dollars
+     FIN_NUM: Number | NEWCOMMITS: New loan commitments | DV8368: Total fixed term loans and revolving credit | TOTDWELL: Total dwellings excluding refinancing | TOT: Total lender type | DV5167_NONFHB: Owner occupier Non-First Home Buyers | 30: Trend | AUS: Australia | Q: Quarterly | NUM: Number
+     FIN_VAL: Value | NEWCOMMITS: New loan commitments | DV8368: Total fixed term loans and revolving credit | DV8353: Construction of dwellings | TOT: Total lender type | DV5167: Owner occupier | 20: Seasonally Adjusted | 3: Queensland | Q: Quarterly | AUD: Australian Dollars
+     FIN_VAL: Value | NEWCOMMITS: New loan commitments | DV8368: Total fixed term loans and revolving credit | TOTDWELL: Total dwellings excluding refinancing | TOT: Total lender type | DV5167: Owner occupier | 30: Trend | 3: Queensland | Q: Quarterly | AUD: Australian Dollars
+     FIN_VAL: Value | NEWCOMMITS: New loan commitments | DV8368: Total fixed term loans and revolving credit | TOTDWELL: Total dwellings excluding refinancing | NON_ADI: Non-ADIs | DV5167: Owner occupier | 20: Seasonally Adjusted | AUS: Australia | Q: Quarterly | AUD: Australian Dollars
+     FIN_VAL: Value | NEWCOMMITS: New loan commitments | DV8368: Total fixed term loans and revolving credit | TOTHOUS: Total housing excluding refinancing | TOT: Total lender type | DV5168_FHB: Investor First Home Buyers | 30: Trend | 7: Northern Territory | Q: Quarterly | AUD: Australian Dollars
+     FIN_VAL: Value | NEWCOMMITS: New loan commitments | DV8368: Total fixed term loans and revolving credit | DV8544: Purchase of newly erected dwellings | TOT: Total lender type | DV5167: Owner occupier | 20: Seasonally Adjusted | 3: Queensland | Q: Quarterly | AUD: Australian Dollars
+     FIN_VAL: Value | NEWCOMMITS: New loan commitments | DV8368: Total fixed term loans and revolving credit | TOTDWELL: Total dwellings excluding refinancing | TOT: Total lender type | TOT: Total housing purpose | 30: Trend | AUS: Australia | Q: Quarterly | AUD: Australian Dollars
+     FIN_VAL: Value | NEWCOMMITS: New loan commitments | DV8368: Total fixed term loans and revolving credit | TOTHOUS: Total housing excluding refinancing | TOT: Total lender type | DV5168_FHB: Investor First Home Buyers | 20: Seasonally Adjusted | 5: Western Australia | Q: Quarterly | AUD: Australian Dollars
+     FIN_VAL: Value | NEWCOMMITS: New loan commitments | DV8368: Total fixed term loans and revolving credit | DV8544: Purchase of newly erected dwellings | TOT: Total lender type | DV5167: Owner occupier | 20: Seasonally Adjusted | 7: Northern Territory | Q: Quarterly | AUD: Australian Dollars
+     FIN_VAL: Value | NEWCOMMITS: New loan commitments | DV8368: Total fixed term loans and revolving credit | DV8546: Purchase of existing dwellings | TOT: Total lender type | DV5168: Investor | 20: Seasonally Adjusted | 6: Tasmania | Q: Quarterly | AUD: Australian Dollars
+     FIN_NUM: Number | NEWCOMMITS: New loan commitments | DV8368: Total fixed term loans and revolving credit | DV8544: Purchase of newly erected dwellings | TOT: Total lender type | DV5167: Owner occupier | 30: Trend | 8: Australian Capital Territory | Q: Quarterly | NUM: Number
+     FIN_VAL: Value | NEWCOMMITS: New loan commitments | DV8368: Total fixed term loans and revolving credit | DV8546: Purchase of existing dwellings | TOT: Total lender type | DV5168: Investor | 30: Trend | 1: New South Wales | Q: Quarterly | AUD: Australian Dollars
+     FIN_VAL: Value | NEWCOMMITS: New loan commitments | DV8368: Total fixed term loans and revolving credit | DV8544: Purchase of newly erected dwellings | TOT: Total lender type | DV5167: Owner occupier | 20: Seasonally Adjusted | 5: Western Australia | Q: Quarterly | AUD: Australian Dollars
+     FIN_VAL: Value | NEWCOMMITS: New loan commitments | DV8368: Total fixed term loans and revolving credit | DV8544: Purchase of newly erected dwellings | TOT: Total lender type | DV5167: Owner occupier | 20: Seasonally Adjusted | 1: New South Wales | Q: Quarterly | AUD: Australian Dollars
+     FIN_VAL: Value | NEWCOMMITS: New loan commitments | DV8368: Total fixed term loans and revolving credit | DV8544: Purchase of newly erected dwellings | TOT: Total lender type | DV5167: Owner occupier | 30: Trend | 2: Victoria | Q: Quarterly | AUD: Australian Dollars
+     FIN_NUM: Number | NEWCOMMITS: New loan commitments | DV8368: Total fixed term loans and revolving credit | TOTDWELL: Total dwellings excluding refinancing | TOT: Total lender type | DV5168: Investor | 20: Seasonally Adjusted | 8: Australian Capital Territory | Q: Quarterly | NUM: Number
+     FIN_VAL: Value | NEWCOMMITS: New loan commitments | DV8368: Total fixed term loans and revolving credit | DV8544: Purchase of newly erected dwellings | TOT: Total lender type | DV5168: Investor | 30: Trend | AUS: Australia | Q: Quarterly | AUD: Australian Dollars
+     FIN_VAL: Value | NEWCOMMITS: New loan commitments | DV8368: Total fixed term loans and revolving credit | DV8349: Internal refinancing | TOT: Total lender type | DV5168: Investor | 20: Seasonally Adjusted | AUS: Australia | Q: Quarterly | AUD: Australian Dollars
+     FIN_VAL: Value | NEWCOMMITS: New loan commitments | DV8368: Total fixed term loans and revolving credit | DV8544: Purchase of newly erected dwellings | TOT: Total lender type | DV5167: Owner occupier | 30: Trend | AUS: Australia | Q: Quarterly | AUD: Australian Dollars
+     FIN_VAL: Value | NEWCOMMITS: New loan commitments | DV8368: Total fixed term loans and revolving credit | DV8546: Purchase of existing dwellings | TOT: Total lender type | DV5168: Investor | 20: Seasonally Adjusted | 5: Western Australia | Q: Quarterly | AUD: Australian Dollars
+     FIN_VAL: Value | NEWCOMMITS: New loan commitments | DV8368: Total fixed term loans and revolving credit | TOTDWELL: Total dwellings excluding refinancing | TOT: Total lender type | DV5167_NONFHB: Owner occupier Non-First Home Buyers | 20: Seasonally Adjusted | 1: New South Wales | Q: Quarterly | AUD: Australian Dollars
+     FIN_VAL: Value | NEWCOMMITS: New loan commitments | DV8368: Total fixed term loans and revolving credit | TOTDWELL: Total dwellings excluding refinancing | TOT: Total lender type | DV5168: Investor | 30: Trend | AUS: Australia | Q: Quarterly | AUD: Australian Dollars
+     FIN_VAL: Value | NEWCOMMITS: New loan commitments | DV8368: Total fixed term loans and revolving credit | DV8353: Construction of dwellings | TOT: Total lender type | DV5168: Investor | 30: Trend | AUS: Australia | Q: Quarterly | AUD: Australian Dollars
+     FIN_VAL: Value | NEWCOMMITS: New loan commitments | DV8368: Total fixed term loans and revolving credit | DV8353: Construction of dwellings | TOT: Total lender type | DV5168: Investor | 20: Seasonally Adjusted | 3: Queensland | Q: Quarterly | AUD: Australian Dollars
+     FIN_VAL: Value | NEWCOMMITS: New loan commitments | DV8368: Total fixed term loans and revolving credit | TOTDWELL: Total dwellings excluding refinancing | TOT: Total lender type | DV5167: Owner occupier | 30: Trend | 8: Australian Capital Territory | Q: Quarterly | AUD: Australian Dollars
+     FIN_VAL: Value | NEWCOMMITS: New loan commitments | DV8368: Total fixed term loans and revolving credit | DV8544: Purchase of newly erected dwellings | TOT: Total lender type | DV5167: Owner occupier | 20: Seasonally Adjusted | 8: Australian Capital Territory | Q: Quarterly | AUD: Australian Dollars
+     FIN_VAL: Value | NEWCOMMITS: New loan commitments | DV8368: Total fixed term loans and revolving credit | DV8544: Purchase of newly erected dwellings | TOT: Total lender type | DV5167: Owner occupier | 30: Trend | 7: Northern Territory | Q: Quarterly | AUD: Australian Dollars
+     FIN_VAL: Value | NEWCOMMITS: New loan commitments | DV8368: Total fixed term loans and revolving credit | TOTDWELL: Total dwellings excluding refinancing | TOT: Total lender type | DV5167: Owner occupier | 20: Seasonally Adjusted | 4: South Australia | Q: Quarterly | AUD: Australian Dollars
+     FIN_VAL: Value | NEWCOMMITS: New loan commitments | DV8368: Total fixed term loans and revolving credit | DV8546: Purchase of existing dwellings | TOT: Total lender type | DV5168: Investor | 30: Trend | 6: Tasmania | Q: Quarterly | AUD: Australian Dollars
+     FIN_NUM: Number | NEWCOMMITS: New loan commitments | DV8368: Total fixed term loans and revolving credit | DV8546: Purchase of existing dwellings | TOT: Total lender type | DV5168: Investor | 20: Seasonally Adjusted | 5: Western Australia | Q: Quarterly | NUM: Number
+     FIN_NUM: Number | NEWCOMMITS: New loan commitments | DV8368: Total fixed term loans and revolving credit | TOTDWELL: Total dwellings excluding refinancing | TOT: Total lender type | DV5167: Owner occupier | 30: Trend | 8: Australian Capital Territory | Q: Quarterly | NUM: Number
+     FIN_VAL: Value | NEWCOMMITS: New loan commitments | DV8368: Total fixed term loans and revolving credit | DV8544: Purchase of newly erected dwellings | TOT: Total lender type | DV5168: Investor | 20: Seasonally Adjusted | 7: Northern Territory | Q: Quarterly | AUD: Australian Dollars
+
+-- flow LEND_BUSINESS: 1419 rows, 129 series
+   dimensions:
+     MEASURE: Measure (1): FIN_VAL: Value
+     DATA_ITEM: Data Item (1): NEWCOMMITS: New loan commitments
+     LOAN_TYPE: Loan Type (2): DV8270: Fixed term loans; DV8541: Finance leases
+     LOAN_PURPOSE: Loan Purpose (33): CONOTH: Construction of other non-residential buildings; DV4963: Purchase of rural land; DV4964: Purchase of non residential buildings; DV4965: Purchase of industrial buildings; DV4966: Purchase of offices; DV4967: Purchase of shops; DV4969: Construction of non-building structures; DV4970: Construction of non-residential buildings; DV4971: Construction of industrial buildings; DV4972: Construction of offices; DV4973: Construction of shops; DV5185: Construction; DV5186: Purchase of property; DV8343: Purchase of non-residential land ...
+     LENDER_TYPE: Lender Type (1): TOT: Total lender type
+     BUSINESS_SIZE: Business Size (4): DV8604: Medium businesses; DV8605: Small businesses; DV8606: Large businesses; TOT: Total business size
+     TSEST: Adjustment Type (3): 10: Original; 20: Seasonally Adjusted; 30: Trend
+     REGION: Region (9): 1: New South Wales; 2: Victoria; 3: Queensland; 4: South Australia; 5: Western Australia; 6: Tasmania; 7: Northern Territory; 8: Australian Capital Territory; AUS: Australia
+     FREQ: Frequency (1): Q: Quarterly
+     UNIT_MEASURE: Unit of Measure (1): AUD: Australian Dollars
+   headline-looking series (Australia, seasonally adjusted or trend): 22
+     FIN_VAL: Value | NEWCOMMITS: New loan commitments | DV8541: Finance leases | TOTLOANPURP: Total purpose including refinancing | TOT: Total lender type | TOT: Total business size | 30: Trend | AUS: Australia | Q: Quarterly | AUD: Australian Dollars
+     FIN_VAL: Value | NEWCOMMITS: New loan commitments | DV8270: Fixed term loans | DV5186: Purchase of property | TOT: Total lender type | TOT: Total business size | 30: Trend | AUS: Australia | Q: Quarterly | AUD: Australian Dollars
+     FIN_VAL: Value | NEWCOMMITS: New loan commitments | DV8270: Fixed term loans | DV4969: Construction of non-building structures | TOT: Total lender type | TOT: Total business size | 30: Trend | AUS: Australia | Q: Quarterly | AUD: Australian Dollars
+     FIN_VAL: Value | NEWCOMMITS: New loan commitments | DV8270: Fixed term loans | DV8355: Alterations, additions and repairs | TOT: Total lender type | TOT: Total business size | 20: Seasonally Adjusted | AUS: Australia | Q: Quarterly | AUD: Australian Dollars
+     FIN_VAL: Value | NEWCOMMITS: New loan commitments | DV8541: Finance leases | DV8344: Purchase of road vehicles | TOT: Total lender type | TOT: Total business size | 20: Seasonally Adjusted | AUS: Australia | Q: Quarterly | AUD: Australian Dollars
+     FIN_VAL: Value | NEWCOMMITS: New loan commitments | DV8270: Fixed term loans | DV8355: Alterations, additions and repairs | TOT: Total lender type | TOT: Total business size | 30: Trend | AUS: Australia | Q: Quarterly | AUD: Australian Dollars
+     FIN_VAL: Value | NEWCOMMITS: New loan commitments | DV8270: Fixed term loans | DV5186: Purchase of property | TOT: Total lender type | TOT: Total business size | 20: Seasonally Adjusted | AUS: Australia | Q: Quarterly | AUD: Australian Dollars
+     FIN_VAL: Value | NEWCOMMITS: New loan commitments | DV8541: Finance leases | DV8345: Purchase of other transport vehicles and equipment | TOT: Total lender type | TOT: Total business size | 20: Seasonally Adjusted | AUS: Australia | Q: Quarterly | AUD: Australian Dollars
+     FIN_VAL: Value | NEWCOMMITS: New loan commitments | DV8270: Fixed term loans | DV8353: Construction of dwellings | TOT: Total lender type | TOT: Total business size | 20: Seasonally Adjusted | AUS: Australia | Q: Quarterly | AUD: Australian Dollars
+     FIN_VAL: Value | NEWCOMMITS: New loan commitments | DV8270: Fixed term loans | DV8353: Construction of dwellings | TOT: Total lender type | TOT: Total business size | 30: Trend | AUS: Australia | Q: Quarterly | AUD: Australian Dollars
+     FIN_VAL: Value | NEWCOMMITS: New loan commitments | DV8270: Fixed term loans | DV4970: Construction of non-residential buildings | TOT: Total lender type | TOT: Total business size | 20: Seasonally Adjusted | AUS: Australia | Q: Quarterly | AUD: Australian Dollars
+     FIN_VAL: Value | NEWCOMMITS: New loan commitments | DV8270: Fixed term loans | DV4969: Construction of non-building structures | TOT: Total lender type | TOT: Total business size | 20: Seasonally Adjusted | AUS: Australia | Q: Quarterly | AUD: Australian Dollars
+     FIN_VAL: Value | NEWCOMMITS: New loan commitments | DV8541: Finance leases | DV8354: Purchase of total plant and equipment | TOT: Total lender type | TOT: Total business size | 30: Trend | AUS: Australia | Q: Quarterly | AUD: Australian Dollars
+     FIN_VAL: Value | NEWCOMMITS: New loan commitments | DV8270: Fixed term loans | DV4970: Construction of non-residential buildings | TOT: Total lender type | TOT: Total business size | 30: Trend | AUS: Australia | Q: Quarterly | AUD: Australian Dollars
+     FIN_VAL: Value | NEWCOMMITS: New loan commitments | DV8541: Finance leases | DV8354: Purchase of total plant and equipment | TOT: Total lender type | TOT: Total business size | 20: Seasonally Adjusted | AUS: Australia | Q: Quarterly | AUD: Australian Dollars
+     FIN_VAL: Value | NEWCOMMITS: New loan commitments | DV8270: Fixed term loans | DV5185: Construction | TOT: Total lender type | TOT: Total business size | 20: Seasonally Adjusted | AUS: Australia | Q: Quarterly | AUD: Australian Dollars
+     FIN_VAL: Value | NEWCOMMITS: New loan commitments | DV8541: Finance leases | TOTLOANPURP: Total purpose including refinancing | TOT: Total lender type | TOT: Total business size | 20: Seasonally Adjusted | AUS: Australia | Q: Quarterly | AUD: Australian Dollars
+     FIN_VAL: Value | NEWCOMMITS: New loan commitments | DV8541: Finance leases | PLTEQUIPOTH: Purchase of other plant and equipment | TOT: Total lender type | TOT: Total business size | 20: Seasonally Adjusted | AUS: Australia | Q: Quarterly | AUD: Australian Dollars
+     FIN_VAL: Value | NEWCOMMITS: New loan commitments | DV8541: Finance leases | DV8345: Purchase of other transport vehicles and equipment | TOT: Total lender type | TOT: Total business size | 30: Trend | AUS: Australia | Q: Quarterly | AUD: Australian Dollars
+     FIN_VAL: Value | NEWCOMMITS: New loan commitments | DV8270: Fixed term loans | DV5185: Construction | TOT: Total lender type | TOT: Total business size | 30: Trend | AUS: Australia | Q: Quarterly | AUD: Australian Dollars
+     FIN_VAL: Value | NEWCOMMITS: New loan commitments | DV8541: Finance leases | DV8344: Purchase of road vehicles | TOT: Total lender type | TOT: Total business size | 30: Trend | AUS: Australia | Q: Quarterly | AUD: Australian Dollars
+     FIN_VAL: Value | NEWCOMMITS: New loan commitments | DV8541: Finance leases | PLTEQUIPOTH: Purchase of other plant and equipment | TOT: Total lender type | TOT: Total business size | 30: Trend | AUS: Australia | Q: Quarterly | AUD: Australian Dollars
+
+-- flow LEND_PERSONAL: 165 rows, 15 series
+   dimensions:
+     MEASURE: Measure (1): FIN_VAL: Value
+     DATA_ITEM: Data Item (1): NEWCOMMITS: New loan commitments
+     LOAN_TYPE: Loan Type (1): DV8270: Fixed term loans
+     LOAN_PURPOSE: Loan Purpose (5): DV8344: Purchase of road vehicles; DV8348: External refinancing; DV8349: Internal refinancing; PERSONALOTH: Other purposes; TOTLOANPURP_EXCLREFIN: Total purpose excluding refinancing
+     LENDER_TYPE: Lender Type (1): TOT: Total lender type
+     TSEST: Adjustment Type (3): 10: Original; 20: Seasonally Adjusted; 30: Trend
+     REGION: Region (1): AUS: Australia
+     FREQ: Frequency (1): Q: Quarterly
+     UNIT_MEASURE: Unit of Measure (1): AUD: Australian Dollars
+   headline-looking series (Australia, seasonally adjusted or trend): 10
+     FIN_VAL: Value | NEWCOMMITS: New loan commitments | DV8270: Fixed term loans | DV8348: External refinancing | TOT: Total lender type | 20: Seasonally Adjusted | AUS: Australia | Q: Quarterly | AUD: Australian Dollars
+     FIN_VAL: Value | NEWCOMMITS: New loan commitments | DV8270: Fixed term loans | PERSONALOTH: Other purposes | TOT: Total lender type | 30: Trend | AUS: Australia | Q: Quarterly | AUD: Australian Dollars
+     FIN_VAL: Value | NEWCOMMITS: New loan commitments | DV8270: Fixed term loans | DV8349: Internal refinancing | TOT: Total lender type | 30: Trend | AUS: Australia | Q: Quarterly | AUD: Australian Dollars
+     FIN_VAL: Value | NEWCOMMITS: New loan commitments | DV8270: Fixed term loans | DV8348: External refinancing | TOT: Total lender type | 30: Trend | AUS: Australia | Q: Quarterly | AUD: Australian Dollars
+     FIN_VAL: Value | NEWCOMMITS: New loan commitments | DV8270: Fixed term loans | DV8349: Internal refinancing | TOT: Total lender type | 20: Seasonally Adjusted | AUS: Australia | Q: Quarterly | AUD: Australian Dollars
+     FIN_VAL: Value | NEWCOMMITS: New loan commitments | DV8270: Fixed term loans | TOTLOANPURP_EXCLREFIN: Total purpose excluding refinancing | TOT: Total lender type | 20: Seasonally Adjusted | AUS: Australia | Q: Quarterly | AUD: Australian Dollars
+     FIN_VAL: Value | NEWCOMMITS: New loan commitments | DV8270: Fixed term loans | DV8344: Purchase of road vehicles | TOT: Total lender type | 20: Seasonally Adjusted | AUS: Australia | Q: Quarterly | AUD: Australian Dollars
+     FIN_VAL: Value | NEWCOMMITS: New loan commitments | DV8270: Fixed term loans | TOTLOANPURP_EXCLREFIN: Total purpose excluding refinancing | TOT: Total lender type | 30: Trend | AUS: Australia | Q: Quarterly | AUD: Australian Dollars
+     FIN_VAL: Value | NEWCOMMITS: New loan commitments | DV8270: Fixed term loans | PERSONALOTH: Other purposes | TOT: Total lender type | 20: Seasonally Adjusted | AUS: Australia | Q: Quarterly | AUD: Australian Dollars
+     FIN_VAL: Value | NEWCOMMITS: New loan commitments | DV8270: Fixed term loans | DV8344: Purchase of road vehicles | TOT: Total lender type | 30: Trend | AUS: Australia | Q: Quarterly | AUD: Australian Dollars
+
+-- flow RPPI: could not scan (GET failed after 4 tries: https://data.api.abs.gov.au/rest/data/RPPI/all?startPeriod=2024 (HTTP 404))
+
+-- flow CPI_M: 1491 rows, 71 series
+   dimensions:
+     MEASURE: Measure (2): 1: Index Numbers; 3: Percentage Change from Corresponding Month of the Previous Year
+     INDEX: Index (35): 10001: All groups CPI; 102675: Tradables; 102676: Non-tradables; 104101: All groups, goods component; 104104: All groups, services component; 104122: All groups CPI excluding 'volatile items'; 114120: Fruit and vegetables; 115486: Health; 115488: Communication; 115489: Recreation and culture; 115493: Education; 115522: Rents; 115524: Gas and other household fuels; 126670: Insurance and financial services ...
+     TSEST: Adjustment Type (2): 10: Original; 20: Seasonally Adjusted
+     REGION: Region (1): 50: Weighted average of eight capital cities
+     FREQ: Frequency (1): M: Monthly
+     UNIT_MEASURE: Unit of Measure (2): IN: Index Numbers; PCT: Percent
+   headline-looking series (Australia, seasonally adjusted or trend): 0
+
+-- flow WPI: 4356 rows, 396 series
+   dimensions:
+     MEASURE: Measure (3): 1: Quarterly Index; 2: Percentage change from previous quarter; 3: Percentage change from corresponding quarter of previous year
+     INDEX: Index (4): OHRPEB: Ordinary time hourly rates of pay excluding bonuses; OHRPIB: Ordinary time hourly rates of pay including bonuses; THRPEB: Total hourly rates of pay excluding bonuses; THRPIB: Total hourly rates of pay including bonuses
+     SECTOR: Sector (3): 1: Private; 2: Public; 7: Private and Public
+     INDUSTRY: Industry (19): B: Mining; C: Manufacturing; D: Electricity, Gas, Water and Waste Services; E: Construction; F: Wholesale Trade; G: Retail Trade; H: Accommodation and Food Services; I: Transport, Postal and Warehousing; J: Information Media and Telecommunications; K: Financial and Insurance Services; L: Rental, Hiring and Real Estate Services; M: Professional, Scientific and Technical Services; N: Administrative and Support Services; O: Public Administration and Safety ...
+     TSEST: Adjustment Type (3): 10: Original; 20: Seasonally Adjusted; 30: Trend
+     REGION: Region (9): 1: New South Wales; 2: Victoria; 3: Queensland; 4: South Australia; 5: Western Australia; 6: Tasmania; 7: Northern Territory; 8: Australian Capital Territory; AUS: Australia
+     FREQ: Frequency (1): Q: Quarterly
+     UNIT_MEASURE: Unit of Measure (2): IN: Index Numbers; PCT: Percent
+   headline-looking series (Australia, seasonally adjusted or trend): 18
+     3: Percentage change from corresponding quarter of previous year | THRPEB: Total hourly rates of pay excluding bonuses | 2: Public | TOT: All Industries | 30: Trend | AUS: Australia | Q: Quarterly | PCT: Percent
+     1: Quarterly Index | THRPEB: Total hourly rates of pay excluding bonuses | 2: Public | TOT: All Industries | 30: Trend | AUS: Australia | Q: Quarterly | IN: Index Numbers
+     3: Percentage change from corresponding quarter of previous year | THRPEB: Total hourly rates of pay excluding bonuses | 1: Private | TOT: All Industries | 20: Seasonally Adjusted | AUS: Australia | Q: Quarterly | PCT: Percent
+     2: Percentage change from previous quarter | THRPEB: Total hourly rates of pay excluding bonuses | 7: Private and Public | TOT: All Industries | 30: Trend | AUS: Australia | Q: Quarterly | PCT: Percent
+     3: Percentage change from corresponding quarter of previous year | THRPEB: Total hourly rates of pay excluding bonuses | 2: Public | TOT: All Industries | 20: Seasonally Adjusted | AUS: Australia | Q: Quarterly | PCT: Percent
+     2: Percentage change from previous quarter | THRPEB: Total hourly rates of pay excluding bonuses | 1: Private | TOT: All Industries | 30: Trend | AUS: Australia | Q: Quarterly | PCT: Percent
+     3: Percentage change from corresponding quarter of previous year | THRPEB: Total hourly rates of pay excluding bonuses | 7: Private and Public | TOT: All Industries | 20: Seasonally Adjusted | AUS: Australia | Q: Quarterly | PCT: Percent
+     1: Quarterly Index | THRPEB: Total hourly rates of pay excluding bonuses | 1: Private | TOT: All Industries | 20: Seasonally Adjusted | AUS: Australia | Q: Quarterly | IN: Index Numbers
+     1: Quarterly Index | THRPEB: Total hourly rates of pay excluding bonuses | 7: Private and Public | TOT: All Industries | 20: Seasonally Adjusted | AUS: Australia | Q: Quarterly | IN: Index Numbers
+     1: Quarterly Index | THRPEB: Total hourly rates of pay excluding bonuses | 2: Public | TOT: All Industries | 20: Seasonally Adjusted | AUS: Australia | Q: Quarterly | IN: Index Numbers
+     2: Percentage change from previous quarter | THRPEB: Total hourly rates of pay excluding bonuses | 2: Public | TOT: All Industries | 30: Trend | AUS: Australia | Q: Quarterly | PCT: Percent
+     1: Quarterly Index | THRPEB: Total hourly rates of pay excluding bonuses | 1: Private | TOT: All Industries | 30: Trend | AUS: Australia | Q: Quarterly | IN: Index Numbers
+     2: Percentage change from previous quarter | THRPEB: Total hourly rates of pay excluding bonuses | 2: Public | TOT: All Industries | 20: Seasonally Adjusted | AUS: Australia | Q: Quarterly | PCT: Percent
+     3: Percentage change from corresponding quarter of previous year | THRPEB: Total hourly rates of pay excluding bonuses | 1: Private | TOT: All Industries | 30: Trend | AUS: Australia | Q: Quarterly | PCT: Percent
+     2: Percentage change from previous quarter | THRPEB: Total hourly rates of pay excluding bonuses | 7: Private and Public | TOT: All Industries | 20: Seasonally Adjusted | AUS: Australia | Q: Quarterly | PCT: Percent
+     1: Quarterly Index | THRPEB: Total hourly rates of pay excluding bonuses | 7: Private and Public | TOT: All Industries | 30: Trend | AUS: Australia | Q: Quarterly | IN: Index Numbers
+     2: Percentage change from previous quarter | THRPEB: Total hourly rates of pay excluding bonuses | 1: Private | TOT: All Industries | 20: Seasonally Adjusted | AUS: Australia | Q: Quarterly | PCT: Percent
+     3: Percentage change from corresponding quarter of previous year | THRPEB: Total hourly rates of pay excluding bonuses | 7: Private and Public | TOT: All Industries | 30: Trend | AUS: Australia | Q: Quarterly | PCT: Percent
+
+-- flow ITPI_EXP: 5159 rows, 518 series
+   dimensions:
+     MEASURE: Measure (4): 1: Index Number; 2: Percentage Change from Previous Period; 3: Percentage Change from Corresponding Quarter of Previous Year; 4: Points Contribution to Total Index
+     INDEX: Index (152): 3111001: All groups; 3115001: Live animals, animal products (01); 3115002: Vegetable products (02); 3115003: Animal or vegetable fats and oils (03); 3115004: Prepared foodstuffs (04); 3115005: Mineral products (05); 3115006: Products of chemical or allied industries (06); 3115007: Plastics and articles thereof, rubber and articles thereof (07); 3115008: Raw hides and skins, leather, furskins and articles thereof (08); 3115009: Wood and articles of wood (09); 3115010: Pulp of wood or of other fibrous cellulosic material (10); 3115011: Wool and cotton fibres (11); 3115012: Gold, diamonds and coin (14); 3115013: Base metals and articles of base metals (15) ...
+     FREQ: Frequency (1): Q: Quarterly
+     UNIT_MEASURE: Unit of Measure (3): IN: Index Numbers; IP: Index Points; PCT: Percent
+   headline-looking series (Australia, seasonally adjusted or trend): 0
+
+-- flow ITPI_IMP: 6609 rows, 639 series
+   dimensions:
+     MEASURE: Measure (4): 1: Index Number; 2: Percentage Change from Previous Period; 3: Percentage Change from Corresponding Quarter of Previous Year; 4: Points Contribution to Total Index
+     INDEX: Index (193): 6011001: All groups; 6013001: 0 Food and live animals; 6013002: 1 Beverages and tobacco; 6013003: 2 Crude materials, inedible, except fuels; 6013004: 3 Mineral fuels, lubricants and related materials; 6013005: 4 Animal and vegetable oils, fats and waxes; 6013006: 5 Chemicals and related products, n.e.s.; 6013007: 6 Manufactured goods classified chiefly by material; 6013008: 7 Machinery and transport equipment; 6013009: 8 Miscellaneous manufactured articles; 6013010: 9 Commodities and transactions, n.e.s.; 6015001: 02 Dairy products and eggs; 6015002: 03 Fish, crustaceans, molluscs and aquatic invertebrates and preparations thereof; 6015003: 05 Vegetables, fruit and nuts ...
+     FREQ: Frequency (1): Q: Quarterly
+     UNIT_MEASURE: Unit of Measure (3): IN: Index Numbers; IP: Index Points; PCT: Percent
+   headline-looking series (Australia, seasonally adjusted or trend): 0
+
+-- flow PPI_FD: 293 rows, 133 series
+   dimensions:
+     MEASURE: Measure (5): 1: Index Number; 2: Percentage Change from Previous Period; 3: Percentage Change from Corresponding Quarter of Previous Year; 4: Points Contribution to Total Index; 5: Change in Contribution to Total Index
+     INDEX: Index (65): 014_016: Sheep, beef cattle and grain farming; and dairy cattle farming; 01X: Other agriculture; 111: Meat and Meat Product Manufacturing; 112: Seafood Processing; 113: Dairy Product Manufacturing; 114: Fruit and Vegetable Processing; 115: Oil and Fat Manufacturing; 116: Grain Mill and Cereal Product Manufacturing; 117: Bakery Product Manufacturing; 118: Sugar and Confectionery Manufacturing; 119: Other Food Product Manufacturing; 121: Beverage Manufacturing; 122: Cigarette and Tobacco Product Manufacturing; 131: Textile Manufacturing ...
+     SOURCE: Source (1): TOT: Total
+     DESTINATION: Destination (1): TOTXE: Total (excl. exports)
+     FREQ: Frequency (1): Q: Quarterly
+     UNIT_MEASURE: Unit of Measure (4): IN: Index Numbers; IP: Index Points; NA: Not Applicable; PCT: Percent
+   headline-looking series (Australia, seasonally adjusted or trend): 0
+
+-- flow ANA_EXP: 5658 rows, 570 series
+   dimensions:
+     MEASURE: Measure (10): C: Current prices; DCH: Implicit price deflators; FCH: Chain price indexes; PCT_DCH: Implicit price deflators - Percentage changes; PCT_FCH: Chain price indexes - Percentage Changes; PCT_RC: Current prices - Revisions to Percentage Changes; PCT_RCH: Chain Volume Measures - Revisions to Percentage Changes; PCT_VCH: Chain volume measures - Percentage changes; TCH: Contributions to Growth  - Chain volume measures; VCH: Chain volume measures
+     DATA_ITEM: Data Item (34): DFD: Domestic final demand; FCE: Final consumption expenditure; FCE_DEF: Final consumption expenditure - Defence; FCE_NDEF: Final consumption expenditure - Non-defence; GFC: Gross fixed capital formation; GFC_AAD: Gross fixed capital formation - Dwellings - Alterations and additions; GFC_ART: Gross fixed capital formation - Intellectual property products - Artistic originals; GFC_CBR: Gross fixed capital formation - Cultivated biological resources; GFC_CSW: Gross fixed capital formation - Intellectual property products - Computer software; GFC_DEF: Gross fixed capital formation - Defence; GFC_DWL: Gross fixed capital formation - Dwellings - Total; GFC_EQP: Gross fixed capital formation - Machinery and equipment - Total; GFC_IPP: Gross fixed capital formation - Intellectual property products; GFC_MEX: Gross fixed capital formation - Intellectual property products - Mineral and petroleum exploration ...
+     SECTOR: Sector (11): GEC: Public corporations - Commonwealth; GES: Public corporations; GES_SL: Public corporations - State and local; GGC: General government - National; GGS: General government; GGS_SL: General government - State and local; GNS: Public authorities; GSS: Public; PHS: Households; PSS: Private; SSS: All sectors
+     TSEST: Adjustment Type (3): 10: Original; 20: Seasonally Adjusted; 30: Trend
+     REGION: Region (1): AUS: Australia
+     FREQ: Frequency (1): Q: Quarterly
+     UNIT_MEASURE: Unit of Measure (5): AUD: Australian Dollars; IN: Index Numbers; IP: Index Points; NA: Not Applicable; PCT: Percent
+   headline-looking series (Australia, seasonally adjusted or trend): 407
+     PCT_VCH: Chain volume measures - Percentage changes | FCE: Final consumption expenditure | GGS: General government | 20: Seasonally Adjusted | AUS: Australia | Q: Quarterly | PCT: Percent
+     PCT_VCH: Chain volume measures - Percentage changes | GFC_NDW: Gross fixed capital formation - Dwellings - New and Used | PSS: Private | 20: Seasonally Adjusted | AUS: Australia | Q: Quarterly | PCT: Percent
+     C: Current prices | GFC: Gross fixed capital formation | GES_SL: Public corporations - State and local | 30: Trend | AUS: Australia | Q: Quarterly | AUD: Australian Dollars
+     C: Current prices | GFC: Gross fixed capital formation | PSS: Private | 30: Trend | AUS: Australia | Q: Quarterly | AUD: Australian Dollars
+     C: Current prices | GFC_UEQ: Gross fixed capital formation - Machinery and equipment - Net purchase of second hand assets | PSS: Private | 20: Seasonally Adjusted | AUS: Australia | Q: Quarterly | AUD: Australian Dollars
+     C: Current prices | SDE: Statistical discrepancy (E) | SSS: All sectors | 30: Trend | AUS: Australia | Q: Quarterly | AUD: Australian Dollars
+     PCT_RC: Current prices - Revisions to Percentage Changes | XGS: Exports of goods and services | SSS: All sectors | 20: Seasonally Adjusted | AUS: Australia | Q: Quarterly | AUD: Australian Dollars
+     PCT_DCH: Implicit price deflators - Percentage changes | GFC: Gross fixed capital formation | GGC: General government - National | 20: Seasonally Adjusted | AUS: Australia | Q: Quarterly | PCT: Percent
+     VCH: Chain volume measures | GFC: Gross fixed capital formation | GGS_SL: General government - State and local | 20: Seasonally Adjusted | AUS: Australia | Q: Quarterly | AUD: Australian Dollars
+     VCH: Chain volume measures | GFC_NDC: Gross fixed capital formation - Non-dwelling construction - Total | PSS: Private | 20: Seasonally Adjusted | AUS: Australia | Q: Quarterly | AUD: Australian Dollars
+     TCH: Contributions to Growth  - Chain volume measures | GFC_NNC: Gross fixed capital formation - Non-dwelling construction - New engineering construction | PSS: Private | 20: Seasonally Adjusted | AUS: Australia | Q: Quarterly | IP: Index Points
+     TCH: Contributions to Growth  - Chain volume measures | MGS: Imports of goods and services | SSS: All sectors | 20: Seasonally Adjusted | AUS: Australia | Q: Quarterly | IP: Index Points
+     PCT_VCH: Chain volume measures - Percentage changes | GFC: Gross fixed capital formation | GGC: General government - National | 30: Trend | AUS: Australia | Q: Quarterly | PCT: Percent
+     PCT_VCH: Chain volume measures - Percentage changes | GFC_CBR: Gross fixed capital formation - Cultivated biological resources | PSS: Private | 30: Trend | AUS: Australia | Q: Quarterly | PCT: Percent
+     PCT_VCH: Chain volume measures - Percentage changes | GFC_MEX: Gross fixed capital formation - Intellectual property products - Mineral and petroleum exploration | PSS: Private | 30: Trend | AUS: Australia | Q: Quarterly | PCT: Percent
+     C: Current prices | GFC: Gross fixed capital formation | GGS_SL: General government - State and local | 20: Seasonally Adjusted | AUS: Australia | Q: Quarterly | AUD: Australian Dollars
+     PCT_RC: Current prices - Revisions to Percentage Changes | IST: Changes in inventories | SSS: All sectors | 20: Seasonally Adjusted | AUS: Australia | Q: Quarterly | AUD: Australian Dollars
+     PCT_DCH: Implicit price deflators - Percentage changes | GFC: Gross fixed capital formation | SSS: All sectors | 20: Seasonally Adjusted | AUS: Australia | Q: Quarterly | PCT: Percent
+     VCH: Chain volume measures | GFC: Gross fixed capital formation | GES_SL: Public corporations - State and local | 30: Trend | AUS: Australia | Q: Quarterly | AUD: Australian Dollars
+     VCH: Chain volume measures | GFC_DEF: Gross fixed capital formation - Defence | GGC: General government - National | 20: Seasonally Adjusted | AUS: Australia | Q: Quarterly | AUD: Australian Dollars
+     PCT_RCH: Chain Volume Measures - Revisions to Percentage Changes | GFC_IPP: Gross fixed capital formation - Intellectual property products | PSS: Private | 20: Seasonally Adjusted | AUS: Australia | Q: Quarterly | PCT: Percent
+     PCT_RCH: Chain Volume Measures - Revisions to Percentage Changes | GFC_RET: Gross fixed capital formation - Ownership transfer costs | PSS: Private | 20: Seasonally Adjusted | AUS: Australia | Q: Quarterly | PCT: Percent
+     VCH: Chain volume measures | SDE: Statistical discrepancy (E) | SSS: All sectors | 30: Trend | AUS: Australia | Q: Quarterly | AUD: Australian Dollars
+     TCH: Contributions to Growth  - Chain volume measures | FCE: Final consumption expenditure | PHS: Households | 20: Seasonally Adjusted | AUS: Australia | Q: Quarterly | IP: Index Points
+     TCH: Contributions to Growth  - Chain volume measures | FCE_DEF: Final consumption expenditure - Defence | GGC: General government - National | 20: Seasonally Adjusted | AUS: Australia | Q: Quarterly | IP: Index Points
+     PCT_VCH: Chain volume measures - Percentage changes | GFC: Gross fixed capital formation | SSS: All sectors | 20: Seasonally Adjusted | AUS: Australia | Q: Quarterly | PCT: Percent
+     PCT_VCH: Chain volume measures - Percentage changes | GFC: Gross fixed capital formation | GGC: General government - National | 20: Seasonally Adjusted | AUS: Australia | Q: Quarterly | PCT: Percent
+     PCT_VCH: Chain volume measures - Percentage changes | GFC_NDEF: Gross fixed capital formation - Non-defence | GGC: General government - National | 30: Trend | AUS: Australia | Q: Quarterly | PCT: Percent
+     C: Current prices | GFC: Gross fixed capital formation | PSS: Private | 20: Seasonally Adjusted | AUS: Australia | Q: Quarterly | AUD: Australian Dollars
+     C: Current prices | XGS: Exports of goods and services | SSS: All sectors | 30: Trend | AUS: Australia | Q: Quarterly | AUD: Australian Dollars
+     PCT_DCH: Implicit price deflators - Percentage changes | FCE: Final consumption expenditure | GGS: General government | 20: Seasonally Adjusted | AUS: Australia | Q: Quarterly | PCT: Percent
+     DCH: Implicit price deflators | GFC: Gross fixed capital formation | PSS: Private | 20: Seasonally Adjusted | AUS: Australia | Q: Quarterly | IN: Index Numbers
+     PCT_DCH: Implicit price deflators - Percentage changes | GFC_MEX: Gross fixed capital formation - Intellectual property products - Mineral and petroleum exploration | PSS: Private | 20: Seasonally Adjusted | AUS: Australia | Q: Quarterly | PCT: Percent
+     VCH: Chain volume measures | GFC_RAD: Gross fixed capital formation - Intellectual property products - Research and development | PSS: Private | 20: Seasonally Adjusted | AUS: Australia | Q: Quarterly | AUD: Australian Dollars
+     TCH: Contributions to Growth  - Chain volume measures | GFC: Gross fixed capital formation | GES: Public corporations | 20: Seasonally Adjusted | AUS: Australia | Q: Quarterly | IP: Index Points
+     TCH: Contributions to Growth  - Chain volume measures | GFC_NEQ: Gross fixed capital formation - Machinery and equipment - New | PSS: Private | 20: Seasonally Adjusted | AUS: Australia | Q: Quarterly | IP: Index Points
+     TCH: Contributions to Growth  - Chain volume measures | GNE: Gross national expenditure | SSS: All sectors | 20: Seasonally Adjusted | AUS: Australia | Q: Quarterly | IP: Index Points
+     PCT_VCH: Chain volume measures - Percentage changes | FCE: Final consumption expenditure | GGC: General government - National | 20: Seasonally Adjusted | AUS: Australia | Q: Quarterly | PCT: Percent
+     PCT_VCH: Chain volume measures - Percentage changes | GFC_ART: Gross fixed capital formation - Intellectual property products - Artistic originals | PSS: Private | 30: Trend | AUS: Australia | Q: Quarterly | PCT: Percent
+     PCT_VCH: Chain volume measures - Percentage changes | GFC_DWL: Gross fixed capital formation - Dwellings - Total | PSS: Private | 20: Seasonally Adjusted | AUS: Australia | Q: Quarterly | PCT: Percent
+     C: Current prices | GFC_DEF: Gross fixed capital formation - Defence | GGC: General government - National | 20: Seasonally Adjusted | AUS: Australia | Q: Quarterly | AUD: Australian Dollars
+     PCT_RC: Current prices - Revisions to Percentage Changes | GFC_PBI: Gross fixed capital formation - Total private business investment | PSS: Private | 20: Seasonally Adjusted | AUS: Australia | Q: Quarterly | AUD: Australian Dollars
+     PCT_RC: Current prices - Revisions to Percentage Changes | SDE: Statistical discrepancy (E) | SSS: All sectors | 20: Seasonally Adjusted | AUS: Australia | Q: Quarterly | AUD: Australian Dollars
+     DCH: Implicit price deflators | FCE_NDEF: Final consumption expenditure - Non-defence | GGC: General government - National | 20: Seasonally Adjusted | AUS: Australia | Q: Quarterly | IN: Index Numbers
+     PCT_DCH: Implicit price deflators - Percentage changes | GFC_CBR: Gross fixed capital formation - Cultivated biological resources | PSS: Private | 20: Seasonally Adjusted | AUS: Australia | Q: Quarterly | PCT: Percent
+     DCH: Implicit price deflators | GFC_DEF: Gross fixed capital formation - Defence | GGC: General government - National | 20: Seasonally Adjusted | AUS: Australia | Q: Quarterly | IN: Index Numbers
+     VCH: Chain volume measures | GFC_NDC: Gross fixed capital formation - Non-dwelling construction - Total | PSS: Private | 30: Trend | AUS: Australia | Q: Quarterly | AUD: Australian Dollars
+     VCH: Chain volume measures | XGS: Exports of goods and services | SSS: All sectors | 30: Trend | AUS: Australia | Q: Quarterly | AUD: Australian Dollars
+     TCH: Contributions to Growth  - Chain volume measures | GFC: Gross fixed capital formation | GSS: Public | 20: Seasonally Adjusted | AUS: Australia | Q: Quarterly | IP: Index Points
+     PCT_VCH: Chain volume measures - Percentage changes | FCE: Final consumption expenditure | SSS: All sectors | 20: Seasonally Adjusted | AUS: Australia | Q: Quarterly | PCT: Percent
+     C: Current prices | FCE_NDEF: Final consumption expenditure - Non-defence | GGC: General government - National | 20: Seasonally Adjusted | AUS: Australia | Q: Quarterly | AUD: Australian Dollars
+     C: Current prices | GFC_DWL: Gross fixed capital formation - Dwellings - Total | PSS: Private | 30: Trend | AUS: Australia | Q: Quarterly | AUD: Australian Dollars
+     VCH: Chain volume measures | DFD: Domestic final demand | SSS: All sectors | 20: Seasonally Adjusted | AUS: Australia | Q: Quarterly | AUD: Australian Dollars
+     VCH: Chain volume measures | FCE: Final consumption expenditure | SSS: All sectors | 30: Trend | AUS: Australia | Q: Quarterly | AUD: Australian Dollars
+     PCT_RCH: Chain Volume Measures - Revisions to Percentage Changes | FCE: Final consumption expenditure | PHS: Households | 20: Seasonally Adjusted | AUS: Australia | Q: Quarterly | PCT: Percent
+     PCT_DCH: Implicit price deflators - Percentage changes | GFC: Gross fixed capital formation | GEC: Public corporations - Commonwealth | 20: Seasonally Adjusted | AUS: Australia | Q: Quarterly | PCT: Percent
+     VCH: Chain volume measures | GFC_UND: Gross fixed capital formation - Non-dwelling construction - Net purchase of second hand assets | PSS: Private | 20: Seasonally Adjusted | AUS: Australia | Q: Quarterly | AUD: Australian Dollars
+     TCH: Contributions to Growth  - Chain volume measures | GFC: Gross fixed capital formation | GEC: Public corporations - Commonwealth | 20: Seasonally Adjusted | AUS: Australia | Q: Quarterly | IP: Index Points
+     TCH: Contributions to Growth  - Chain volume measures | GFC: Gross fixed capital formation | GGS: General government | 20: Seasonally Adjusted | AUS: Australia | Q: Quarterly | IP: Index Points
+     TCH: Contributions to Growth  - Chain volume measures | GFC_EQP: Gross fixed capital formation - Machinery and equipment - Total | PSS: Private | 20: Seasonally Adjusted | AUS: Australia | Q: Quarterly | IP: Index Points
+     TCH: Contributions to Growth  - Chain volume measures | GFC_IPP: Gross fixed capital formation - Intellectual property products | PSS: Private | 20: Seasonally Adjusted | AUS: Australia | Q: Quarterly | IP: Index Points
+     PCT_VCH: Chain volume measures - Percentage changes | GFC_PBI: Gross fixed capital formation - Total private business investment | PSS: Private | 20: Seasonally Adjusted | AUS: Australia | Q: Quarterly | PCT: Percent
+     C: Current prices | GFC: Gross fixed capital formation | GGS_SL: General government - State and local | 30: Trend | AUS: Australia | Q: Quarterly | AUD: Australian Dollars
+     PCT_RC: Current prices - Revisions to Percentage Changes | GFC: Gross fixed capital formation | PSS: Private | 20: Seasonally Adjusted | AUS: Australia | Q: Quarterly | AUD: Australian Dollars
+     C: Current prices | GFC_UND: Gross fixed capital formation - Non-dwelling construction - Net purchase of second hand assets | PSS: Private | 20: Seasonally Adjusted | AUS: Australia | Q: Quarterly | AUD: Australian Dollars
+     C: Current prices | IST: Changes in inventories | SSS: All sectors | 30: Trend | AUS: Australia | Q: Quarterly | AUD: Australian Dollars
+     PCT_RCH: Chain Volume Measures - Revisions to Percentage Changes | DFD: Domestic final demand | SSS: All sectors | 20: Seasonally Adjusted | AUS: Australia | Q: Quarterly | PCT: Percent
+     VCH: Chain volume measures | FCE_NDEF: Final consumption expenditure - Non-defence | GGC: General government - National | 20: Seasonally Adjusted | AUS: Australia | Q: Quarterly | AUD: Australian Dollars
+     VCH: Chain volume measures | GFC: Gross fixed capital formation | GGS_SL: General government - State and local | 30: Trend | AUS: Australia | Q: Quarterly | AUD: Australian Dollars
+     VCH: Chain volume measures | GFC_RAD: Gross fixed capital formation - Intellectual property products - Research and development | PSS: Private | 30: Trend | AUS: Australia | Q: Quarterly | AUD: Australian Dollars
