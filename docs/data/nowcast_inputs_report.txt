@@ -73,6 +73,7 @@ generated 2026-11-30
    transformed range -16.86 to 21.33, mean 1.12, sd 6.86
    latest values: 2025Q4 9.13, 2026Q1 -6.38, 2026Q2 -5.86, 2026Q3 -16.86
    USABLE in a backtest and live
+   WATCH: latest value -16.86 is the LOWEST in the whole history (-2.6 sd); check it is a complete, unrevised period before relying on it
 
 == building_commenced
    identity: M3: Value of work commenced | AUS: Australia | CVM: Chain Volume Measures | TOT: Total Work | 9: Total Sectors | TOT: All Buildings | 20: Seasonally Adjusted | Q: Quarterly | AUD: Australian Dollars
@@ -102,7 +103,7 @@ generated 2026-11-30
    USABLE in a backtest and live
 
 == capex_expected_short
-   FAILED: Series spec matched 0 series (need exactly 1): []
+   FAILED: Series spec matched 0 series (need exactly 1): [] | series matching each term alone: {'M2: Short Term Expected Expenditure |': 138, '| CUR: Current Price |': 627, '| TOT: Total |': 346, '| TOT: Total, including Education and Health |': 204, '| 20: Seasonally Adjusted |': 177, '| AUS: Australia |': 636} | closest labels (5 of 6 terms): ['M1: Actual Expenditure | CUR: Current Price | TOT: Total | TOT: Total, including Education and Health | 20: Seasonally Adjusted | AUS: Australia | Q: Quarterly | AUD: Australian Dollars', 'M2: Short Term Expected Expenditure | CUR: Current Price | TOT: Total | TOT: Total, including Education and Health | 10: Original | AUS: Australia | Q: Quarterly | AUD: Australian Dollars']
 
 == yield_slope
    identity: FCMYGBAG10D | Australian Government 10 year bond MINUS FCMYGBAG2D | Australian Government 2 year bond
@@ -116,19 +117,19 @@ generated 2026-11-30
 == bill_cash_spread
    identity: FIRMMBAB90D | EOD 3-month BABs/NCDs MINUS FIRMMCRTD | Cash Rate Target
    source frequency M, transform level, publication lag 3 days (lag_verified: false)
-   raw history 2011-01 to 2026-11; transformed 191 obs (~64 quarters); latest is -1 days old
+   raw history 2011-01 to 2026-10; transformed 190 obs (~63 quarters); latest is 29 days old
    missing periods in the raw series: 0
-   transformed range -0.23 to 0.87, mean 0.13, sd 0.18
-   latest values: 2026-08 0.16, 2026-09 0.31, 2026-10 0.20, 2026-11 0.10
+   transformed range -0.23 to 0.87, mean 0.14, sd 0.18
+   latest values: 2026-07 0.13, 2026-08 0.16, 2026-09 0.31, 2026-10 0.20
    USABLE in a backtest and live
 
 == trade_weighted_index
    identity: FXRTWI | Trade-weighted Index May 1970 = 100
    source frequency M, transform dlog, publication lag 3 days (lag_verified: false)
-   raw history 2023-01 to 2026-11; transformed 46 obs (~15 quarters); latest is -1 days old
+   raw history 2023-01 to 2026-10; transformed 45 obs (~15 quarters); latest is 29 days old
    missing periods in the raw series: 0
-   transformed range -2.67 to 3.21, mean 0.04, sd 1.30
-   latest values: 2026-08 0.81, 2026-09 0.07, 2026-10 -1.50, 2026-11 -2.67
+   transformed range -2.62 to 3.21, mean 0.10, sd 1.24
+   latest values: 2026-07 -0.66, 2026-08 0.81, 2026-09 0.07, 2026-10 -1.50
    NOT USABLE: history under 40 quarters
 
 == commodity_prices_aud
@@ -149,3 +150,4 @@ generated 2026-11-30
    latest values: 2019-03 0.10, 2019-04 0.14, 2019-05 0.02, 2019-06 0.28
    NOT USABLE: STALE: latest observation is 2709 days old (limit 100); series appears discontinued or not updating
    TABLE DIAGNOSTIC for DLCACS: table's last row date 31/10/2026; this series' last non-empty value 30/06/2019 = 2938.6; table has 602 rows; column metadata {'Title': 'Credit; Total; Seasonally adjusted', 'Description': 'Credit; Total; Seasonally adjusted – Includes securitisations – For series breaks see Series Breaks', 'Frequency': 'Monthly', 'Units': '$ billion', 'Source': 'RBA', 'Publication date': '30-Nov-2026', 'Series ID': 'DLCACS'}
+   STILL-UPDATING series in this table mentioning 'credit' (15 shown): DLCANCFN = Narrow credit excluding financial businesses [$ billion] last 31/10/2026; DLCANCFS = Narrow credit excluding financial businesses; Seasonally adjusted [$ billion] last 31/10/2026; DLCACFN = Credit; Total excluding financial businesses [$ billion] last 31/10/2026; DLCACFS = Credit; Total excluding financial businesses; Seasonally adjusted [$ billion] last 31/10/2026; DLCACOHN = Credit; Owner-occupier housing [$ billion] last 31/10/2026; DLCACOHS = Credit; Owner-occupier housing; Seasonally adjusted [$ billion] last 31/10/2026; DLCACIHN = Credit; Investor housing [$ billion] last 31/10/2026; DLCACIHS = Credit; Investor housing; Seasonally adjusted [$ billion] last 31/10/2026; DLCACOPN = Credit; Other personal [$ billion] last 31/10/2026; DLCACOPS = Credit; Other personal; Seasonally adjusted [$ billion] last 31/10/2026; DLCACNFBN = Credit; Non-financial business [$ billion] last 31/10/2026; DLCACNFBS = Credit; Non-financial business; Seasonally adjusted [$ billion] last 31/10/2026; DLCACSFN = Credit; Total including select financial businesses [$ billion] last 31/10/2026; DLCACSFS = Credit; Total including select financial businesses; Seasonally adjusted [$ billion] last 31/10/2026; DLCACSFBN = Credit; Business including select financial businesses [$ billion] last 31/10/2026
