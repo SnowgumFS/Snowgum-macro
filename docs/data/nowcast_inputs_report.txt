@@ -1,6 +1,6 @@
 NOWCAST INPUT VALIDATION (discovery and data-quality report; nothing here feeds a model yet)
 generated 2026-11-30
-15 of 16 inputs usable
+17 of 18 inputs usable
 
 == household_spending
    identity: 7: Household spending | TOT: Total | CUR: Current Price | 20: Seasonally Adjusted | AUS: Australia | M: Monthly | AUD: Australian Dollars
@@ -74,7 +74,7 @@ generated 2026-11-30
    latest values: 2025Q4 9.13, 2026Q1 -6.38, 2026Q2 -5.86, 2026Q3 -16.86
    USABLE in a backtest and live
    WATCH: latest value -16.86 is the LOWEST in the whole history (-2.6 sd); check it is a complete, unrevised period before relying on it
-   NOTE: 2026Q3 fall reflects a federal budget tax-setting change (genuine, per Snowgum 2026-12-01; not independently verified)
+   NOTE: Policy context (verified, ATO page last updated 29 Jun 2026, QC 107304): announced in the 12 May 2026 Federal Budget and now law, negative gearing limited to new builds and the 50% CGT discount replaced by cost-base indexation with a 30% minimum tax rate, both from 1 Jul 2027; properties held at 7:30pm AEST 12 May 2026 are exempt from the negative gearing change. That the policy caused the 2026Q3 fall in commitments is NOT established by that page; treat as a plausible, unconfirmed driver.
 
 == building_commenced
    identity: M3: Value of work commenced | AUS: Australia | CVM: Chain Volume Measures | TOT: Total Work | 9: Total Sectors | TOT: All Buildings | 20: Seasonally Adjusted | Q: Quarterly | AUD: Australian Dollars
@@ -146,4 +146,22 @@ generated 2026-11-30
    missing periods in the raw series: 0
    transformed range -0.51 to 1.95, mean 0.55, sd 0.36
    latest values: 2026-07 0.72, 2026-08 0.28, 2026-09 0.50, 2026-10 0.69
+   USABLE in a backtest and live
+
+== nab_business_conditions_h3
+   identity: GICNBC | Business conditions
+   source frequency M, transform level, publication lag 20 days (lag_verified: false)
+   raw history 1997-03 to 2026-10; transformed 356 obs (~119 quarters); latest is 29 days old
+   missing periods in the raw series: 0
+   transformed range -41.20 to 32.10, mean 3.18, sd 9.06
+   latest values: 2026-07 0.50, 2026-08 -4.40, 2026-09 -4.20, 2026-10 -5.00
+   USABLE in a backtest and live
+
+== westpac_consumer_sentiment_h3
+   identity: GICWMICS | Consumer sentiment
+   source frequency M, transform level, publication lag 20 days (lag_verified: false)
+   raw history 2010-01 to 2026-11; transformed 203 obs (~68 quarters); latest is -1 days old
+   missing periods in the raw series: 0
+   transformed range 75.60 to 120.10, mean 97.06, sd 9.49
+   latest values: 2026-08 88.90, 2026-09 84.40, 2026-10 80.40, 2026-11 78.20
    USABLE in a backtest and live
