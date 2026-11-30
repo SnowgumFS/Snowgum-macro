@@ -81,3 +81,31 @@ def test_short_history_series_is_kept_but_earns_weight_slowly():
     # and before it has the minimum overlap it contributes nothing at all
     early = list(g.index[:50])
     assert "short_good" not in n._weights(g, X, early, min_obs={"short_good": 16}, min_oos={"short_good": 6})
+
+
+def test_weights_are_returned_and_sum_to_one():
+    g, panel, specs = make(); X = n.quarter_features(panel, specs, "prev")
+    point, w = n.nowcast_one(g, X, g.index[90])
+    assert abs(sum(w.values()) - 1) < 1e-9 and set(w) <= set(panel)
+    assert max(w["good1"], w["good2"]) > max(w["junk1"], w["junk2"])         # informative series carry the weight
+
+def test_live_nowcast_matches_named_horizon_when_the_dates_coincide():
+    g, panel, specs = make(); t = g.index[100]
+    today = n._end(t) + pd.Timedelta(days=60)                  # exactly the 'prev' as-of date
+    live = n.live_nowcast(g, panel, specs, t, today)
+    X = n.quarter_features(panel, specs, "prev")
+    assert live["point"] == pytest.approx(n.nowcast_one(g, X, t)[0])
+
+def test_live_nowcast_for_an_unpublished_quarter_uses_only_data_published_by_today():
+    g, panel, specs = make(quarters=122)                      # indicators run to Jun 2020; GDP published to 2019Q4
+    gp = g.iloc[:120]; t = g.index[120]                        # target 2020Q1
+    today = n._end(gp.index[-1]) + pd.Timedelta(days=65)       # 5 Mar 2020: January is out (31 Jan + 30d lag), March is not
+    a = n.live_nowcast(gp, panel, specs, t, today)
+    panel2 = {k: v.copy() for k, v in panel.items()}
+    for v in panel2.values(): v.loc[v.index >= pd.Period("2020-03", "M")] = 999.0
+    b = n.live_nowcast(gp, panel2, specs, t, today)
+    assert a is not None and a["point"] == pytest.approx(b["point"])
+    panel3 = {k: v.copy() for k, v in panel.items()}
+    for v in panel3.values(): v.loc[v.index == pd.Period("2020-01", "M")] = 999.0     # January IS published by today, so it must matter
+    c = n.live_nowcast(gp, panel3, specs, t, today)
+    assert c["point"] != pytest.approx(a["point"])
