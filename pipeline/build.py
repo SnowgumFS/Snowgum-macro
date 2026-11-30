@@ -35,8 +35,10 @@ def review_text(out, S, sh, inputs):
     e = out["sahm"]["episodes"]
     L.append(f"episodes used: GDP technical recessions {e['gdp_technical_recessions']}; unemployment surges {e['unemployment_surges']}; merged {e['merged']}")
     L.append("what each threshold would have done (standard definition): caught / missed / false alarms")
+    L.append("(alarms under 9 months old are PENDING: their outcome is not known yet, so they are not counted as false)")
     for r in out["sahm"]["threshold_table"]:
-        L.append(f"  {r['thr']:.2f}: {r['caught']} / {r['missed']} / {r['false_alarms']}   alarms at {', '.join(r['alarms']) or 'none'}")
+        pend = f"   PENDING: {', '.join(r['pending'])}" if r["pending"] else ""
+        L.append(f"  {r['thr']:.2f}: {r['caught']} / {r['missed']} / {r['false_alarms']}   alarms at {', '.join(r['alarms']) or 'none'}{pend}")
     s = out["sahm"]["sensitivity"]
     L.append(f"sensitivity only: best over other smoothing/lookback choices = {s['best_any_definition']}; leave-one-out caught {s['leave_one_out_detected']}")
     L.append("unemployment needed for next print(s) to reach each threshold (None = cannot):")
@@ -127,10 +129,10 @@ def run(cfg, ass):
     ons_g, ons_u = models.onsets_from_gdp(g), models.onsets_from_unemployment(u)
     union = models.merge_episodes(sorted(set(ons_g) | set(ons_u)), window=24)
     # Headline threshold: calibrated on the SAME definition the dashboard displays (3-month average vs 12-month low).
-    cal = models.calibrate(u, union, ks=(3,), lbs=(12,), include_current=inc)
+    cal = models.calibrate(u, union, ks=(3,), lbs=(12,), include_current=inc, end=u.index[-1])
     thr = cal["best"]["thr"]
     # Sensitivity only: other smoothing/lookback choices. Never mixed into the headline threshold.
-    sens = models.calibrate(u, union, include_current=inc)
+    sens = models.calibrate(u, union, include_current=inc, end=u.index[-1])
     ttab = models.threshold_table(u, union, include_current=inc)
     neg, rec, start = (g < 0).values, [], None
     for i, n in enumerate(neg):
