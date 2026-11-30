@@ -1,6 +1,7 @@
 """Manual discovery for the GDP nowcast. Lists (1) ABS dataflows by theme and (2) series in selected RBA tables.
 Writes docs/data/candidates.txt so a human can read it, then pick series. Nothing here feeds any model."""
-import pathlib, sys
+import io, pathlib, sys
+import pandas as pd
 from . import abs_api
 from .http import get
 import csv, io
@@ -50,5 +51,39 @@ def main(path="docs/data/candidates.txt"):
     p = pathlib.Path(path); p.parent.mkdir(parents=True, exist_ok=True)
     p.write_text("\n".join(out)); print("\n".join(out))
 
+# Pre-specified candidate pool (chosen for economic relevance to GDP, BEFORE any backtest is looked at).
+POOL = ["HSI_M", "RT", "ITGS", "BOP_GOODS", "BA_GCCSA", "BUILDING_ACTIVITY", "CWD", "JV", "LF_HOURS", "LABOUR_ACCT_Q",
+        "CAPEX", "QBIS", "ANA_SFD", "LEND_HOUSING", "LEND_BUSINESS", "LEND_PERSONAL", "RPPI", "CPI_M", "WPI",
+        "ITPI_EXP", "ITPI_IMP", "PPI_FD", "ANA_EXP"]
+KEEP = ("seasonally adjusted", "trend")
+
+def scan_flow(flow, start="2024"):
+    """Compact description of one flow: dimensions with their distinct values, and the headline-looking series
+    (Australia total, seasonally adjusted or trend) as full identity strings."""
+    _, raw = abs_api.fetch_csv(flow, "all", start=start)
+    df = pd.read_csv(io.BytesIO(raw), dtype=str)
+    skip = ("DATAFLOW", "DECIMALS", "UNIT_MULT", "BASE_PERIOD", "OBS_", "TIME_PERIOD")
+    dims = [c for c in df.columns if not c.upper().startswith(skip)]
+    ids = df[dims].fillna("").agg(" | ".join, axis=1).unique()
+    out = [f"-- flow {flow}: {len(df)} rows, {len(ids)} series", "   dimensions:"]
+    for d in dims:
+        vals = sorted(df[d].dropna().unique())
+        out.append(f"     {d} ({len(vals)}): " + "; ".join(vals[:14]) + (" ..." if len(vals) > 14 else ""))
+    head = [i for i in ids if any(k in i.lower() for k in KEEP) and ("| AUS" in i or "Australia" in i)]
+    out.append(f"   headline-looking series (Australia, seasonally adjusted or trend): {len(head)}")
+    out += [f"     {i}" for i in head[:70]]
+    return out
+
+def main_series(path="docs/data/candidate_series.txt", pool=POOL):
+    out = ["SERIES INSIDE THE SHORTLISTED ABS FLOWS (discovery only; nothing here is used by any model yet)", ""]
+    for flow in pool:
+        try:
+            out += scan_flow(flow)
+        except Exception as e:
+            out.append(f"-- flow {flow}: could not scan ({str(e)[:150]})")
+        out.append("")
+    p = pathlib.Path(path); p.parent.mkdir(parents=True, exist_ok=True)
+    p.write_text("\n".join(out)); print("\n".join(out))
+
 if __name__ == "__main__":
-    main()
+    main_series() if sys.argv[1:] == ["series"] else main()
