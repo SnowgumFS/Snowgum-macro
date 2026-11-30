@@ -8,79 +8,117 @@ Design rules (they follow from 'no overfitting, stand up to review'):
     Diebold-Mariano test (Harvey-Leybourne-Newbold small-sample correction), not by in-sample R-squared.
   * Known limitation, reported with every result: this version evaluates on final-vintage data. Revisions are not
     replayed until the vintage archive is long enough.
-Horizon is defined by k = months of the target quarter already observed (0 to 3):
-  prev: k=3 (quarter over, ABS not yet published), now: k=1 or 2 (quarter under way), next: k=0 (quarter not started).
+Horizons are defined by an as-of date (see ASOF) and by each input's PUBLICATION LAG, so a backtest only sees
+  what had actually been released on that date. Lags are conservative estimates until checked against the ABS
+  release calendar and the archived vintages (flagged lag_verified: false in the config).
 """
 import numpy as np
 import pandas as pd
 from math import sqrt
 from scipy import stats
 
-HORIZONS = {"prev": 3, "now": 2, "next": 0}
+# As-of date of each horizon, in days relative to the END of the target quarter:
+#   prev: 60 days after quarter end (shortly before the ABS publishes GDP)
+#   now:  16 days before quarter end (about 75 days into the target quarter)
+#   next: 107 days before quarter end (about 75 days into the quarter before the target)
+ASOF = {"prev": 60, "now": -16, "next": -107}
 
-def quarter_features(M, k):
-    """Quarterly features from a monthly panel. Quarter q uses the average of the first k months of q
-    (k=1..3), or, when k=0, the average of the preceding quarter (the latest complete information).
-    A quarter is NaN for an indicator unless every month it needs is present, so nothing is imputed."""
-    out = {}
-    q0, q1 = M.index[0].asfreq("Q"), M.index[-1].asfreq("Q") + 1
-    for q in pd.period_range(q0, q1, freq="Q"):
-        src = q - 1 if k == 0 else q
-        months = pd.period_range(src.asfreq("M", "start"), periods=3 if k == 0 else k, freq="M")
-        if months[-1] > M.index[-1] or months[0] < M.index[0]:
-            continue
-        out[q] = M.loc[months].mean(skipna=False)
-    return pd.DataFrame(out).T
+def _end(p):
+    return p.end_time.normalize()
+
+def _available(spec, q, asof):
+    """Months (monthly series) or the quarter itself (quarterly series) of quarter q already published at `asof`."""
+    lag = pd.Timedelta(days=spec["lag_days"])
+    if spec["freq"] == "Q":
+        return [q] if _end(q) + lag <= asof else []
+    ms = pd.period_range(q.asfreq("M", "start"), periods=3, freq="M")
+    return [m for m in ms if _end(m) + lag <= asof]
+
+def reference_shift(spec, horizon):
+    """How many quarters back the series' reference quarter sits: 0 if the series already has data for the horizon's
+    reference quarter, otherwise the smallest number of quarters back at which it does. Decided from the publication
+    lag alone, on a fixed calendar, so the definition is identical for every historical quarter."""
+    t = pd.Period("2010Q1", "Q"); asof = _end(t) + pd.Timedelta(days=ASOF[horizon])
+    ref = t - (1 if horizon == "next" else 0)
+    for shift in range(0, 8):
+        if _available(spec, ref - shift, asof):
+            return shift
+    return 8
+
+def quarter_features(panel, specs, horizon):
+    """Quarterly feature table for one horizon. For target quarter t the as-of date is end(t) + ASOF[horizon].
+    Each indicator contributes the average of the months of its reference quarter that were already PUBLISHED by
+    then (publication lag = specs[name]['lag_days']). Nothing is imputed: no data means no feature."""
+    cols = {}
+    qs = None
+    for name, s in panel.items():
+        spec = specs[name]; shift = reference_shift(spec, horizon)
+        first = s.index[0].asfreq("Q"); last = s.index[-1].asfreq("Q")
+        idx = pd.period_range(first, last + 2, freq="Q")
+        vals = {}
+        for t in idx:
+            asof = _end(t) + pd.Timedelta(days=ASOF[horizon])
+            r = t - (1 if horizon == "next" else 0) - shift
+            avail = _available(spec, r, asof)
+            if avail and all(m in s.index for m in avail):
+                vals[t] = float(np.mean([s[m] for m in avail]))
+        cols[name] = pd.Series(vals, dtype=float)
+    return pd.DataFrame(cols)
 
 def _ols(x, y):
     X = np.column_stack([np.ones(len(x)), x]); b, *_ = np.linalg.lstsq(X, y, rcond=None); return b
 
-def _bridge_forecasts(g, X, t, train_q):
-    """One-variable bridge regressions fitted on train_q, predicting quarter t. Returns {indicator: forecast}."""
+def _bridge_forecasts(g, X, t, train_q, min_obs=None):
+    """One-variable bridge regressions fitted on train_q, predicting quarter t. Returns {indicator: forecast}.
+    min_obs: per-indicator minimum number of overlapping quarters (default 24)."""
     out = {}
     for c in X.columns:
         d = pd.concat([g.reindex(train_q), X[c].reindex(train_q)], axis=1).dropna()
-        if len(d) < 24 or t not in X.index or np.isnan(X.at[t, c]):
+        if len(d) < (min_obs or {}).get(c, 24) or t not in X.index or np.isnan(X.at[t, c]):
             continue
         b = _ols(d.iloc[:, 1].values, d.iloc[:, 0].values)
         out[c] = b[0] + b[1] * X.at[t, c]
     return out
 
-def _weights(g, X, train_q, window=20, min_obs=8):
-    """Inverse-MSE weights from recursive pseudo-forecasts WITHIN the training sample only."""
+def _weights(g, X, train_q, window=20, min_oos=None, shrink_k=10, min_obs=None):
+    """Inverse-MSE weights from recursive pseudo-forecasts WITHIN the training sample only.
+    A series with a short track record is not excluded, but its weight is scaled by n/(n+shrink_k), n being the
+    number of out-of-sample quarters it has been scored on, so it earns influence as the evidence builds."""
     errs = {c: [] for c in X.columns}
     for t in train_q[-window:]:
         past = [q for q in train_q if q < t]
-        for c, f in _bridge_forecasts(g, X, t, past).items():
+        for c, f in _bridge_forecasts(g, X, t, past, min_obs).items():
             if t in g.index and not np.isnan(g.at[t]):
                 errs[c].append((g.at[t] - f) ** 2)
-    mse = {c: np.mean(e) for c, e in errs.items() if len(e) >= min_obs}
+    mse = {c: (np.mean(e), len(e)) for c, e in errs.items() if len(e) >= (min_oos or {}).get(c, 8)}
     if not mse:
         return {}
-    w = {c: 1.0 / v for c, v in mse.items()}; s = sum(w.values())
+    w = {c: (1.0 / m) * n / (n + shrink_k) for c, (m, n) in mse.items()}; s = sum(w.values())
     return {c: v / s for c, v in w.items()}
 
-def nowcast_one(g, X, t, min_train=40):
-    """Forecast of quarter t using only quarters before t. Returns (point, sd_of_recent_errors, n_indicators) or None."""
+def nowcast_one(g, X, t, min_train=40, min_obs=None, min_oos=None):
+    """Forecast of quarter t using only quarters before t. Returns (point, n_indicators) or None."""
     train_q = [q for q in g.dropna().index if q < t]
     if len(train_q) < min_train:
         return None
-    w = _weights(g, X, train_q)
-    f = _bridge_forecasts(g, X, t, train_q)
+    w = _weights(g, X, train_q, min_oos=min_oos, min_obs=min_obs)
+    f = _bridge_forecasts(g, X, t, train_q, min_obs)
     use = {c: w[c] for c in f if c in w}
     if not use:
         return None
     s = sum(use.values())
     return sum(f[c] * v / s for c, v in use.items()), len(use)
 
-def backtest(g, M, horizon, start=None, min_train=40):
+def backtest(g, panel, specs, horizon, start=None, min_train=40):
     """Expanding-window pseudo-real-time forecasts for one horizon. Returns a DataFrame of actual, model, benchmark."""
-    X = quarter_features(M, HORIZONS[horizon])
+    X = quarter_features(panel, specs, horizon)
+    min_obs = {k: v["min_quarters"] for k, v in specs.items() if "min_quarters" in v}
+    min_oos = {k: v["min_oos"] for k, v in specs.items() if "min_oos" in v}
     rows = []
     for t in g.dropna().index:
         if start is not None and t < start:
             continue
-        r = nowcast_one(g, X, t, min_train)
+        r = nowcast_one(g, X, t, min_train, min_obs, min_oos)
         if r is None:
             continue
         bench = g.loc[[q for q in g.dropna().index if q < t]].mean()
