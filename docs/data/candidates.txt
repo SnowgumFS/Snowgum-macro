@@ -1,0 +1,260 @@
+CANDIDATE SOURCES FOR THE GDP NOWCAST (discovery only; nothing here is used by any model yet)
+
+ABS dataflows available: 1228
+
+== ABS: household spending / retail (4 flows)
+   COVID_HS = Household Impacts of COVID-19 Survey, Household Spending
+   HSI_M = Monthly Household Spending Indicator
+   HSI_Q = Quarterly Household Spending Indicator
+   RT = Retail Trade
+
+== ABS: trade (7 flows)
+   ITGS = International Trade in Goods
+   MERCH_EXP = Merchandise Exports by Commodity (SITC), Country and State
+   MERCH_IMP = Merchandise Imports by Commodity (SITC), Country and State
+   TRADE_SERV_CNTRY_CY = International Trade in Services by Classification (EBOPS) and Country, Calendar Year
+   TRADE_SERV_CNTRY_FY = International Trade in Services by Classification (EBOPS) and Country, Financial Year
+   TRADE_SERV_STATE_CY = International Trade in Services by Classification (EBOPS) and State, Calendar Year
+   TRADE_SERV_STATE_FY = International Trade in Services by Classification (EBOPS) and State, Financial Year
+
+== ABS: building and construction (18 flows)
+   BA_GCCSA = Building Approvals by Greater Capital Cities Statistical Area (GCCSA) and above
+   BA_LGA2018 = Building Approvals by Local Government Area (LGA 2018)
+   BA_LGA2019 = Building Approvals by Local Government Area (LGA 2019)
+   BA_LGA2020 = Building Approvals by Local Government Area (LGA 2020)
+   BA_LGA2021 = Building Approvals by Local Government Area (LGA 2021)
+   BA_LGA2022 = Building Approvals by Local Government Area (LGA 2022)
+   BA_LGA2023 = Building Approvals by Local Government Area (LGA 2023)
+   BA_LGA2024 = Building Approvals by Local Government Area (LGA 2024)
+   BA_LGA2025 = Building Approvals by Local Government Area (LGA 2025)
+   BA_LGA2026 = Building Approvals by Local Government Area (LGA 2026)
+   BA_SA2 = Building Approvals by SA2 and above, from July 2021 onwards
+   BA_SA2_201116 = Building Approvals by SA2 and above, July 2011 to June 2016
+   BA_SA2_2016-21 = Building Approvals by SA2 and above, 2016 to 2021
+   BUILDING_ACTIVITY = Building Activity
+   CWD = Construction Work Done, Preliminary
+   EWD = Engineering Construction Work Done, Preliminary
+   RES_DWELL = Residential Dwellings: Unstratified Medians and Transfer Counts by Dwelling Type, GCCSA and Rest of State
+   RES_DWELL_ST = Residential Dwellings: Values, Mean Price and Number by State and Territories
+
+== ABS: labour (12 flows)
+   ABS_ACLD_LFSTATUS = Australian Census Longitudinal Dataset (ACLD): Labour force status, 2006-2011
+   ABS_LABOUR_ACCT = Labour Account Australia, Annual Balanced: Subdivision, Division and Total All Industries
+   ABS_LABOUR_ACCT_UNBAL = Labour Account Australia, Annual Unbalanced: Total All Industries
+   JV = Job Vacancies
+   LABOUR_ACCT_Q = Labour Account Australia, Final Quarterly Balanced: Subdivision, Division and Total All Industries
+   LF = Labour Force
+   LF_AGES = Labour Force: Age Groups
+   LF_EDU = Labour Force Educational Attendance
+   LF_HOURS = Labour Force: Hours worked by sector
+   LF_STAT_EMP = Labour Force: Status in employment of main job and Sex
+   LF_UNDER = Labour force - underemployment and underutilisation
+   LF_WEEKLY_HOURS = Labour Force: Employed persons by Hours worked in all jobs and Sex
+
+== ABS: business and investment (3 flows)
+   CAPEX = Private New Capital Expenditure and Expected Expenditure
+   CAPEX_EST = Private New Capital Expenditure and Expected Expenditure, Financial Year Estimates
+   QBIS = Business Indicators
+
+== ABS: prices and wages (9 flows)
+   CPI = Consumer Price Index (CPI)
+   CPI_M = Monthly Consumer Price Index (CPI) indicator
+   CPI_Q = Consumer Price Index (CPI) Quarterly
+   CPI_WEIGHTS = Consumer Price Index (CPI) Weights
+   ITPI_EXP = Export Price Index
+   ITPI_IMP = Import Price Index
+   PPI = Producer Price Indexes by Industry
+   PPI_FD = Producer Price Indexes, Final Demand
+   WPI = Wage Price Index
+
+== ABS: credit and housing (4 flows)
+   LEND_BUSINESS = Lending Indicators Business Finance
+   LEND_HOUSING = Lending Indicators Housing Finance
+   LEND_PERSONAL = Lending Indicators Personal Finance
+   RPPI = Residential Property Price Index
+
+== ABS: activity and other (12 flows)
+   AG_BROADACRE = Australian Agriculture: Broadacre Crops
+   AG_HORTICULTURE = Australian Agriculture: Horticulture
+   ANA_AGG = Australian National Accounts Key Aggregates
+   ANA_EXP = Australian National Accounts - Expenditure on Gross Domestic Product (GDP (E))
+   ANA_INC = Australian National Accounts - Income from Gross Domestic Product (GDP (I))
+   ANA_IND_GVA = Australian National Accounts - Production of Gross Domestic Product (GDP (P))
+   ANA_SFD = Australian National Accounts - State Final Demand
+   BOP = Balance of Payments
+   BOP_FACTOR = Balance of Payments and International Investment Position: Combined seasonal adjustment factors
+   BOP_GOODS = Balance of Payments: Goods Exports and Imports
+   BOP_STATE = Balance of Payments by State
+   COVID_HI = Household Impacts of COVID-19 Survey, Household Income
+
+== RBA statistical tables (series ID = title [frequency])
+-- f1: interest rates  https://www.rba.gov.au/statistics/tables/csv/f1-data.csv  (17 series)
+   FIRMMCRTD = Cash Rate Target [Daily]
+   FIRMMCCRT = Change in the Cash Rate Target [as announced]
+   FIRMMCRID = Interbank Overnight Cash Rate [Daily]
+   FIRMMCRIH = Highest Interbank Overnight Cash Rate [Daily]
+   FIRMMCRIL = Lowest Interbank Overnight Cash Rate [Daily]
+   FIRMMCRIV = Volume of Cash Market Transactions [Daily]
+   FIRMMCRIN = Number of Cash Market Transactions [Daily]
+   FIRMMCTRI = Total Return Index [Daily]
+   FIRMMBAB30D = EOD 1-month BABs/NCDs [Daily]
+   FIRMMBAB90D = EOD 3-month BABs/NCDs [Daily]
+   FIRMMBAB180D = EOD 6-month BABs/NCDs [Daily]
+   FIRMMOIS1D = 1-month OIS [Daily]
+   FIRMMOIS3D = 3-month OIS [Daily]
+   FIRMMOIS6D = 6-month OIS [Daily]
+   FIRMMTN1D = 1-month Treasury Note [Daily]
+   FIRMMTN3D = 3- month Treasury Note [Daily]
+   FIRMMTN6D = 6- month Treasury Note [Daily]
+
+-- f2: capital market yields, government bonds  https://www.rba.gov.au/statistics/tables/csv/f2-data.csv  (5 series)
+   FCMYGBAG2D = Australian Government 2 year bond [Daily]
+   FCMYGBAG3D = Australian Government 3 year bond [Daily]
+   FCMYGBAG5D = Australian Government 5 year bond [Daily]
+   FCMYGBAG10D = Australian Government 10 year bond [Daily]
+   FCMYGBAGID = Australian Government Indexed Bond [Daily]
+
+-- f3: capital market yields, other  https://www.rba.gov.au/statistics/tables/csv/f3-data.csv  (26 series)
+   FNFTA3M = Non-financial corporate A-rated bonds – Effective tenor – 3 year target tenor [Monthly]
+   FNFYA3M = Non-financial corporate A-rated bonds – Yield – 3 year target tenor [Monthly]
+   FNFTA5M = Non-financial corporate A-rated bonds – Effective tenor – 5 year target tenor [Monthly]
+   FNFYA5M = Non-financial corporate A-rated bonds – Yield – 5 year target tenor [Monthly]
+   FNFTA7M = Non-financial corporate A-rated bonds – Effective tenor – 7 year target tenor [Monthly]
+   FNFYA7M = Non-financial corporate A-rated bonds – Yield – 7 year target tenor [Monthly]
+   FNFTA10M = Non-financial corporate A-rated bonds – Effective tenor – 10 year target tenor [Monthly]
+   FNFYA10M = Non-financial corporate A-rated bonds – Yield – 10 year target tenor [Monthly]
+   FNFNA3M = Non-financial corporate A-rated bonds – Number of bonds – 1–4 years [Monthly]
+   FNFNA5M = Non-financial corporate A-rated bonds – Number of bonds – 4–6 years [Monthly]
+   FNFNA7M = Non-financial corporate A-rated bonds – Number of bonds – 6–8 years [Monthly]
+   FNFNA10M = Non-financial corporate A-rated bonds – Number of bonds – 8–12 years [Monthly]
+   FNFNA12M = Non-financial corporate A-rated bonds – Number of bonds – >12 years [Monthly]
+   FNFTBBB3M = Non-financial corporate BBB-rated bonds – Effective tenor – 3 year target tenor [Monthly]
+   FNFYBBB3M = Non-financial corporate BBB-rated bonds – Yield – 3 year target tenor [Monthly]
+   FNFTBBB5M = Non-financial corporate BBB-rated bonds – Effective tenor – 5 year target tenor [Monthly]
+   FNFYBBB5M = Non-financial corporate BBB-rated bonds – Yield – 5 year target tenor [Monthly]
+   FNFTBBB7M = Non-financial corporate BBB-rated bonds – Effective tenor – 7 year target tenor [Monthly]
+   FNFYBBB7M = Non-financial corporate BBB-rated bonds – Yield – 7 year target tenor [Monthly]
+   FNFTBBB10M = Non-financial corporate BBB-rated bonds – Effective tenor – 10 year target tenor [Monthly]
+   FNFYBBB10M = Non-financial corporate BBB-rated bonds – Yield – 10 year target tenor [Monthly]
+   FNFNBBB3M = Non-financial corporate BBB-rated bonds – Number of bonds – 1–4 years [Monthly]
+   FNFNBBB5M = Non-financial corporate BBB-rated bonds – Number of bonds – 4–6 years [Monthly]
+   FNFNBBB7M = Non-financial corporate BBB-rated bonds – Number of bonds – 6–8 years [Monthly]
+   FNFNBBB10M = Non-financial corporate BBB-rated bonds – Number of bonds – 8–12 years [Monthly]
+   FNFNBBB12M = Non-financial corporate BBB-rated bonds – Number of bonds – >12 years [Monthly]
+
+-- f11.1: exchange rates  https://www.rba.gov.au/statistics/tables/csv/f11.1-data.csv  (23 series)
+   FXRUSD = A$1=USD [Daily]
+   FXRTWI = Trade-weighted Index May 1970 = 100 [Daily]
+   FXRCR = A$1=CNY [Daily]
+   FXRJY = A$1=JPY [Daily]
+   FXREUR = A$1=EUR [Daily]
+   FXRSKW = A$1=KRW [Daily]
+   FXRUKPS = A$1=GBP [Daily]
+   FXRSD = A$1=SGD [Daily]
+   FXRIRE = A$1=INR [Daily]
+   FXRTB = A$1=THB [Daily]
+   FXRNZD = A$1=NZD [Daily]
+   FXRNTD = A$1=TWD [Daily]
+   FXRMR = A$1=MYR [Daily]
+   FXRIR = A$1=IDR [Daily]
+   FXRVD = A$1=VND [Daily]
+   FXRUAED = A$1=AED [Daily]
+   FXRPNGK = A$1=PGK [Daily]
+   FXRHKD = A$1=HKD [Daily]
+   FXRCD = A$1=CAD [Daily]
+   FXRSARD = A$1=ZAR [Daily]
+   FXRSF = A$1=CHF [Daily]
+   FXRPHP = A$1=PHP [Daily]
+   FXRSDR = A$1=SDR [Daily]
+
+-- d1: credit and money aggregates  https://www.rba.gov.au/statistics/tables/csv/d1-data.csv  (24 series)
+   DGFACHM = Credit; Housing; Monthly growth [Monthly]
+   DGFACH12 = Credit; Housing; 12-month ended growth [Monthly]
+   DGFACOHM = Credit; Owner-occupier housing; Monthly growth [Monthly]
+   DGFACOH12 = Credit; Owner-occupier housing; 12-month ended growth [Monthly]
+   DGFACIHM = Credit; Investor housing; Monthly growth [Monthly]
+   DGFACIH12 = Credit; Investor housing; 12-month ended growth [Monthly]
+   DGFACOPM = Credit; Other personal; Monthly growth [Monthly]
+   DGFACOP12 = Credit; Other personal; 12-month ended growth [Monthly]
+   DGFACBNFM = Credit; Non-financial Business; Monthly growth [Monthly]
+   DGFACBNF12 = Credit; Non-financial Business; 12-month ended growth [Monthly]
+   DGFACBM = Credit; Business; Monthly growth [Monthly]
+   DGFACB12 = Credit; Business; 12-month ended growth [Monthly]
+   DGFACBNWM = Credit; Business including select financial businesses; Monthly growth [Monthly]
+   DGFACBNW12 = Credit; Business including select financial businesses; 12-month ended growth [Monthly]
+   DGFACNFM = Credit; Total excluding financial businesses; Monthly growth [Monthly]
+   DGFACNF12 = Credit; Total excluding financial businesses; 12-month ended growth [Monthly]
+   DGFACM = Credit; Total; Monthly growth [Monthly]
+   DGFAC12 = Credit; Total; 12-month ended growth [Monthly]
+   DGFACNWM = Credit; Total including select financial businesses; Monthly growth [Monthly]
+   DGFACNW12 = Credit; Total including select financial businesses; 12-month ended growth [Monthly]
+   DGFAM3M = M3; Monthly growth [Monthly]
+   DGFAM312 = M3; 12-month ended growth [Monthly]
+   DGFABMM = Broad money; Monthly growth [Monthly]
+   DGFABM12 = Broad money; 12-month ended growth [Monthly]
+
+-- d2: lending and credit aggregates  https://www.rba.gov.au/statistics/tables/csv/d2-data.csv  (32 series)
+   DLCALAFB = Loans and advances excluding financial businesses; Banks [Monthly]
+   DLCALAB = Loans and advances; Banks [Monthly]
+   DLCALAFNBFI = Loans and advances excluding financial businesses; NBFIs [Monthly]
+   DLCALANBFI = Loans and advances; NBFIs [Monthly]
+   DLCALAFAFI = Loans and advances excluding financial businesses; AFIs [Monthly]
+   DLCALAAFI = Loans and advances; AFIs [Monthly]
+   DLCANFBOI = Bills on issue to non-financial businesses [Monthly]
+   DLCABOI = Bills on issue [Monthly]
+   DLCANCFN = Narrow credit excluding financial businesses [Monthly]
+   DLCANCFS = Narrow credit excluding financial businesses; Seasonally adjusted [Monthly]
+   DLCANCN = Narrow credit [Monthly]
+   DLCANCS = Narrow credit; Seasonally adjusted [Monthly]
+   DLCACFN = Credit; Total excluding financial businesses [Monthly]
+   DLCACFS = Credit; Total excluding financial businesses; Seasonally adjusted [Monthly]
+   DLCACN = Credit; Total [Monthly]
+   DLCACS = Credit; Total; Seasonally adjusted [Monthly]
+   DLCACOHN = Credit; Owner-occupier housing [Monthly]
+   DLCACOHS = Credit; Owner-occupier housing; Seasonally adjusted [Monthly]
+   DLCACIHN = Credit; Investor housing [Monthly]
+   DLCACIHS = Credit; Investor housing; Seasonally adjusted [Monthly]
+   DLCACOPN = Credit; Other personal [Monthly]
+   DLCACOPS = Credit; Other personal; Seasonally adjusted [Monthly]
+   DLCACNFBN = Credit; Non-financial business [Monthly]
+   DLCACNFBS = Credit; Non-financial business; Seasonally adjusted [Monthly]
+   DLCACBN = Credit; Business [Monthly]
+   DLCACBS = Credit; Business; Seasonally adjusted [Monthly]
+   DLCALGAFI = Lending to the government sector by AFIs [Monthly]
+   DLCANS = Net switching of housing loan purpose [Monthly]
+   DLCACSFN = Credit; Total including select financial businesses [Monthly]
+   DLCACSFS = Credit; Total including select financial businesses; Seasonally adjusted [Monthly]
+   DLCACSFBN = Credit; Business including select financial businesses [Monthly]
+   DLCACSFBS = Credit; Business including select financial businesses; Seasonally adjusted [Monthly]
+
+-- g3: inflation expectations  https://www.rba.gov.au/statistics/tables/csv/g3-data.csv  (7 series)
+   GCONEXP = Consumer inflation expectations – 1-year ahead [Quarterly]
+   GBUSEXP = Business inflation expectations – 3-months ahead [Quarterly]
+   GUNIEXPY = Union officials' inflation expectations – 1-year ahead [Quarterly]
+   GUNIEXPYY = Union officials' inflation expectations – 2-year ahead [Quarterly]
+   GMAREXPY = Market economists' inflation expectations – 1-year ahead [Quarterly]
+   GMAREXPYY = Market economists' inflation expectations – 2-year ahead [Quarterly]
+   GBONYLD = Break-even 10-year inflation rate [Quarterly]
+
+-- i2: commodity prices  https://www.rba.gov.au/statistics/tables/csv/i2-data.csv  (21 series)
+   GRCPAIAD = Commodity prices – A$ [Monthly]
+   GRCPAISDR = Commodity prices – SDR [Monthly]
+   GRCPAIUSD = Commodity prices – US$ [Monthly]
+   GRCPRCAD = Rural commodity prices – A$ [Monthly]
+   GRCPRCSDR = Rural commodity prices – SDR [Monthly]
+   GRCPRCUSD = Rural commodity prices – US$ [Monthly]
+   GRCPNRAD = Non-rural commodity prices – A$ [Monthly]
+   GRCPNRSDR = Non-rural commodity prices – SDR [Monthly]
+   GRCPNRUSD = Non-rural commodity prices – US$ [Monthly]
+   GRCPBMAD = Base metals prices – A$ [Monthly]
+   GRCPBMSDR = Base metals prices – SDR [Monthly]
+   GRCPBMUSD = Base metals prices – US$ [Monthly]
+   GRCPBCAD = Bulk commodities prices – A$ [Monthly]
+   GRCPBCSDR = Bulk commodities prices – SDR [Monthly]
+   GRCPBCUSD = Bulk commodities prices – US$ [Monthly]
+   GRCPAISAD = Commodity prices (with bulk commodities spot prices) – A$ [Monthly]
+   GRCPAISSDR = Commodity prices (with bulk commodities spot prices) – SDR [Monthly]
+   GRCPAISUSD = Commodity prices (with bulk commodities spot prices) – US$ [Monthly]
+   GRCPBCSAD = Bulk commodities spot prices – A$ [Monthly]
+   GRCPBCSSDR = Bulk commodities spot prices – SDR [Monthly]
+   GRCPBCSUSD = Bulk commodities spot prices – US$ [Monthly]
