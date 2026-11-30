@@ -77,6 +77,21 @@ def test_freshness_limits_survive_the_gap_before_each_release():
     assert cfg["unemployment_rate"]["max_age_days"] >= 49   # Oct-31 to ~Dec 18
     assert cfg["trimmed_mean_annual"]["max_age_days"] >= 66 # Oct-31 to ~Jan 5 (holiday-delayed)
 
+def test_configured_cpi_spec_ignores_revised_flags():
+    # Real labels from the CPI flow, including the observation-status flag that split one series in two on 30 Nov 2026.
+    hdr = ("DATAFLOW,MEASURE: Measure,INDEX: Index,TSEST: Adjustment Type,REGION: Region,FREQ: Frequency,"
+           "UNIT_MEASURE: Unit of Measure,DECIMALS: Decimals,BASE_PERIOD: Reference Base Period,TIME_PERIOD,OBS_VALUE,OBS_STATUS: Observation Status\n")
+    meas = "3: Percentage change from previous year"
+    base = "PCT: Percent,,25: Sep 2025 = 100.0"
+    rows = [f"ABS:CPI(2.0.0),{meas},999902: Trimmed Mean,20: Seasonally Adjusted,50: Australia,M: Monthly,{base},2026-08,3.6,",
+            f"ABS:CPI(2.0.0),{meas},999902: Trimmed Mean,20: Seasonally Adjusted,50: Australia,M: Monthly,{base},2026-09,3.6,r: revised",
+            f"ABS:CPI(2.0.0),{meas},999902: Trimmed Mean,20: Seasonally Adjusted,50: Australia,M: Monthly,{base},2026-10,3.8,",
+            f"ABS:CPI(2.0.0),2: Percentage change from previous period,999902: Trimmed Mean,20: Seasonally Adjusted,50: Australia,M: Monthly,{base},2026-10,0.3,",
+            f"ABS:CPI(2.0.0),{meas},999902: Trimmed Mean,30: Trend,50: Australia,M: Monthly,{base},2026-10,3.7,"]
+    spec = yaml.safe_load(open("config/series.yaml"))["abs"]["trimmed_mean_annual"]
+    s, ident = abs_api.select_series((hdr + "\n".join(rows) + "\n").encode(), spec["match"], spec["exclude"], spec["freq"])
+    assert list(s.values) == [3.6, 3.6, 3.8] and s.index.is_unique and "revised" not in ident
+
 def test_revision_check():
     a = pd.Series([4.0, 4.1], index=["x", "y"]); b = pd.Series([4.0, 5.5], index=["x", "y"])
     assert not verify.check_revisions("u", b, a, 1.0)["ok"] and verify.check_revisions("u", a, a, 1.0)["ok"]
