@@ -26,6 +26,37 @@ def test_check_series_flags_gap_stale_and_range():
     failed = {c["check"] for c in out if not c["ok"]}
     assert len(failed) == 3
 
+import yaml
+
+# Series labels copied from the live ABS discovery run of 30 Nov 2026 (dimension values, not data).
+_HDR = ("DATAFLOW,MEASURE: Measure,SEX: Sex,AGE: Age,TSEST: Adjustment Type,REGION: Region,FREQ: Frequency,"
+        "UNIT_MEASURE: Unit of Measure,UNIT_MULT: Unit of Multiplier,DECIMALS: Decimals,TIME_PERIOD,OBS_VALUE\n")
+_LF = [
+    ("M13: Unemployment rate", "3: Persons", "20: Seasonally Adjusted", "AUS: Australia", "4.9"),
+    ("M13: Unemployment rate", "3: Persons", "20: Seasonally Adjusted", "4: South Australia", "5.0"),
+    ("M13: Unemployment rate", "3: Persons", "20: Seasonally Adjusted", "5: Western Australia", "4.0"),
+    ("M14: Unemployment rate - looking for full-time work", "3: Persons", "20: Seasonally Adjusted", "AUS: Australia", "4.3"),
+    ("M15: Unemployment rate - looking for part-time work", "3: Persons", "20: Seasonally Adjusted", "AUS: Australia", "8.0"),
+    ("M13: Unemployment rate", "3: Persons", "30: Trend", "AUS: Australia", "4.8"),
+    ("M13: Unemployment rate", "2: Females", "20: Seasonally Adjusted", "AUS: Australia", "4.7"),
+]
+
+def _lf_csv(version):
+    rows = "".join(f"ABS:LF({version}),{m},{s},1599: Total (age),{a},{r},M: Monthly,PCT: Percent,0: Units,1: One,2026-10,{v}\n"
+                   for m, s, a, r, v in _LF)
+    return (_HDR + rows).encode()
+
+def test_configured_unemployment_spec_resolves_to_exactly_one_series():
+    spec = yaml.safe_load(open("config/series.yaml"))["abs"]["unemployment_rate"]
+    s, ident = abs_api.select_series(_lf_csv("1.0.0"), spec["match"], spec["exclude"], spec["freq"])
+    assert list(s.values) == [4.9] and "AUS: Australia" in ident and "Seasonally Adjusted" in ident
+
+def test_identity_ignores_dataflow_version_bumps():
+    spec = yaml.safe_load(open("config/series.yaml"))["abs"]["unemployment_rate"]
+    a = abs_api.select_series(_lf_csv("1.0.0"), spec["match"], spec["exclude"], spec["freq"])[1]
+    b = abs_api.select_series(_lf_csv("1.1.2"), spec["match"], spec["exclude"], spec["freq"])[1]
+    assert a == b
+
 def test_revision_check():
     a = pd.Series([4.0, 4.1], index=["x", "y"]); b = pd.Series([4.0, 5.5], index=["x", "y"])
     assert not verify.check_revisions("u", b, a, 1.0)["ok"] and verify.check_revisions("u", a, a, 1.0)["ok"]
