@@ -8,12 +8,15 @@ def fetch_series(url, series_id, title_contains):
     rows = list(csv.reader(io.StringIO(raw.decode("utf-8-sig", errors="replace"))))
     hdr = {r[0].strip(): r for r in rows if r and r[0].strip() in ("Title", "Series ID")}
     ids = [c.strip() for c in hdr["Series ID"]]
+    titles = [c.strip() for c in hdr["Title"]]
+    listing = "; ".join(f"{i} = {t}" for i, t in list(zip(ids, titles))[1:25])
     if series_id not in ids:
-        raise RuntimeError(f"RBA series {series_id} not found in {url}; IDs present: {ids[1:12]}")
+        raise RuntimeError(f"RBA series {series_id} not found in {url}. Series present (ID = title): {listing}")
     j = ids.index(series_id)
-    title = hdr["Title"][j]
+    title = titles[j]
     if title_contains.lower() not in title.lower():
-        raise RuntimeError(f"RBA series {series_id} title is '{title}', expected it to contain '{title_contains}'")
+        raise RuntimeError(f"RBA series {series_id} title is '{title}', expected it to contain '{title_contains}'. "
+                           f"Series present (ID = title): {listing}")
     start = next(i for i, r in enumerate(rows) if r and r[0].strip() == "Series ID") + 1
     pts = {}
     for r in rows[start:]:
