@@ -23,6 +23,13 @@ from scipy import stats
 #   next: 107 days before quarter end (about 75 days into the quarter before the target)
 ASOF = {"prev": 60, "now": -16, "next": -107}
 
+def horizon_def(horizon):
+    """A horizon is a name ('prev', 'now', 'next') or an explicit (days_after_quarter_end, quarters_back) pair.
+    The pair form is what the live nowcast uses, with today's actual distance from the target quarter."""
+    if isinstance(horizon, tuple):
+        return horizon
+    return ASOF[horizon], (1 if horizon == "next" else 0)
+
 def _end(p):
     return p.end_time.normalize()
 
@@ -38,27 +45,28 @@ def reference_shift(spec, horizon):
     """How many quarters back the series' reference quarter sits: 0 if the series already has data for the horizon's
     reference quarter, otherwise the smallest number of quarters back at which it does. Decided from the publication
     lag alone, on a fixed calendar, so the definition is identical for every historical quarter."""
-    t = pd.Period("2010Q1", "Q"); asof = _end(t) + pd.Timedelta(days=ASOF[horizon])
-    ref = t - (1 if horizon == "next" else 0)
+    off, back = horizon_def(horizon)
+    t = pd.Period("2010Q1", "Q"); asof = _end(t) + pd.Timedelta(days=off)
+    ref = t - back
     for shift in range(0, 8):
         if _available(spec, ref - shift, asof):
             return shift
     return 8
 
 def quarter_features(panel, specs, horizon):
-    """Quarterly feature table for one horizon. For target quarter t the as-of date is end(t) + ASOF[horizon].
+    """Quarterly feature table for one horizon. For target quarter t the as-of date is end(t) + the horizon's offset.
     Each indicator contributes the average of the months of its reference quarter that were already PUBLISHED by
     then (publication lag = specs[name]['lag_days']). Nothing is imputed: no data means no feature."""
     cols = {}
-    qs = None
+    off, back = horizon_def(horizon)
     for name, s in panel.items():
         spec = specs[name]; shift = reference_shift(spec, horizon)
         first = s.index[0].asfreq("Q"); last = s.index[-1].asfreq("Q")
         idx = pd.period_range(first, last + 2, freq="Q")
         vals = {}
         for t in idx:
-            asof = _end(t) + pd.Timedelta(days=ASOF[horizon])
-            r = t - (1 if horizon == "next" else 0) - shift
+            asof = _end(t) + pd.Timedelta(days=off)
+            r = t - back - shift
             avail = _available(spec, r, asof)
             if avail and all(m in s.index for m in avail):
                 vals[t] = float(np.mean([s[m] for m in avail]))
@@ -97,7 +105,7 @@ def _weights(g, X, train_q, window=20, min_oos=None, shrink_k=10, min_obs=None):
     return {c: v / s for c, v in w.items()}
 
 def nowcast_one(g, X, t, min_train=40, min_obs=None, min_oos=None):
-    """Forecast of quarter t using only quarters before t. Returns (point, n_indicators) or None."""
+    """Forecast of quarter t using only quarters before t. Returns (point, {indicator: weight}) or None."""
     train_q = [q for q in g.dropna().index if q < t]
     if len(train_q) < min_train:
         return None
@@ -107,7 +115,8 @@ def nowcast_one(g, X, t, min_train=40, min_obs=None, min_oos=None):
     if not use:
         return None
     s = sum(use.values())
-    return sum(f[c] * v / s for c, v in use.items()), len(use)
+    wn = {c: v / s for c, v in use.items()}
+    return sum(f[c] * wn[c] for c in wn), wn
 
 def backtest(g, panel, specs, horizon, start=None, min_train=40):
     """Expanding-window pseudo-real-time forecasts for one horizon. Returns a DataFrame of actual, model, benchmark."""
@@ -122,8 +131,17 @@ def backtest(g, panel, specs, horizon, start=None, min_train=40):
         if r is None:
             continue
         bench = g.loc[[q for q in g.dropna().index if q < t]].mean()
-        rows.append((t, g.at[t], r[0], bench, r[1]))
-    return pd.DataFrame(rows, columns=["q", "actual", "model", "bench", "n_ind"]).set_index("q")
+        rows.append((t, g.at[t], r[0], bench, len(r[1]), r[1]))
+    return pd.DataFrame(rows, columns=["q", "actual", "model", "bench", "n_ind", "weights"]).set_index("q")
+
+def live_nowcast(g, panel, specs, target, today, back=0, min_train=40):
+    """Forecast of a not-yet-published quarter using exactly what has been published as of `today`."""
+    off = (pd.Timestamp(today) - _end(target)).days
+    X = quarter_features(panel, specs, (off, back))
+    min_obs = {k: v["min_quarters"] for k, v in specs.items() if "min_quarters" in v}
+    min_oos = {k: v["min_oos"] for k, v in specs.items() if "min_oos" in v}
+    r = nowcast_one(g, X, target, min_train, min_obs, min_oos)
+    return None if r is None else {"point": float(r[0]), "weights": r[1], "off": off, "back": back}
 
 def dm_test(e1, e2, h=1):
     """Diebold-Mariano with Harvey-Leybourne-Newbold correction; squared-error loss. Positive stat favours model 2."""
@@ -139,6 +157,9 @@ def dm_test(e1, e2, h=1):
     stat = hln * dbar / sqrt(var)
     return stat, 2 * (1 - stats.t.cdf(abs(stat), n - 1))
 
+def _div(a, b):
+    return float(a / b) if b else float("nan")
+
 def score(bt):
     """Out-of-sample scorecard for one horizon against the historical-mean benchmark."""
     if len(bt) < 8:
@@ -146,7 +167,7 @@ def score(bt):
     e, eb = bt["actual"] - bt["model"], bt["actual"] - bt["bench"]
     sse, sst = (e ** 2).sum(), ((bt["actual"] - bt["actual"].mean()) ** 2).sum()
     stat, p = dm_test(eb, e)
-    return dict(n=int(len(bt)), rmse=float(sqrt((e ** 2).mean())), rmse_bench=float(sqrt((eb ** 2).mean())),
-                rel_rmse=float(sqrt((e ** 2).mean()) / sqrt((eb ** 2).mean())), mae=float(e.abs().mean()),
-                oos_r2=float(1 - sse / sst), corr=float(np.corrcoef(bt["actual"], bt["model"])[0, 1]),
-                dm_stat=float(stat), dm_p=float(p))
+    rm, rb = sqrt((e ** 2).mean()), sqrt((eb ** 2).mean())
+    corr = float(np.corrcoef(bt["actual"], bt["model"])[0, 1]) if bt["actual"].std() > 0 and bt["model"].std() > 0 else float("nan")
+    return dict(n=int(len(bt)), rmse=float(rm), rmse_bench=float(rb), rel_rmse=_div(rm, rb), mae=float(e.abs().mean()),
+                oos_r2=1 - _div(sse, sst) if sst else float("nan"), corr=corr, dm_stat=float(stat), dm_p=float(p))
