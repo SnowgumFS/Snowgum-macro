@@ -1,0 +1,53 @@
+# Survey sources for the GDP nowcast. INTERNAL USE ONLY: these series are published by third parties whose terms restrict
+# republication. Nothing extracted from them may be committed to a public repository or shown on a public page.
+# Seeds are pages/documents that a search showed to exist. The discovery job reports what it actually finds; nothing here
+# is assumed to parse until the discovery report has been read and a parser has been written and tested against real text.
+use: internal_only
+surveys:
+  nab_business:
+    name: NAB Monthly Business Survey (business conditions, business confidence, forward orders)
+    publisher: National Australia Bank
+    terms_url: https://www.nab.com.au/common/website-disclaimer
+    terms_note: Copyright NAB. Single reference copy permitted; other reproduction needs written consent. Internal use only.
+    seeds:
+      - https://business.nab.com.au/
+      - https://www.nab.com.au/content/dam/nab/documents/news/2026m06-nab-monthly-business-survey-mnb.pdf
+      - https://business.nab.com.au/wp-content/uploads/2025/09/NAB-Monthly-Business-Survey-August-2025.pdf
+    follow: "(?i)business\\.nab\\.com\\.au/(category|tag|economic|page|\\?|[a-z-]*monthly-business-survey)"
+    doc: "(?i)monthly[-_ ]?business[-_ ]?survey.*\\.pdf"
+    keywords: ["business conditions", "business confidence", "forward orders"]
+  westpac_mi_sentiment:
+    name: Westpac-Melbourne Institute Consumer Sentiment Index
+    publisher: Melbourne Institute / Westpac
+    terms_url: https://melbourneinstitute.unimelb.edu.au/publications/macroeconomic-reports/time-series-data
+    terms_note: Full time series is a paid subscription product. Only the free monthly press releases are read here.
+    seeds:
+      - https://melbourneinstitute.unimelb.edu.au/publications/macroeconomic-reports/time-series-data
+      - https://melbourneinstitute.unimelb.edu.au/__data/assets/pdf_file/0008/5571152/PressReleaseCSI20260609.pdf
+      - https://www.westpac.com.au/docs/pdf/aw/economics-research/er20240116BullConsumerSentiment.pdf
+    follow: "(?i)melbourneinstitute\\.unimelb\\.edu\\.au/(publications|__data)"
+    doc: "(?i)(PressReleaseCSI|ConsumerSentiment).*\\.pdf"
+    keywords: ["consumer sentiment", "index", "unemployment expectations"]
+  spglobal_flash_pmi:
+    name: S&P Global Australia PMI (Manufacturing, Services, Composite; Flash and Final)
+    publisher: S&P Global
+    terms_url: https://www.pmi.spglobal.com/Public/Home/PressRelease/13f6c568b3fc4184af475304b54b083d
+    terms_note: Release states unauthorised copying or distribution is not permitted. Subscriber history is not accessed. Internal use of headline values only.
+    seeds:
+      - https://www.pmi.spglobal.com/Public/Home/PressRelease/13f6c568b3fc4184af475304b54b083d
+      - https://www.pmi.spglobal.com/Public/Release/PressReleases
+    follow: "(?i)pmi\\.spglobal\\.com/Public/(Home|Release)"
+    doc: "(?i)PressRelease/[0-9a-f]{32}"
+    keywords: ["australia", "composite", "manufacturing pmi", "services pmi", "flash"]
+  aigroup_index:
+    name: Australian Industry Group (Australian Industry Index; PMI and PCI history)
+    publisher: Australian Industry Group
+    terms_url: https://www.australianindustrygroup.com.au/terms-of-usage/
+    terms_note: Browsing or printing permitted for non-commercial, personal or internal business use. Time series is free to members on request by email.
+    seeds:
+      - https://www.australianindustrygroup.com.au/resourcecentre/economics/performance-indicators/PMI/
+      - https://www.australianindustrygroup.com.au/news-insights/research-economics/australian-industry-index/
+      - https://www.aigroup.com.au/globalassets/news/reports/2022/research-and-economics/pmi_october_2022.pdf
+    follow: "(?i)(australianindustrygroup|aigroup)\\.com\\.au/(resourcecentre|news-insights|economics)"
+    doc: "(?i)(pmi|industry[-_ ]index).*\\.pdf"
+    keywords: ["index", "pmi", "seasonally adjusted", "points"]
