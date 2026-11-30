@@ -69,10 +69,12 @@ def crawl(f, spec, max_pages=80, keep=None):
             docs.append(url); log.append((url, "document", None)); continue
         status, content, note = f.get(url)
         log.append((url, "page", status if not note else note))
+        if status == 200 and content[:4] == b"%PDF":      # a redirect link (e.g. /link/<guid>.aspx) that serves a PDF
+            docs.append(url); continue
         if status != 200 or depth >= max_depth: continue
         html = content.decode("utf-8", errors="replace")
         if save and keep is not None and save.search(url):
-            keep.append((url, html_text(html), [u for u in links(html, url) if re.search(r"\.pdf(\?|$)|download", u, re.I)]))
+            keep.append((url, html_text(html), [u for u in links(html, url) if re.search(r"\.pdf(\?|$)|download|/link/[0-9a-f]{32}", u, re.I)]))
         for u in links(html, url):
             if doc.search(u) and u not in docs: docs.append(u)
             elif follow.search(u) and u not in seen: queue.append((u, depth + 1))
