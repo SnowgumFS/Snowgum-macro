@@ -145,6 +145,8 @@ def run(cfg, ass):
     out = {"generated_at": dt.datetime.now(dt.timezone.utc).isoformat(timespec="minutes"), "status": "ok",
            "taylor": {"inputs": inputs, "assumptions": ass},
            "sahm": {"u": [[round(xm(p), 4), round(float(v), 2)] for p, v in u.items()], "recessions": rec,
+                    "series": [[round(xm(p), 4), round(float(r["avg"]), 3), round(float(r["low"]), 3), round(float(r["sahm"]), 3)]
+                               for p, r in sh.iterrows()],
                     "convention": {"include_current": inc},
                     "calibrated": {"thr": thr, "range": cal["thr_range"], "episodes": cal["n_episodes"],
                                    "leave_one_out_detected": cal["loeo_detected"],
@@ -155,8 +157,11 @@ def run(cfg, ass):
                     "sensitivity": {"best_any_definition": {k: (float(v) if k != "table" else None) for k, v in sens["best"].items()},
                                     "leave_one_out_detected": sens["loeo_detected"]},
                     "watch": dict(us=float(u.iloc[-2]), uo=float(u.iloc[-1]), av=float(sh["avg"].iloc[-1]),
-                                  la=float(sh["low"].iloc[-1]), lb=float(sh["low"].iloc[-1]), ct=thr),
+                                  la=float(sh["low"].iloc[-1]), lb=float(sh["low"].iloc[-1]), ct=thr,
+                                  prev=str(u.index[-2]), last=str(u.index[-1]),
+                                  next=str(u.index[-1] + 1), next2=str(u.index[-1] + 2)),
                     "trigger_levels": trig},
+           "latest": {n: {"period": str(s.index[-1])[:10], "value": round(float(s.iloc[-1]), 3)} for n, s in S.items()},
            "sources": prov, "checks": checks}
     OUT.parent.mkdir(parents=True, exist_ok=True)
     OUT.write_text(json.dumps(out, separators=(",", ":")))
