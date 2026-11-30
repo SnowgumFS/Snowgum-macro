@@ -1,6 +1,6 @@
 NOWCAST INPUT VALIDATION (discovery and data-quality report; nothing here feeds a model yet)
 generated 2026-11-30
-14 of 17 inputs usable
+15 of 16 inputs usable
 
 == household_spending
    identity: 7: Household spending | TOT: Total | CUR: Current Price | 20: Seasonally Adjusted | AUS: Australia | M: Monthly | AUD: Australian Dollars
@@ -103,9 +103,6 @@ generated 2026-11-30
    latest values: 2025Q4 1.04, 2026Q1 6.59, 2026Q2 -2.05, 2026Q3 11.49
    USABLE in a backtest and live
 
-== capex_expected_short
-   FAILED: Series spec matched 0 series (need exactly 1): [] | series matching each term alone: {'M2: Short Term Expected Expenditure |': 138, '| CUR: Current Price |': 627, '| TOT: Total |': 346, '| TOT: Total, including Education and Health |': 204, '| 20: Seasonally Adjusted |': 177, '| AUS: Australia |': 636} | closest labels (5 of 6 terms): ['M1: Actual Expenditure | CUR: Current Price | TOT: Total | TOT: Total, including Education and Health | 20: Seasonally Adjusted | AUS: Australia | Q: Quarterly | AUD: Australian Dollars', 'M2: Short Term Expected Expenditure | CUR: Current Price | TOT: Total | TOT: Total, including Education and Health | 10: Original | AUS: Australia | Q: Quarterly | AUD: Australian Dollars']
-
 == yield_slope
    identity: FCMYGBAG10D | Australian Government 10 year bond MINUS FCMYGBAG2D | Australian Government 2 year bond
    source frequency M, transform level, publication lag 3 days (lag_verified: false)
@@ -143,12 +140,10 @@ generated 2026-11-30
    USABLE in a backtest and live
 
 == credit_growth
-   identity: DLCACS | Credit; Total; Seasonally adjusted
+   identity: DLCACFS | Credit; Total excluding financial businesses; Seasonally adjusted
    source frequency M, transform dlog, publication lag 40 days (lag_verified: false)
-   raw history 1976-09 to 2019-06; transformed 513 obs (~171 quarters); latest is 2709 days old
+   raw history 2003-04 to 2026-10; transformed 282 obs (~94 quarters); latest is 29 days old
    missing periods in the raw series: 0
-   transformed range -0.44 to 3.00, mean 0.86, sd 0.58
-   latest values: 2019-03 0.10, 2019-04 0.14, 2019-05 0.02, 2019-06 0.28
-   NOT USABLE: STALE: latest observation is 2709 days old (limit 100); series appears discontinued or not updating
-   TABLE DIAGNOSTIC for DLCACS: table's last row date 31/10/2026; this series' last non-empty value 30/06/2019 = 2938.6; table has 602 rows; column metadata {'Title': 'Credit; Total; Seasonally adjusted', 'Description': 'Credit; Total; Seasonally adjusted – Includes securitisations – For series breaks see Series Breaks', 'Frequency': 'Monthly', 'Units': '$ billion', 'Source': 'RBA', 'Publication date': '30-Nov-2026', 'Series ID': 'DLCACS'}
-   STILL-UPDATING series in this table mentioning 'credit' (15 shown): DLCANCFN = Narrow credit excluding financial businesses [$ billion] last 31/10/2026; DLCANCFS = Narrow credit excluding financial businesses; Seasonally adjusted [$ billion] last 31/10/2026; DLCACFN = Credit; Total excluding financial businesses [$ billion] last 31/10/2026; DLCACFS = Credit; Total excluding financial businesses; Seasonally adjusted [$ billion] last 31/10/2026; DLCACOHN = Credit; Owner-occupier housing [$ billion] last 31/10/2026; DLCACOHS = Credit; Owner-occupier housing; Seasonally adjusted [$ billion] last 31/10/2026; DLCACIHN = Credit; Investor housing [$ billion] last 31/10/2026; DLCACIHS = Credit; Investor housing; Seasonally adjusted [$ billion] last 31/10/2026; DLCACOPN = Credit; Other personal [$ billion] last 31/10/2026; DLCACOPS = Credit; Other personal; Seasonally adjusted [$ billion] last 31/10/2026; DLCACNFBN = Credit; Non-financial business [$ billion] last 31/10/2026; DLCACNFBS = Credit; Non-financial business; Seasonally adjusted [$ billion] last 31/10/2026; DLCACSFN = Credit; Total including select financial businesses [$ billion] last 31/10/2026; DLCACSFS = Credit; Total including select financial businesses; Seasonally adjusted [$ billion] last 31/10/2026; DLCACSFBN = Credit; Business including select financial businesses [$ billion] last 31/10/2026
+   transformed range -0.51 to 1.95, mean 0.55, sd 0.36
+   latest values: 2026-07 0.72, 2026-08 0.28, 2026-09 0.50, 2026-10 0.69
+   USABLE in a backtest and live
