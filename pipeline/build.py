@@ -125,8 +125,7 @@ def run(cfg, ass):
     inputs = dict(cash=float(cash.iloc[-1]), pi=float(tm.iloc[-1]), u=float(u.iloc[-1]), **A)
     sh = models.sahm(u, include_current=inc)
     ons_g, ons_u = models.onsets_from_gdp(g), models.onsets_from_unemployment(u)
-    union = sorted(set(ons_g) | set(ons_u))
-    union = [o for i, o in enumerate(union) if i == 0 or (o - union[i - 1]).n > 12]
+    union = models.merge_episodes(sorted(set(ons_g) | set(ons_u)), window=24)
     # Headline threshold: calibrated on the SAME definition the dashboard displays (3-month average vs 12-month low).
     cal = models.calibrate(u, union, ks=(3,), lbs=(12,), include_current=inc)
     thr = cal["best"]["thr"]
