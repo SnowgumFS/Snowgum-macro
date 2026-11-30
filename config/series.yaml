@@ -15,15 +15,16 @@ abs:
     bounds: [0, 25]
     skip_discover: true        # labels confirmed in discovery run 2
   gdp_qoq:
-    # Candidates from discovery run 2: ANA_EXP (Expenditure on GDP) and ANA_AGG (Key Aggregates).
-    # Set dataflow_id once the next discover run shows which one carries the series.
-    dataflow_name: "TO BE SET AFTER DISCOVERY"
-    scan: ["ANA_EXP", "ANA_AGG"]
-    match: ["Gross domestic product", "Chain volume measures", "Seasonally Adjusted", "Percentage changes"]
-    exclude: ["Trend", "Original", "per capita"]
+    # ANA_AGG (Australian National Accounts Key Aggregates) has exactly one series for headline GDP growth.
+    # ANA_EXP carries the same measure plus a revisions series, so ANA_AGG is the cleaner source.
+    dataflow_id: ANA_AGG
+    dataflow_name: "Australian National Accounts Key Aggregates"
+    match: ["M2: Chain volume measures - Percentage changes |", "| GPM: Gross domestic product |", "| 20: Seasonally Adjusted |", "| AUS: Australia |"]
+    exclude: []
     freq: Q
-    max_age_days: 130
+    max_age_days: 160          # latest published quarter is ~153 days old just before the next release
     bounds: [-12, 12]
+    skip_discover: true        # labels confirmed in discovery run 3
   trimmed_mean_annual:
     # Uses the full monthly CPI (flow CPI): trimmed mean, seasonally adjusted, % change from previous year, Australia.
     # The older CPI_M indicator also carries an original-series annual trimmed mean for eight capital cities.
@@ -34,7 +35,7 @@ abs:
     match: ["3: Percentage change from previous year |", "| 999902: Trimmed Mean |", "| 20: Seasonally Adjusted |", "| 50: Australia |"]
     exclude: []
     freq: M
-    max_age_days: 60
+    max_age_days: 75           # monthly CPI lands about 4 weeks after month end; allow for holiday delays
     bounds: [-2, 15]
     skip_discover: true        # labels confirmed in discovery run 2
 rba:
