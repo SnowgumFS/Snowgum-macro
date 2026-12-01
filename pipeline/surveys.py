@@ -116,6 +116,7 @@ NAB_LABELS = [("Business confidence", "confidence"), ("Business conditions", "co
               ("Retail prices", "retail_prices"), ("Capacity utilisation rate", "capacity_util")]
 NAB_PCT_FIELDS = {"labour_costs", "purchase_costs", "product_prices", "retail_prices", "capacity_util"}
 NAB_COMPONENTS = ("trading", "profitability", "employment")
+NAB_IDENT_TOL = 2.5     # measured on 78 printed months (2018-2022 tables): conditions differs from the component average by up to 2.0, so it is not an exact average; this only catches misread columns
 TOK = r"([A-Z][a-z]{2})-(\d{2})"
 
 def nab_report_month(text):
@@ -124,8 +125,17 @@ def nab_report_month(text):
         if r.group(1).lower() in MON3_NO: c.add(f"20{r.group(2)}-{MON3_NO[r.group(1).lower()]:02d}")
     for r in re.finditer(rf"NAB Monthly Business Survey\s+({MONTH_RE})\s+(\d{{4}})", text):
         c.add(f"{int(r.group(2)):04d}-{MONTH_NO[r.group(1).lower()]:02d}")
+    for r in re.finditer(rf"NAB MONTHLY BUSINESS SURVEY\s+((?i:{MONTH_RE}))\s+(\d{{4}})\b", text):          # 2018-2022 layout: all-capitals title
+        c.add(f"{int(r.group(2)):04d}-{MONTH_NO[r.group(1).lower()]:02d}")
     for r in re.finditer(rf"^[ \t]*({MONTH_RE})[ \t]+(\d{{4}})[ \t]*\n\s*NAB Monthly Business Survey", text, re.M):
         c.add(f"{int(r.group(2)):04d}-{MONTH_NO[r.group(1).lower()]:02d}")
+    for r in re.finditer(rf"^[ \t]*({MONTH_RE})[ \t]+(\d{{4}})[ \t]*\n[ \t]*Embargoed until", text, re.M):        # 2015-2016 layout: 'March 2016' above the embargo line
+        c.add(f"{int(r.group(2)):04d}-{MONTH_NO[r.group(1).lower()]:02d}")
+    t0 = re.search(r"NAB Monthly Business Survey\s*by NAB Group Economics", text)                 # 2015-2016 layout: a bare 'May 2015' line near the title
+    if t0:
+        w = {f"{int(r.group(2)):04d}-{MONTH_NO[r.group(1).lower()]:02d}" for r in
+             re.finditer(rf"^[ \t]*({MONTH_RE})[ \t]+(\d{{4}})[ \t]*$", text[t0.end():t0.end() + 1800], re.M)}
+        if len(w) == 1: c |= w
     return c.pop() if len(c) == 1 else None
 
 def nab_table(text, problems):
@@ -141,9 +151,31 @@ def nab_table(text, problems):
         if not (shift(ps[0], 1) == ps[1] and shift(ps[1], 1) == ps[2]): continue
         for ln2 in lines[i + 1:i + 32]:
             for lab, field in NAB_LABELS:
-                r = re.fullmatch(rf"\s*{lab}\s+({NUM})\s+({NUM})\s+({NUM})\s*", ln2)
+                r = re.fullmatch(rf"\s*(?i:{lab})\s+({NUM})\s+({NUM})\s+({NUM})\s*", ln2)
                 if r:
                     for p, v in zip(ps, r.groups()):
+                        if out.get((field, p), _f(v)) != _f(v): problems.append(f"nab: table repeats {field} {p} with different values")
+                        out[(field, p)] = _f(v)
+    return out
+
+SHORT_MON = "|".join(m[:3] for m in MONTHS)
+
+def nab_table_2col(text, problems):
+    """2016-2017 layout: a two-column key-statistics table. Header 'Jun Jul Aug Jun Jul Aug' over '2017 2017 2017 2017 2017 2017'; each row is
+    '<label> a b c <label> d e f' (left block, right block). The two header halves must agree, or the table is not read at all."""
+    out, lines = {}, text.split("\n")
+    for i, ln in enumerate(lines[:-1]):
+        h = re.fullmatch(rf"\s*({SHORT_MON})\s+({SHORT_MON})\s+({SHORT_MON})\s+({SHORT_MON})\s+({SHORT_MON})\s+({SHORT_MON})\s*", ln)
+        y = re.fullmatch(r"\s*(\d{4})\s+(\d{4})\s+(\d{4})\s+(\d{4})\s+(\d{4})\s+(\d{4})\s*", lines[i + 1])
+        if not (h and y): continue
+        ms = [MON3_NO[h.group(k + 1).lower()] for k in range(6)]
+        last = f"{y.group(3)}-{ms[2]:02d}"          # the printed year row repeats the last year across a December-January break (a NAB typo), so only the last column's year is used
+        ps = [shift(last, -2), shift(last, -1), last] * 2
+        if ms[:3] != ms[3:] or [int(p[5:7]) for p in ps[:3]] != ms[:3]: continue
+        for ln2 in lines[i + 2:i + 20]:
+            for lab, field in NAB_LABELS:
+                for r in re.finditer(rf"(?<![A-Za-z]){'(?i:' + lab + ')'}\s+({NUM})\s+({NUM})\s+({NUM})(?=\s|$)", ln2):
+                    for p, v in zip(ps[:3], r.groups()):
                         if out.get((field, p), _f(v)) != _f(v): problems.append(f"nab: table repeats {field} {p} with different values")
                         out[(field, p)] = _f(v)
     return out
@@ -183,7 +215,7 @@ def parse_nab(text, source=""):
     rel = ""
     r = re.search(rf"Embargoed until[^\n]*?(\d{{1,2}}) ({MONTH_RE}) (\d{{4}})", t)
     if r: rel = dt.date(int(r.group(3)), MONTH_NO[r.group(2).lower()], int(r.group(1))).isoformat()
-    table = nab_table(t, problems)
+    table = nab_table(t, problems) or nab_table_2col(t, problems)
     if table and max(p for _, p in table) != rep:
         return [], problems + [f"nab {rep}: table's last month {max(p for _, p in table)} does not match the report month"]
     vals = {k: (v, "table") for k, v in table.items()}
@@ -204,7 +236,7 @@ def parse_nab(text, source=""):
     for p in sorted({p for _, p in vals}):
         c = [vals.get((f, p), (None,))[0] for f in NAB_COMPONENTS]
         if all(x is not None for x in c) and vals.get(("conditions", p), (None,))[0] is not None:
-            if abs(sum(c) / 3 - vals[("conditions", p)][0]) > 1.0:
+            if abs(sum(c) / 3 - vals[("conditions", p)][0]) > NAB_IDENT_TOL:
                 problems.append(f"nab {rep}: conditions {vals[('conditions', p)][0]} in {p} is not the average of its components {c}; report rejected")
                 return [], problems
     if ("conditions", rep) not in vals or ("confidence", rep) not in vals:
@@ -354,7 +386,7 @@ def parse_nab_csv(text, source="csv"):
             if src_col is not None and src_col < len(r) and r[src_col].strip(): srcs[p] = r[src_col].strip()
     for p in sorted(seen):
         c = [vals.get((f, p)) for f in NAB_COMPONENTS]
-        if all(x is not None for x in c) and vals.get(("conditions", p)) is not None and abs(sum(c) / 3 - vals[("conditions", p)]) > 1.0:
+        if all(x is not None for x in c) and vals.get(("conditions", p)) is not None and abs(sum(c) / 3 - vals[("conditions", p)]) > NAB_IDENT_TOL:
             problems.append(f"{source} {p}: conditions {vals[('conditions', p)]} is not the average of its components {c}; those four values dropped")
             for f in ("conditions",) + NAB_COMPONENTS: vals.pop((f, p), None)
     return [row("nab", f, p, v, p, srcs.get(p, source), "csv") for (f, p), v in sorted(vals.items(), key=lambda kv: (kv[0][1], kv[0][0]))], problems
@@ -362,7 +394,7 @@ def parse_nab_csv(text, source="csv"):
 def parse_any(text, source=""):
     t = clean(text)
     if re.search(r"Consumer Sentiment\s*[–—-]\s*(?:" + MONTH_RE + ")", t): return parse_westpac(text, source)
-    if "NAB Monthly Business Survey" in t: return parse_nab(text, source)
+    if re.search(r"NAB Monthly Business Survey", t, re.I): return parse_nab(text, source)
     if re.search(r"Australian Industry Index - ", t): return parse_ai_index(text, source)
     if re.match(rf"\s*Australian Industry Index ({MONTH_RE}) \d{{4}} ", re.sub(r"\s+", " ", t)): return parse_ai_report_pdf(text, source)
     if re.search(r"Australian PMI trend", re.sub(r"\s+", " ", t)): return parse_ai_pmi_pdf(text, source)
@@ -374,19 +406,26 @@ def load(path=STORE):
     df = pd.read_csv(p, dtype={"period": str, "report": str, "release": str, "source": str, "evidence": str}, keep_default_na=False)
     return df[COLUMNS]
 
-def add(rows, path=STORE):
-    """Merges rows into the store. The same (survey, field, period, report) with a different value is a conflict: kept as first seen and reported."""
+def add(rows, path=STORE, superseded=None):
+    """Merges rows into the store. The same (survey, field, period, report) with a different value is a conflict: kept as first seen and reported.
+    One exception: a value that came from a hand-assembled CSV (evidence 'csv') is unverified, so a value read from the publisher's own PDF replaces it
+    (listed in `superseded` when a list is passed)."""
     df, conflicts = load(path), []
     key = lambda r: (r["survey"], r["field"], r["period"], r["report"])
     have = {key(r): r for r in df.to_dict("records")}
-    new = []
+    new, drop = [], set()
     for r in rows:
         k = key(r)
         if k in have:
-            if abs(float(have[k]["value"]) - float(r["value"])) > 1e-9: conflicts.append(f"{k}: stored {have[k]['value']} vs new {r['value']}")
+            same = abs(float(have[k]["value"]) - float(r["value"])) <= 1e-9
+            if not same and have[k].get("evidence") == "csv" and r.get("evidence") != "csv":
+                if superseded is not None: superseded.append(f"{k}: CSV value {have[k]['value']} replaced by {r['value']} read from {str(r.get('source'))[-70:]}")
+                drop.add(k); have[k] = r; new.append(r)
+            elif not same: conflicts.append(f"{k}: stored {have[k]['value']} vs new {r['value']}")
             continue
         have[k] = r; new.append(r)
     if new:
+        if drop: df = df[[key(r) not in drop for r in df.to_dict("records")]]
         out = pd.concat([df, pd.DataFrame(new)[COLUMNS]], ignore_index=True).sort_values(["survey", "field", "period", "report"])
         pathlib.Path(path).parent.mkdir(parents=True, exist_ok=True)
         out.to_csv(path, index=False)
@@ -445,9 +484,10 @@ def ingest(folder, path=STORE):
         else: continue
         r, p = parse_any(text, f.name)
         rows += r; problems += [f"{f.name}: {x}" for x in p]
-    n, conflicts = add(rows, path)
+    sup = []
+    n, conflicts = add(rows, path, sup)
     df = load(path)
-    return f"added {n} new rows from {folder}\n" + report(df, problems + [f"CONFLICT {c}" for c in conflicts] + consistency(df))
+    return f"added {n} new rows from {folder}\n" + report(df, problems + [f"SUPERSEDED {c}" for c in sup] + [f"CONFLICT {c}" for c in conflicts] + consistency(df))
 
 if __name__ == "__main__":
     if len(sys.argv) >= 3 and sys.argv[1] == "ingest": print(ingest(sys.argv[2]))

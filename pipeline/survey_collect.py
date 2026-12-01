@@ -67,10 +67,11 @@ def collect(cfg, months, f=None, path=S.STORE, to_text=D.doc_text, only=None, re
                 saved += 1; notes.append(f"   {url}: text saved to {reject_dir}/ for inspection")
             if r: notes.append(f"   {url}: {len(r)} values accepted ({why})")
             rows += r; notes += [f"   {url}: {x}" for x in problems]
-    n, conflicts = S.add(rows, path)
+    sup = []
+    n, conflicts = S.add(rows, path, sup)
     df = S.load(path)
     head = [f"SURVEY COLLECTION (internal use only) {dt.date.today()}", f"months asked for: {months[0]} to {months[-1]}", f"{n} new values stored", ""]
-    return "\n".join(head + notes + ["", S.report(df, [f"CONFLICT {c}" for c in conflicts] + S.consistency(df))])
+    return "\n".join(head + notes + ["", S.report(df, [f"SUPERSEDED {c}" for c in sup] + [f"CONFLICT {c}" for c in conflicts] + S.consistency(df))])
 
 def main(argv=None):
     ap = argparse.ArgumentParser()

@@ -474,3 +474,88 @@ def test_reference_releases_a_held_conditions_value_only_when_it_agrees_and_neve
     assert "2030-06" not in by or by["2030-06"]["Business conditions"] == ""                                            # the reference disagrees, so it stays held
     why = {(h["Month"], h["Field"]): h["Reason"] for h in held}
     assert "released" in why[("2030-03", "trading")] and ("2030-03", "conditions") not in why and ("2030-06", "conditions") in why
+
+
+NAB_A = """NAB MONTHLY BUSINESS SURVEY JULY 2021
+CONFIDENCE AND CONDITIONS FALL FURTHER
+May-21 Jun-21 Jul-21
+Net balance
+Business confidence 20 11 -8
+Business conditions 34 25 11
+Trading 44 32 12
+Profitability 38 25 6
+Employment 25 18 10
+Forward orders 26 15 -6
+Stocks 7 10 4
+Exports 1 -1 -2
+% change at quarterly rate
+Labour costs 1.7 1.6 0.9
+Purchase costs 1.5 2.1 2.0
+Final products prices 1.0 1.5 1.2
+Retail prices 1.0 2.0 1.2
+Per cent
+Capacity utilisation rate 84.7      83.8      81.2
+"""
+NAB_B = """NAB MONTHLY BUSINESS SURVEY
+AUGUST 2017
+NAB MONTHLY BUSINESS SURVEY AUGUST 2017 NAB Group Economics
+Jun Jul Aug Jun Jul Aug
+2017 2017 2017 2017 2017 2017
+Net balance Net balance
+Business confidence 9 12 5 Employment 8 7 11
+Business conditions 14 14 15 Forward orders 5 3 4
+Trading 20 19 18 Stocks 4 0 0
+Profitability 15 16 15 Exports 2 -1 0
+% change at quarterly rate % change at quarterly rate
+Labour costs 1.1 0.7 1.2 Retail prices 0.3 0.0 -0.1
+Purchase costs 0.6 0.4 0.6 Per cent
+Final products prices 0.5 0.2 0.4 Capacity utilisation rate 81.9      81.9      81.6
+"""
+NAB_C = """NAB Monthly Business Survey
+by NAB Group Economics
+Table 1:  Key monthly business statistics*
+February 2016
+Embargoed until:
+Dec Jan Feb Dec Jan Feb
+2016 2016 2016 2016 2016 2016
+Net balance Net balance
+Business confidence 2 3 3 Employment 0 -1 1
+Business conditions 7 5 8 Forward orders 4 1 3
+Trading 13 10 12 Stocks 5 -1 11
+Profitability 8 6 11 Exports 2 0 2
+% change at quarterly rate % change at quarterly rate
+Labour costs 0.8 0.6 0.7 Retail prices 0.5 0.3 0.3
+Purchase costs 0.5 0.5 0.4 Per cent
+Final products prices 0.3 0.1 0.1 Capacity utilisation rate 79.9      80.9      81.5
+"""
+
+def _nab_vals(text):
+    rows, problems = S.parse_any(text, "t.pdf")
+    return {(r["field"], r["period"]): r["value"] for r in rows}, problems
+
+def test_nab_all_capitals_title_and_forward_orders_are_read():
+    v, p = _nab_vals(NAB_A)
+    assert p == [] and v[("conditions", "2021-07")] == 11 and v[("fwd_orders", "2021-06")] == 15 and v[("capacity_util", "2021-07")] == 81.2 and len(v) == 39
+
+def test_nab_two_column_layout_reads_both_halves_and_the_report_month():
+    v, p = _nab_vals(NAB_B)
+    assert p == [] and v[("employment", "2017-08")] == 11 and v[("confidence", "2017-06")] == 9 and v[("capacity_util", "2017-08")] == 81.6 and len(v) == 39
+
+def test_nab_december_january_year_typo_and_bare_month_line_are_handled():
+    v, p = _nab_vals(NAB_C)          # the year row prints 2016 over December too; the months are consecutive so December is 2015
+    assert p == [] and v[("conditions", "2015-12")] == 7 and v[("conditions", "2016-02")] == 8 and v[("employment", "2016-01")] == -1
+
+def test_nab_conditions_not_exactly_the_average_is_accepted_but_a_misread_column_is_not():
+    v, p = _nab_vals(NAB_A)             # July 2021: conditions 11 against a component average of 9.3, as NAB printed it
+    assert p == [] and v[("conditions", "2021-07")] == 11
+    rows, problems = S.parse_any(NAB_A.replace("Business conditions 34 25 11", "Business conditions 34 25 30"), "t.pdf")
+    assert rows == [] and any("not the average" in x for x in problems)
+
+def test_a_pdf_value_replaces_an_unverified_csv_value_but_two_pdf_values_still_conflict(tmp_path):
+    path = tmp_path / "s.csv"
+    S.add([S.row("nab", "conditions", "2030-03", 4.0, "2030-03", "csv", "csv")], path)
+    sup = []
+    n, conflicts = S.add([S.row("nab", "conditions", "2030-03", 3.0, "2030-03", "a.pdf", "table")], path, sup)
+    assert n == 1 and conflicts == [] and len(sup) == 1 and S.load(path)["value"].tolist() == [3.0]
+    n, conflicts = S.add([S.row("nab", "conditions", "2030-03", 5.0, "2030-03", "b.pdf", "table")], path, sup)
+    assert n == 0 and len(conflicts) == 1 and S.load(path)["value"].tolist() == [3.0]

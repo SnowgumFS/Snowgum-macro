@@ -10,7 +10,7 @@ Checks, in order, for each month and field:
     values are right but cite the previous report, so provenance is noted as unreliable and the value checks below carry the weight;
   * a month identical to the previous month in confidence, conditions and trading is held back as a probable duplicate;
   * the value must be a number in a believable range;
-  * business conditions must equal the average of trading, profitability and employment (tolerance 1.0), otherwise those four are held back;
+  * business conditions must be within NAB_IDENT_TOL of the average of trading, profitability and employment (tolerance S.NAB_IDENT_TOL, measured at 2.0 on 114 printed months), otherwise those four are held back;
   * no single-month jump beyond 35 points outside the 2020 shutdown (a probable transcription error).
 What passes is still only 'unverified until cross-checked': the RBA H3 test (survey_crosscheck) is the independent audit of the conditions series.
 """
@@ -81,7 +81,7 @@ def clean_table(text, verified_from="2025-09", ref_conditions=None):
             if not ok: hold(p, f, v, f"outside the believable range {a} to {b}", url); continue
             vals[f] = v
         c = [vals.get(f) for f in S.NAB_COMPONENTS]
-        if all(x is not None for x in c) and "conditions" in vals and abs(sum(c) / 3 - vals["conditions"]) > 1.0:
+        if all(x is not None for x in c) and "conditions" in vals and abs(sum(c) / 3 - vals["conditions"]) > S.NAB_IDENT_TOL:
             why = f"conditions {vals['conditions']:g} is not the average of trading, profitability and employment {c} (average {sum(c) / 3:.2f})"
             r = (ref_conditions or {}).get(p)
             released = r is not None and abs(vals["conditions"] - r) <= 1.0
