@@ -136,25 +136,25 @@ rba:
     lag_days: 40
     transform: dlog
     freq: M
-  # RBA Table H3 "Monthly Activity Indicators". The RBA change log (14 Oct 2025 entry) lists GICNBC "Business conditions" and GICWMICS
-  # "Consumer sentiment" as continuing series; it does not list NAB business confidence. Both are republished NAB / Westpac-Melbourne
-  # Institute indexes. validate_only: checked against the live file and reported, but kept out of every model until the survey group is
-  # wired in and backtested. Titles below are matched loosely; the validator prints the real titles if they differ.
+  # RBA Table H3 "Monthly Activity Indicators" (public RBA data; the RBA change log of 14 Oct 2025 lists GICNBC and GICWMICS as continuing series).
+  # Both are republished private surveys (NAB; Westpac-Melbourne Institute), which are the earliest hard-ish read on a quarter. They are the
+  # "surveys" group. CAVEATS recorded for review: (1) H3 is the revised series, so a backtest on it is optimistic compared with live use, where only
+  # first prints exist (NAB's first print differs from H3 by a median 2-3 points and the gap drifts); (2) lags are assumptions, set on the
+  # conservative side of the observed release dates: NAB publishes about the 10th of the next month, Westpac about the 10th of the same month.
+  # NAB business confidence is not in H3 and is not used here (history only in the private store, from PDFs, 2015 onward).
   nab_business_conditions_h3:
     group: surveys
-    validate_only: true
     url: https://www.rba.gov.au/statistics/tables/csv/h3-data.csv
     series: [["GICNBC", "Business conditions"]]
     op: single
-    lag_days: 20
+    lag_days: 14
     transform: level
     freq: M
   westpac_consumer_sentiment_h3:
     group: surveys
-    validate_only: true
     url: https://www.rba.gov.au/statistics/tables/csv/h3-data.csv
     series: [["GICWMICS", "Consumer sentiment"]]
     op: single
-    lag_days: 20
+    lag_days: -16
     transform: level
     freq: M

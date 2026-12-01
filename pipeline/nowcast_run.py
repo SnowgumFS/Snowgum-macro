@@ -43,7 +43,7 @@ def yoy_scores(g, bt, bt_now, h):
                              bias=float((d["model"] - d["actual"]).mean()))
     return out
 
-def run_models(g, panel, specs, today, start=START, loo=("household_spending",), profile_offsets=PROFILE_OFFSETS):
+def run_models(g, panel, specs, today, start=START, loo=("household_spending", "surveys"), profile_offsets=PROFILE_OFFSETS):
     res = {"today": str(pd.Timestamp(today).date()), "inputs": sorted(panel), "horizons": {}, "live": {}, "profile": {}}
     for vname, (anc, meth) in VARIANTS.items():
         res["horizons"][vname] = {}
@@ -53,10 +53,11 @@ def run_models(g, panel, specs, today, start=START, loo=("household_spending",),
                     "mean_weights": pd.DataFrame(list(bt["weights"])).fillna(0).mean().sort_values(ascending=False).round(3).to_dict() if len(bt) else {},
                     "recent": [(str(q), round(r.actual, 2), round(r.model, 2), round(r.bench_roll, 2) if r.bench_roll == r.bench_roll else float("nan")) for q, r in bt.tail(8).iterrows()],
                     "without": {}}
-            if vname == "combo_anchored":
-                for name in loo:
-                    if name in panel and len(panel) > 1:
-                        p2 = {k: v for k, v in panel.items() if k != name}
+            if vname in ("combo_anchored", "factor_anchored"):
+                for name in loo:             # a name is one input or a whole group (every input whose spec has that group)
+                    drop = {k for k in panel if k == name or specs[k].get("group") == name}
+                    if drop and len(panel) > len(drop):
+                        p2 = {k: v for k, v in panel.items() if k not in drop}
                         info["without"][name] = score_windows(nowcast.backtest(g, p2, specs, h, start=start, anchor=anc, method=meth))
             res["horizons"][vname][h] = (info, bt)
         for h in HORIZONS:
@@ -109,8 +110,8 @@ def text(res, gdp_ident):
                 L.append(f"  YEAR-ON-YEAR, {w}: n {y['n']}, RMSE {y['rmse']:.2f} vs carrying the last published YoY forward {y['rmse_persist']:.2f}; R2 {y['r2']:.2f}; bias {y['bias']:+.2f}")
             for name, ws in info["without"].items():
                 for w, sc in ws.items():
-                    if sc and w.startswith("exclu"):
-                        L.append(f"  WITHOUT {name}, excluding pandemic: RMSE {sc['rmse']:.2f} (ratio vs long-run mean {sc['rel_rmse']:.2f})" + (f", vs rolling mean {sc['rel_rmse_roll']:.2f}" if "rel_rmse_roll" in sc else ""))
+                    if sc and (w.startswith("exclu") or w.startswith("2012Q3")):
+                        L.append(f"  WITHOUT {name}, {'excluding pandemic' if w.startswith('exclu') else '2012Q3 onward'}: RMSE {sc['rmse']:.2f} (ratio vs long-run mean {sc['rel_rmse']:.2f})" + (f", vs rolling mean {sc['rel_rmse_roll']:.2f}" if "rel_rmse_roll" in sc else ""))
             if info["mean_weights"]:
                 L.append("  average weight: " + ", ".join(f"{k} {v}" for k, v in info["mean_weights"].items()))
             L.append("")
