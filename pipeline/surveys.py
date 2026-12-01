@@ -245,6 +245,45 @@ def parse_ai_index(text, source=""):
     if not any(r["field"] == "aii" for r in rows): return [], problems + [f"ai_group {p0}: headline index missing, page rejected"]
     return rows, problems
 
+# Panel label -> (field, regex for the narrative sentence that states the same level, used as an independent cross-check)
+AI_PDF_PANEL = [("Australian Industry Index", "aii", r"Australian Industry Index\s+(?:rose|fell|eased|declined|increased|improved|dropped|edged)(?:[^.]|\.(?=\d)){0,40}?points in [A-Za-z]+ to"),
+                ("Australian PMI", "aii_pmi", r"Australian PMI\s*\(manufacturing\)\s+(?:declined|rose|fell|improved|eased|increased)(?:[^.]|\.(?=\d)){0,40}?points\s+to"),
+                ("Australian PCI", "aii_pci", r"Australian PCI\s*\(construction\)\s+(?:declined|rose|fell|improved|eased|increased)(?:[^.]|\.(?=\d)){0,40}?points\s+to"),
+                ("Activity/sales", "aii_activity", r"activity/sales indicator\s+(?:improved|rose|fell|declined|eased)(?:[^.]|\.(?=\d)){0,30}?points\s+to"),
+                ("Employment", "aii_employment", r"employment indicator(?:[^.]|\.(?=\d)){0,60}?(?:remained in contraction at|rose to|fell to|at)"),
+                ("New orders", "aii_new_orders", r"new orders indicator\s+(?:rose|fell|improved|eased)(?:[^.]|\.(?=\d)){0,30}?points\s+to"),
+                ("Input volumes", "aii_input_volumes", r"Input volumes(?:[^.]|\.(?=\d)){0,60}?\bto"),
+                ("Input prices", "aii_input_prices", r"input price index\s+(?:rose|fell|eased)\s+to"),
+                ("Sales prices", "aii_sales_prices", r"sales price index\s+(?:rose|fell|eased)(?:[^.]|\.(?=\d)){0,30}?to"),
+                ("Average wages", "aii_wages", r"average wages index\s+(?:eased|rose|fell)(?:[^.]|\.(?=\d)){0,30}?points\s+(?:in [A-Za-z]+ )?to")]
+
+def parse_ai_report_pdf(text, source=""):
+    """The monthly Australian Industry Index report PDF (2026 layout). Each value is read from the summary panel ('<label> ▲ 6.4 points -19.1')
+    and, where the narrative states the same level in a sentence, the two must agree or that field is dropped. The headline index must be
+    present and must agree with the 'KEY FINDINGS' sentence, otherwise the whole report is rejected."""
+    t = re.sub(r"\s+", " ", clean(text))
+    m = re.match(rf"\s*Australian Industry Index ({MONTH_RE}) (\d{{4}}) ", t)
+    if not m: return [], ["ai_group report pdf: title 'Australian Industry Index <Month> <Year>' not found at the start"]
+    p0 = f"{int(m.group(2)):04d}-{MONTH_NO[m.group(1).lower()]:02d}"
+    rows, problems = [], []
+    for label, field, narr in AI_PDF_PANEL:
+        pm = re.search(rf"{label}\s*(?:\([^)]*\)\s*)?[▲▼]\s*({NUM})\s*points\s*({NUM})", t)
+        if not pm: problems.append(f"ai_group {p0}: no summary-panel entry for {field}"); continue
+        val = _f(pm.group(2))
+        if not -100 <= val <= 100: problems.append(f"ai_group {p0}: {field} value {val} outside the believable range"); continue
+        nm = re.search(narr + r"\s+(-?\s?\d+(?:\.\d+)?)", t, re.I)       # a line wrap can split the sign from the digits ('to - 28.2')
+        evidence = "pdf panel"
+        if nm:
+            said = _f(nm.group(1).replace(" ", ""))
+            if abs(said - val) > 0.051:
+                msg = f"ai_group {p0}: panel says {field} {val} but the narrative says {said}"
+                if field == "aii": return [], problems + [msg + "; headline disagrees, report rejected"]
+                problems.append(msg + "; field dropped"); continue
+            evidence = "pdf panel+narrative"
+        rows.append(row("ai_group", field, p0, val, p0, source, evidence))
+    if not any(r["field"] == "aii" for r in rows): return [], problems + [f"ai_group {p0}: headline index missing, report rejected"]
+    return rows, problems
+
 def parse_ai_pmi_pdf(text, source=""):
     """Old-style Ai Group PMI report (50 = no change). Do NOT splice this onto the newer Australian Industry Index series:
     the new PMI is published as a net balance centred on 0 and no conversion has been verified."""
@@ -262,6 +301,7 @@ def parse_any(text, source=""):
     if re.search(r"Consumer Sentiment\s*[–—-]\s*(?:" + MONTH_RE + ")", t): return parse_westpac(text, source)
     if "NAB Monthly Business Survey" in t: return parse_nab(text, source)
     if re.search(r"Australian Industry Index - ", t): return parse_ai_index(text, source)
+    if re.match(rf"\s*Australian Industry Index ({MONTH_RE}) \d{{4}} ", re.sub(r"\s+", " ", t)): return parse_ai_report_pdf(text, source)
     if re.search(r"Australian PMI trend", re.sub(r"\s+", " ", t)): return parse_ai_pmi_pdf(text, source)
     return [], [f"{source or 'text'}: layout not recognised"]
 

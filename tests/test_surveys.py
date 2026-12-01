@@ -270,3 +270,66 @@ def test_collector_saves_the_text_of_a_rejected_document(tmp_path):
     f = FakeFetcher({"https://x.test/er20300312.pdf": b"report"})
     C.collect(collector_cfg(), ["2030-03"], f=f, path=tmp_path / "s.csv", to_text=lambda b: "an unrecognised layout", reject_dir=tmp_path / "rej")
     assert [p.read_text() for p in (tmp_path / "rej").glob("*.txt")] == ["an unrecognised layout"]
+
+
+# ---------- Ai Group monthly report PDF (invented values, real layout) ----------
+AI_PDF = """ 
+Australian Industry Index®
+March 2031
+Headline words
+KEY FINDINGS
+• The Australian Industry Index® rose 2.5 points in March to -9.5
+(seasonally adjusted).
+Australian Industry
+Index® (all industry)
+▲ 2.5 points
+-9.5
+  Australian PMI®
+(manufacturing)
+▼ 4.0points
+-12.0
+Australian PCI®
+(construction)
+▲ 1.0 points
+-7.0
+  Activity/sales
+▲ 1.1 points -8.0
+  Employment
+▲ 2.0 points -3.0
+  New orders
+▲ 3.0 points -11.0
+  Input volumes
+▲ 1.0 points -2.0
+  Input prices
+▲ 4.0 points 60.0
+  Sales prices
+▲ 1.5 points 20.0
+Average wages
+▼ 1.0 points 45.0
+Activity indicators
+• The Australian PMI® (manufacturing) declined by 4.0 points
+to -12.0 in March, reversing earlier gains.
+• The activity/sales indicator improved by 1.1 points to -
+8.0 in March.
+"""
+
+def test_ai_group_report_pdf_reads_panel_and_cross_checks_the_narrative():
+    rows, problems = S.parse_any(AI_PDF, "x")
+    v = {r["field"]: (r["value"], r["evidence"]) for r in rows}
+    assert not problems and set(r["period"] for r in rows) == {"2031-03"}
+    assert v["aii"] == (-9.5, "pdf panel+narrative") and v["aii_pmi"][0] == -12.0 and v["aii_wages"] == (45.0, "pdf panel")
+    assert v["aii_activity"] == (-8.0, "pdf panel+narrative")            # sign split from digits by a line wrap
+
+def test_ai_group_report_pdf_headline_disagreeing_with_its_sentence_rejects_the_report():
+    rows, problems = S.parse_any(AI_PDF.replace("to -9.5\n(seasonally", "to -8.5\n(seasonally"), "x")
+    assert rows == [] and any("headline disagrees" in p for p in problems)
+
+def test_ai_group_report_pdf_other_field_disagreeing_is_dropped_alone():
+    rows, problems = S.parse_any(AI_PDF.replace("to -12.0 in March", "to -13.0 in March"), "x")
+    assert "aii_pmi" not in {r["field"] for r in rows} and "aii" in {r["field"] for r in rows} and any("field dropped" in p for p in problems)
+
+@real
+def test_real_ai_group_report_pdf_matches_the_published_numbers():
+    rows, problems = S.parse_any(sample("aigroup_report_2026-10.txt"), "x")
+    v = {r["field"]: r["value"] for r in rows}
+    assert not problems and v["aii"] == -19.1 and v["aii_pmi"] == -20.1 and v["aii_pci"] == -26.9 and v["aii_input_prices"] == 69.3 and len(v) == 10
