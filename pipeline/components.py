@@ -90,7 +90,8 @@ def identity_levels(df, total_item="GPM", total_sector="SSS", components=COMPONE
     gdp = pick(df, "VCH", total_item, total_sector)
     X = {}
     for label, item, sec in components:
-        try: X[label] = pick(df, "VCH", item, sec).diff() / gdp.shift(1) * 100
+        sign = -1 if item == "MGS" else 1          # imports are subtracted from GDP
+        try: X[label] = sign * pick(df, "VCH", item, sec).diff() / gdp.shift(1) * 100
         except LookupError: pass
     if not X: return None
     X = pd.DataFrame(X); g = gdp.pct_change() * 100

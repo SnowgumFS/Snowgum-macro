@@ -35,3 +35,16 @@ def test_one_decimal_rounding_alone_does_not_fail_the_identity():
 
 def test_a_biased_component_fails_even_with_rounding():
     assert "FAIL" in c.text(c.identity(fake(resid=0.3)))
+
+def test_levels_cross_check_subtracts_imports():
+    q = pd.period_range("2015Q1", periods=20, freq="Q"); rows = []
+    comp = {"FCE": 60 + np.arange(20) * 0.3, "GFC": 25 + np.arange(20) * 0.1, "XGS": 20 + np.arange(20) * 0.2, "MGS": 22 + np.arange(20) * 0.3,
+            "IST": np.ones(20), "SDE": np.zeros(20)}
+    gdp = comp["FCE"] + comp["GFC"] + comp["XGS"] - comp["MGS"] + comp["IST"] + comp["SDE"]
+    def add(item, sec, v):
+        for t, x in zip(q, v): rows.append({"MEASURE: m": "VCH: v", "DATA_ITEM: d": f"{item}: i", "SECTOR: s": f"{sec}: s", "TSEST: t": "20: SA",
+                                            "UNIT_MEASURE: u": "AUD: a", "TIME_PERIOD: t": str(t).replace("Q", "-Q"), "OBS_VALUE: v": x})
+    add("FCE", "PHS", comp["FCE"] * 0.8); add("FCE", "GGS", comp["FCE"] * 0.2); add("GFC", "SSS", comp["GFC"]); add("XGS", "SSS", comp["XGS"])
+    add("MGS", "SSS", comp["MGS"]); add("IST", "SSS", comp["IST"]); add("SDE", "SSS", comp["SDE"]); add("GPM", "SSS", gdp)
+    lv = c.identity_levels(c.load(pd.DataFrame(rows).to_csv(index=False).encode()))
+    assert lv["resid"].abs().max() < 1e-9
