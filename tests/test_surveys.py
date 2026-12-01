@@ -441,3 +441,11 @@ def test_local_offset_test_ignores_a_drifting_gap_but_flags_an_isolated_error():
     a = true.round(); a.iloc[30] += 6                            # one transcription error
     d = local_offset_test(a, b)
     assert list(d[d.flagged].index.astype(str)) == ["2017-07"]
+
+
+def test_anchor_check_reports_ok_mismatch_and_missing(tmp_path):
+    from pipeline.survey_crosscheck import check_anchors
+    df = pd.DataFrame([S.row("nab", "confidence", "2030-03", -15.0, "2030-03", "x", "table")])
+    (tmp_path / "a.csv").write_text("survey,field,period,value,tolerance,source\nnab,confidence,2030-03,-15,0,site A\nnab,confidence,2030-03,-13,0,site B\nnab,conditions,2030-03,-2,0,site C\n")
+    out, bad = check_anchors(df, tmp_path / "a.csv")
+    assert bad == 1 and out[0].startswith("   OK") and out[1].startswith("   MISMATCH") and out[2].startswith("   NOT IN STORE")

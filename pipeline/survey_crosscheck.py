@@ -45,6 +45,23 @@ def local_offset_test(a, b, window=LOCAL_WINDOW, tol=LOCAL_TOL):
     d["flagged"] = d["resid"].abs() > tol
     return d
 
+def check_anchors(df, anchors_csv="review/anchors.csv"):
+    """External reference points (each with the source it was read from) that the store must agree with. They never feed a model; they are the
+    sense-check for months where a value has only been transcribed. A mismatch means one of the two is wrong and a person must look."""
+    import csv, os
+    if not os.path.exists(anchors_csv): return ["   (no review/anchors.csv found)"], 0
+    out, bad = [], 0
+    for a in csv.DictReader(open(anchors_csv, encoding="utf-8-sig")):
+        if not a.get("survey") or a["survey"].startswith("#"): continue
+        tol = float(a.get("tolerance") or 0.0)
+        s = S.series(df, a["survey"], a["field"])
+        p = pd.Period(a["period"], freq="M")
+        if p not in s.index: out.append(f"   NOT IN STORE {a['survey']} {a['field']} {a['period']}: anchor {a['value']} ({a['source'][:60]})"); continue
+        ok = abs(float(s[p]) - float(a["value"])) <= tol + 1e-9
+        bad += not ok
+        out.append(f"   {'OK' if ok else 'MISMATCH'} {a['survey']} {a['field']} {a['period']}: store {s[p]:g} vs anchor {a['value']} ({a['source'][:60]})")
+    return out, bad
+
 def rba_series(sid, title):
     _, s, _ = rba.fetch_series(H3, sid, title)
     return pd.Series(s.values, index=pd.PeriodIndex(pd.to_datetime(s.index), freq="M"))
@@ -71,6 +88,8 @@ def run(store=S.STORE, fetch=rba_series, meta=rba.series_meta):
                 f"   share of months within the tolerance: {1 - d['flagged'].mean():.0%}; flagged: {int(d['flagged'].sum())}"]
         out += [f"   FLAGGED {p}: NAB {r['nab']:.0f} vs H3 {r['h3']:.1f}; gap {r['gap']:.1f} against local typical {r['local_gap']:.1f}" for p, r in d[d["flagged"]].iterrows()]
         d.reset_index().rename(columns={"index": "period"}).to_csv("crosscheck_nab_conditions.csv", index=False)
+    lines, nbad = check_anchors(df)
+    out += ["", "External reference points (review/anchors.csv): each value read from a published source, never used as model input"] + lines
     out += ["", "RESULT: " + ("FAILED (Westpac values do not match the RBA)" if fail else "Westpac matches the RBA series exactly; NAB flags listed above are for review, they do not stop the build")]
     return "\n".join(out), fail
 
