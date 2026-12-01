@@ -1,0 +1,29 @@
+COMPONENT-MODEL INTEGRITY CHECK (discovery only; nothing here feeds a model yet)
+flow ANA_EXP
+
+GDP-like data items found: GPM: Gross domestic product
+
+Components found: household consumption, government consumption, investment (GFCF, all sectors), change in inventories, exports, imports, statistical discrepancy (E)
+  household consumption              1990Q1 to 2026Q2  n=146  last=+0.20
+  government consumption             1990Q1 to 2026Q2  n=146  last=+0.10
+  investment (GFCF, all sectors)     1990Q1 to 2026Q2  n=146  last=-0.10
+  change in inventories              1990Q1 to 2026Q2  n=146  last=-0.10
+  exports                            1990Q1 to 2026Q2  n=146  last=+0.20
+  imports                            1990Q1 to 2026Q2  n=146  last=-0.10
+  statistical discrepancy (E)        1990Q1 to 2026Q2  n=146  last=+0.20
+
+IDENTITY: GDP growth minus the sum of component contributions, 1990Q1 to 2026Q2 (n=146)
+  mean +0.001  sd 0.085  max |resid| 0.200  last 40 quarters max |resid| 0.200
+  quarters with |resid| > 0.06: 83
+  FAIL: the components do not add to GDP; do not build on them until explained
+
+Last 8 quarters (contribution, percentage points):
+        household consumption  government consumption  investment (GFCF, all sectors)  change in inventories  exports  imports  statistical discrepancy (E)  GDP  sum  resid
+2024Q3                    0.1                     0.4                             0.3                   -0.2      0.1     -0.1                         -0.3  0.3  0.3   -0.0
+2024Q4                    0.3                     0.1                             0.0                   -0.1      0.0      0.0                          0.0  0.4  0.3    0.1
+2025Q1                    0.3                     0.1                             0.1                    0.1      0.1     -0.2                         -0.1  0.4  0.4    0.0
+2025Q2                    0.5                     0.2                            -0.2                    0.0      0.3     -0.4                          0.2  0.8  0.6    0.2
+2025Q3                    0.3                     0.3                             0.8                   -0.4      0.4     -0.5                         -0.2  0.5  0.7   -0.2
+2025Q4                    0.2                     0.2                             0.2                    0.4      0.4     -0.4                         -0.1  0.9  0.9    0.0
+2026Q1                    0.2                    -0.1                             0.8                   -0.1     -0.3     -0.5                          0.2  0.3  0.2    0.1
+2026Q2                    0.2                     0.1                            -0.1                   -0.1      0.2     -0.1                          0.2  0.4  0.4    0.0
