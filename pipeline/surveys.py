@@ -296,6 +296,62 @@ def parse_ai_pmi_pdf(text, source=""):
     return [row("ai_group", "pmi_old", p0, _f(k.group(1)), p0, source, "pdf"), row("ai_group", "pmi_old_trend", p0, _f(k.group(4)), p0, source, "pdf")], []
 
 # ======================= detection, storage, access =======================
+# ---------- NAB history supplied as a CSV (one row per month, one column per series) ----------
+NAB_CSV_ALIASES = {"business confidence": "confidence", "confidence": "confidence", "business conditions": "conditions", "conditions": "conditions",
+    "trading": "trading", "trading conditions": "trading", "profitability": "profitability", "employment": "employment", "forward orders": "fwd_orders",
+    "forw ard orders": "fwd_orders", "fwd orders": "fwd_orders", "capex": "capex", "capital expenditure": "capex", "stocks": "stocks", "exports": "exports",
+    "labour costs": "labour_costs", "purchase costs": "purchase_costs", "final products prices": "product_prices", "product prices": "product_prices",
+    "retail prices": "retail_prices", "capacity utilisation rate": "capacity_util", "capacity utilisation": "capacity_util"}
+NAB_FIELDS = {f for _, f in NAB_LABELS}
+
+def csv_period(x):
+    """'2014-01', '2014-01-31', '2014/01', 'Jan-14', 'Jan 2014' -> '2014-01'. Day-first or month-first slash dates are ambiguous and refused."""
+    x = x.strip()
+    m = re.fullmatch(r"(\d{4})[-/](\d{1,2})(?:-\d{1,2})?", x)
+    if m and 1 <= int(m.group(2)) <= 12: return f"{int(m.group(1)):04d}-{int(m.group(2)):02d}"
+    m = re.fullmatch(r"([A-Za-z]{3})[A-Za-z]*[-\s](\d{2}|\d{4})", x)
+    if m and m.group(1).lower() in MON3_NO:
+        y = int(m.group(2)); y = y if y >= 100 else (1900 + y if y >= 90 else 2000 + y)
+        return f"{y:04d}-{MON3_NO[m.group(1).lower()]:02d}"
+    return None
+
+def parse_nab_csv(text, source="csv"):
+    """NAB history supplied as a CSV. Same integrity rules as the PDF reports: values numeric and plausible, no duplicated months, and
+    business conditions must equal the average of trading, profitability and employment (tolerance 1.0), otherwise that month's
+    four values are dropped. Rows are stored as if first published in their own month (evidence 'csv'); where a PDF value exists for
+    the same month the store flags any disagreement beyond the revision tolerance."""
+    import csv, io
+    table = [r for r in csv.reader(io.StringIO(text.lstrip("\ufeff"))) if any(c.strip() for c in r)]
+    if len(table) < 2: return [], [f"{source}: no data rows"]
+    problems, cols = [], {}
+    for i, h in enumerate(table[0][1:], 1):
+        k = re.sub(r"\s+", " ", h.strip().lower())
+        f = NAB_CSV_ALIASES.get(k) or (k if k in NAB_FIELDS else None)
+        if f is None: problems.append(f"{source}: column '{h.strip()}' not recognised, ignored")
+        elif f in cols.values(): problems.append(f"{source}: column '{h.strip()}' duplicates {f}, ignored")
+        else: cols[i] = f
+    if "conditions" not in cols.values() and "confidence" not in cols.values(): return [], problems + [f"{source}: neither conditions nor confidence column found"]
+    seen, vals = set(), {}
+    for n, r in enumerate(table[1:], 2):
+        p = csv_period(r[0]) if r else None
+        if not p: problems.append(f"{source} row {n}: period '{r[0] if r else ''}' not understood (use YYYY-MM); row skipped"); continue
+        if p in seen: problems.append(f"{source} row {n}: month {p} appears twice; later row skipped"); continue
+        seen.add(p)
+        for i, f in cols.items():
+            raw = r[i].strip() if i < len(r) else ""
+            if raw in ("", "n.a.", "na", "NA", "-", "n/a"): continue
+            try: v = float(raw.replace("\u2212", "-").replace("\u2013", "-"))
+            except ValueError: problems.append(f"{source} {p}: {f} value '{raw}' is not a number; skipped"); continue
+            lo, hi = (-10, 25) if f in NAB_PCT_FIELDS and f != "capacity_util" else ((50, 100) if f == "capacity_util" else (-100, 100))
+            if not lo <= v <= hi: problems.append(f"{source} {p}: {f} value {v} outside the believable range {lo} to {hi}; skipped"); continue
+            vals[(f, p)] = v
+    for p in sorted(seen):
+        c = [vals.get((f, p)) for f in NAB_COMPONENTS]
+        if all(x is not None for x in c) and vals.get(("conditions", p)) is not None and abs(sum(c) / 3 - vals[("conditions", p)]) > 1.0:
+            problems.append(f"{source} {p}: conditions {vals[('conditions', p)]} is not the average of its components {c}; those four values dropped")
+            for f in ("conditions",) + NAB_COMPONENTS: vals.pop((f, p), None)
+    return [row("nab", f, p, v, p, source, "csv") for (f, p), v in sorted(vals.items(), key=lambda kv: (kv[0][1], kv[0][0]))], problems
+
 def parse_any(text, source=""):
     t = clean(text)
     if re.search(r"Consumer Sentiment\s*[–—-]\s*(?:" + MONTH_RE + ")", t): return parse_westpac(text, source)
@@ -374,6 +430,11 @@ def ingest(folder, path=STORE):
             try: text = pdf_text(f.read_bytes(), pages=8)
             except Exception as e: problems.append(f"{f.name}: PDF text extraction failed ({str(e)[:80]})"); continue
         elif f.suffix.lower() == ".txt": text = f.read_text(errors="replace")
+        elif f.suffix.lower() == ".csv":
+            if "nab" in f.name.lower():
+                r, p = parse_nab_csv(f.read_text(encoding="utf-8-sig", errors="replace"), f.name); rows += r; problems += p
+            else: problems.append(f"{f.name}: CSV not recognised (file name must contain 'nab')")
+            continue
         else: continue
         r, p = parse_any(text, f.name)
         rows += r; problems += [f"{f.name}: {x}" for x in p]

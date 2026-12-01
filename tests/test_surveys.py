@@ -333,3 +333,44 @@ def test_real_ai_group_report_pdf_matches_the_published_numbers():
     rows, problems = S.parse_any(sample("aigroup_report_2026-10.txt"), "x")
     v = {r["field"]: r["value"] for r in rows}
     assert not problems and v["aii"] == -19.1 and v["aii_pmi"] == -20.1 and v["aii_pci"] == -26.9 and v["aii_input_prices"] == 69.3 and len(v) == 10
+
+
+# ---------- NAB history supplied as CSV ----------
+NAB_CSV = """Month,Business confidence,Business conditions,Trading,Profitability,Employment,Capacity utilisation rate,Mystery
+Jan-31,-5,3,4,3,2,81.5,9
+2031-02,-3,4,5,3,4,81.9,9
+Mar 2031,1,6,6,6,6,82.0,9
+"""
+
+def test_nab_csv_loads_with_aliases_and_flags_unknown_columns():
+    rows, problems = S.parse_nab_csv(NAB_CSV, "t.csv")
+    d = {(r["field"], r["period"]): r["value"] for r in rows}
+    assert d[("conditions", "2031-01")] == 3 and d[("confidence", "2031-03")] == 1 and d[("capacity_util", "2031-02")] == 81.9
+    assert any("Mystery" in p for p in problems) and all(r["evidence"] == "csv" and r["report"] == r["period"] for r in rows)
+
+def test_nab_csv_conditions_that_are_not_the_average_of_components_are_dropped_for_that_month():
+    bad = NAB_CSV.replace("2031-02,-3,4,5,3,4", "2031-02,-3,9,5,3,4")
+    rows, problems = S.parse_nab_csv(bad, "t.csv")
+    assert not any(r["period"] == "2031-02" and r["field"] in ("conditions", "trading", "profitability", "employment") for r in rows)
+    assert any("not the average" in p for p in problems) and any(r["period"] == "2031-02" and r["field"] == "confidence" for r in rows)
+
+def test_nab_csv_refuses_ambiguous_dates_duplicates_text_and_wild_values():
+    t = "Month,Business confidence,Business conditions\n3/04/2031,1,1\n2031-05,1,1\n2031-05,2,2\n2031-06,abc,1\n2031-07,500,1\n"
+    rows, problems = S.parse_nab_csv(t, "t.csv")
+    d = {(r["field"], r["period"]): r["value"] for r in rows}
+    assert not any(p.startswith("2031-04") for _, p in d) and d[("confidence", "2031-05")] == 1
+    assert ("confidence", "2031-06") not in d and ("confidence", "2031-07") not in d and ("conditions", "2031-07") in d
+    assert len(problems) == 4
+
+def test_ingest_reads_a_nab_csv_into_the_store(tmp_path):
+    (tmp_path / "in").mkdir(); (tmp_path / "in" / "nab_history.csv").write_text(NAB_CSV)
+    out = S.ingest(tmp_path / "in", tmp_path / "s.csv")
+    assert "added" in out and not S.load(tmp_path / "s.csv").empty
+
+
+def test_crosscheck_compare_reports_overlap_and_outliers():
+    from pipeline.survey_crosscheck import compare
+    a = pd.Series([1.0, 2.0, 3.0, 4.0], index=pd.period_range("2030-01", periods=4, freq="M"))
+    b = pd.Series([1.0, 2.0, 3.5, 4.0, 9.0], index=pd.period_range("2030-01", periods=5, freq="M"))
+    r = compare(a, b, 0.1)
+    assert r["n"] == 4 and r["bad"] == [("2030-03", 3.0, 3.5)] and abs(r["max_abs"] - 0.5) < 1e-9

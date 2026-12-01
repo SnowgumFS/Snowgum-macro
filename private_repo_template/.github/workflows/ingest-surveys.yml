@@ -27,8 +27,12 @@ jobs:
       - name: Ingest
         env: {PYTHONPATH: code}
         run: python -m pipeline.surveys ingest inbox | tee ingest_report.txt
+      - name: Cross-check against the RBA (report only; never blocks the save)
+        continue-on-error: true
+        env: {PYTHONPATH: code}
+        run: python -m pipeline.survey_crosscheck | tee crosscheck_report.txt
       - name: Save the store and the report
         run: |
           git config user.name "snowgum-bot"; git config user.email "bot@users.noreply.github.com"
-          git add data ingest_report.txt
+          git add data ingest_report.txt crosscheck_report.txt
           git diff --cached --quiet && echo "nothing new" || (git commit -m "Survey store update" && git pull --rebase -q origin main && git push)

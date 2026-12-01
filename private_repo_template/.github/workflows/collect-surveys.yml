@@ -36,8 +36,12 @@ jobs:
           if [ -n "${{ inputs.from }}" ]; then args="--from ${{ inputs.from }}"; fi
           if [ -n "${{ inputs.to }}" ]; then args="$args --to ${{ inputs.to }}"; fi
           python -m pipeline.survey_collect --config code/config/surveys.yaml $args | tee collect_report.txt
+      - name: Cross-check against the RBA (report only; never blocks the save)
+        continue-on-error: true
+        env: {PYTHONPATH: code}
+        run: python -m pipeline.survey_crosscheck | tee crosscheck_report.txt
       - name: Save the store and the report
         run: |
           git config user.name "snowgum-bot"; git config user.email "bot@users.noreply.github.com"
-          git add data collect_report.txt rejected
+          git add data collect_report.txt rejected crosscheck_report.txt
           git diff --cached --quiet && echo "nothing new" || (git commit -m "Survey collection" && git pull --rebase -q origin main && git push)

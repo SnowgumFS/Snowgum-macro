@@ -25,3 +25,12 @@ def fetch_series(url, series_id, title_contains):
             if pd.notna(d):
                 pts[d] = float(r[j])
     return raw, pd.Series(pts).sort_index(), f"{series_id} | {title}"
+
+
+def series_meta(url, series_id):
+    """The table's own description rows for one series (Description, Units, Type, Frequency, Source...), so a series is never assumed to
+    be the seasonally adjusted, trend or original version without the RBA saying so."""
+    rows = list(csv.reader(io.StringIO(get(url).content.decode("utf-8-sig", errors="replace"))))
+    ids = next(r for r in rows if r and r[0].strip() == "Series ID")
+    j = [c.strip() for c in ids].index(series_id)
+    return {r[0].strip(): r[j].strip() for r in rows if r and r[0].strip() in ("Title", "Description", "Frequency", "Type", "Units", "Source", "Publication date") and len(r) > j}
