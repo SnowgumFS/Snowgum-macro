@@ -386,3 +386,48 @@ def test_offset_fit_accepts_a_constant_offset_within_rounding_and_finds_a_transc
     a2 = a.copy(); a2.iloc[10] += 4
     r = offset_fit(a2, b)
     assert not r["feasible"] and [p for p, *_ in r["suspects"]] == ["2020-11"]
+
+
+# ---------- NAB CSV cleaner and known-URL list ----------
+def clean_csv(rows):
+    head = "Month,Business confidence,Business conditions,Trading,Profitability,Employment,Capex,Source_PDF\n"
+    return head + "\n".join(rows) + "\n"
+
+def test_cleaner_keeps_good_months_and_quarantines_each_failure_with_a_reason():
+    from pipeline.nab_csv_clean import clean_table
+    ok = "https://web.archive.org/web/2020id_/https://business.nab.com.au/wp-content/uploads/2030/04/NAB-Monthly-Business-Survey-March-2030.pdf"
+    t = clean_csv([f"2030-03,5,10,12,9,9,3,{ok}",                                                        # good
+                   f"2030-04,5,10,12,9,9,3,{ok.replace('2030/04', '2030/05')}",                      # same headline as previous month: duplicate
+                   f"2030-06,1,20,12,9,9,3,{ok.replace('2030/04', '2030/07')}",                      # conditions 20 vs average 10
+                   f"2030-08,2,6,6,6,6,-60,{ok.replace('2030/04', '2030/09')}",                      # capex jump of 63
+                   f"2030-09,2,6,6,6,6,3,https://x.test/asx300-business-survey.pdf",                 # other survey
+                   f"2030-10,2,6,6,6,6,3,https://web.archive.org/x/wp-content/uploads/2035/01/a.pdf"]) # source years later
+    clean, held = clean_table(t, verified_from="2031-01")
+    assert [r["Month"] for r in clean] == ["2030-03", "2030-06", "2030-08"] or [r["Month"] for r in clean] == ["2030-03", "2030-06", "2030-08"]
+    why = {(h["Month"], h["Field"]): h["Reason"] for h in held}
+    assert "identical" in why[("2030-04", "conditions")] and "not the average" in why[("2030-06", "conditions")] and "jumps" in why[("2030-08", "capex")]
+    assert "ASX300" in why[("2030-09", "conditions")] and "cannot contain" in why[("2030-10", "conditions")]
+    june = next(r for r in clean if r["Month"] == "2030-06")
+    assert june["Business conditions"] == "" and june["Business confidence"] == "1"          # only the failing group is held back
+
+def test_cleaner_output_round_trips_through_the_importer_without_problems():
+    from pipeline.nab_csv_clean import clean_table, write_csv, ORDER, NAMES
+    t = clean_csv(["2030-03,5,10,12,9,9,3,https://x.test/a.pdf", "2030-05,7,8,10,7,7,2,https://x.test/b.pdf"])
+    clean, _ = clean_table(t, verified_from="2031-01")
+    import io, csv
+    buf = io.StringIO(); w = csv.DictWriter(buf, fieldnames=["Month"] + [NAMES[f] for f in ORDER] + ["Source_PDF"]); w.writeheader(); w.writerows(clean)
+    rows, problems = S.parse_nab_csv(buf.getvalue(), "t.csv")
+    assert problems == [] and {r["source"] for r in rows} == {"https://x.test/a.pdf", "https://x.test/b.pdf"}
+
+def test_cleaner_does_not_take_months_the_pdf_parser_reads_itself():
+    from pipeline.nab_csv_clean import clean_table
+    clean, held = clean_table(clean_csv(["2030-03,5,10,12,9,9,3,https://x.test/a.pdf"]), verified_from="2030-01")
+    assert clean == [] and all("PDF parser" in h["Reason"] for h in held)
+
+def test_collector_fetches_known_urls_and_parses_them(tmp_path):
+    from pipeline import survey_collect as C
+    (tmp_path / "urls.txt").write_text("# a comment\nhttps://x.test/known.pdf\n")
+    cfg = {"surveys": {"westpac_mi_sentiment": {"name": "t", "seeds": [], "probes": [], "known_urls_file": "urls.txt"}}}
+    f = FakeFetcher({"https://x.test/known.pdf": b"report"})
+    out = C.collect(cfg, ["2030-03"], f=f, path=tmp_path / "s.csv", to_text=lambda b: wp_text(WP_OK), base=tmp_path)
+    assert "known url" in out and not S.load(tmp_path / "s.csv").empty

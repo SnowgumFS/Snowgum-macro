@@ -7,6 +7,7 @@
 use: internal_only
 surveys:
   nab_business:
+    known_urls_file: config/nab_known_urls.txt
     name: NAB Monthly Business Survey (business conditions, business confidence, forward orders)
     publisher: National Australia Bank
     terms_url: https://www.nab.com.au/common/website-disclaimer

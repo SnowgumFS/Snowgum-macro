@@ -315,6 +315,11 @@ def csv_period(x):
         return f"{y:04d}-{MON3_NO[m.group(1).lower()]:02d}"
     return None
 
+def nab_value_ok(field, v):
+    """Believable range for a NAB value: net balances +-100, cost/price growth -10 to 25 (% per quarter), capacity utilisation 50 to 100 (%)."""
+    lo, hi = (-10, 25) if field in NAB_PCT_FIELDS and field != "capacity_util" else ((50, 100) if field == "capacity_util" else (-100, 100))
+    return lo <= v <= hi, lo, hi
+
 def parse_nab_csv(text, source="csv"):
     """NAB history supplied as a CSV. Same integrity rules as the PDF reports: values numeric and plausible, no duplicated months, and
     business conditions must equal the average of trading, profitability and employment (tolerance 1.0), otherwise that month's
@@ -323,15 +328,16 @@ def parse_nab_csv(text, source="csv"):
     import csv, io
     table = [r for r in csv.reader(io.StringIO(text.lstrip("\ufeff"))) if any(c.strip() for c in r)]
     if len(table) < 2: return [], [f"{source}: no data rows"]
-    problems, cols = [], {}
+    problems, cols, src_col = [], {}, None
     for i, h in enumerate(table[0][1:], 1):
         k = re.sub(r"\s+", " ", h.strip().lower())
+        if k in ("source", "source_pdf", "source pdf", "source url"): src_col = i; continue
         f = NAB_CSV_ALIASES.get(k) or (k if k in NAB_FIELDS else None)
         if f is None: problems.append(f"{source}: column '{h.strip()}' not recognised, ignored")
         elif f in cols.values(): problems.append(f"{source}: column '{h.strip()}' duplicates {f}, ignored")
         else: cols[i] = f
     if "conditions" not in cols.values() and "confidence" not in cols.values(): return [], problems + [f"{source}: neither conditions nor confidence column found"]
-    seen, vals = set(), {}
+    seen, vals, srcs = set(), {}, {}
     for n, r in enumerate(table[1:], 2):
         p = csv_period(r[0]) if r else None
         if not p: problems.append(f"{source} row {n}: period '{r[0] if r else ''}' not understood (use YYYY-MM); row skipped"); continue
@@ -342,15 +348,16 @@ def parse_nab_csv(text, source="csv"):
             if raw in ("", "n.a.", "na", "NA", "-", "n/a"): continue
             try: v = float(raw.replace("\u2212", "-").replace("\u2013", "-"))
             except ValueError: problems.append(f"{source} {p}: {f} value '{raw}' is not a number; skipped"); continue
-            lo, hi = (-10, 25) if f in NAB_PCT_FIELDS and f != "capacity_util" else ((50, 100) if f == "capacity_util" else (-100, 100))
-            if not lo <= v <= hi: problems.append(f"{source} {p}: {f} value {v} outside the believable range {lo} to {hi}; skipped"); continue
+            ok, lo, hi = nab_value_ok(f, v)
+            if not ok: problems.append(f"{source} {p}: {f} value {v} outside the believable range {lo} to {hi}; skipped"); continue
             vals[(f, p)] = v
+            if src_col is not None and src_col < len(r) and r[src_col].strip(): srcs[p] = r[src_col].strip()
     for p in sorted(seen):
         c = [vals.get((f, p)) for f in NAB_COMPONENTS]
         if all(x is not None for x in c) and vals.get(("conditions", p)) is not None and abs(sum(c) / 3 - vals[("conditions", p)]) > 1.0:
             problems.append(f"{source} {p}: conditions {vals[('conditions', p)]} is not the average of its components {c}; those four values dropped")
             for f in ("conditions",) + NAB_COMPONENTS: vals.pop((f, p), None)
-    return [row("nab", f, p, v, p, source, "csv") for (f, p), v in sorted(vals.items(), key=lambda kv: (kv[0][1], kv[0][0]))], problems
+    return [row("nab", f, p, v, p, srcs.get(p, source), "csv") for (f, p), v in sorted(vals.items(), key=lambda kv: (kv[0][1], kv[0][0]))], problems
 
 def parse_any(text, source=""):
     t = clean(text)
