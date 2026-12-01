@@ -9,7 +9,7 @@ extracted values and a short evidence string are written to the store.
     python -m pipeline.survey_collect                       # the last 4 months (daily job)
     python -m pipeline.survey_collect --from 2022-02 --to 2026-10      # back-fill
 """
-import argparse, datetime as dt, sys
+import argparse, datetime as dt, pathlib, re, sys
 import yaml
 from pipeline import surveys as S
 from pipeline import survey_discover as D
@@ -44,7 +44,7 @@ def candidates(f, sid, spec, months):
             else: log.append(f"   {sid} {period} via {p['name']}: nothing ({', '.join(f'{k} x{n}' for k, n in sorted(codes.items()))})")
     return out, log
 
-def collect(cfg, months, f=None, path=S.STORE, to_text=D.doc_text, only=None):
+def collect(cfg, months, f=None, path=S.STORE, to_text=D.doc_text, only=None, reject_dir=None):
     f = f or D.Fetcher()
     rows, notes = [], []
     for sid, spec in cfg["surveys"].items():
@@ -57,6 +57,10 @@ def collect(cfg, months, f=None, path=S.STORE, to_text=D.doc_text, only=None):
             try: text = to_text(content)
             except Exception as e: notes.append(f"   {url}: text extraction failed ({str(e)[:80]})"); continue
             r, problems = S.parse_any(text, url)
+            if not r and reject_dir:      # keep the text of anything rejected so the parser can be fixed against the real layout (private repo only)
+                d = pathlib.Path(reject_dir); d.mkdir(parents=True, exist_ok=True)
+                (d / (re.sub(r"[^A-Za-z0-9._-]+", "_", url.split("//", 1)[-1])[-120:] + ".txt")).write_text(text[:30000])
+                notes.append(f"   {url}: text saved to {reject_dir}/ for inspection")
             if r: notes.append(f"   {url}: {len(r)} values accepted ({why})")
             rows += r; notes += [f"   {url}: {x}" for x in problems]
     n, conflicts = S.add(rows, path)
@@ -71,7 +75,7 @@ def main(argv=None):
     a = ap.parse_args(argv)
     today = dt.date.today()
     months = month_range(a.a, a.b or f"{today.year:04d}-{today.month:02d}") if a.a else recent_months(today)
-    print(collect(yaml.safe_load(open(a.config)), months, only=a.only))
+    print(collect(yaml.safe_load(open(a.config)), months, only=a.only, reject_dir="rejected"))
 
 if __name__ == "__main__":
     sys.exit(main())

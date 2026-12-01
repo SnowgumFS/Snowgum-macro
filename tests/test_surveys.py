@@ -259,3 +259,14 @@ def test_month_helpers():
     import datetime as dt
     assert C.month_range("2025-11", "2026-02") == ["2025-11", "2025-12", "2026-01", "2026-02"]
     assert C.recent_months(dt.date(2026, 12, 1), 4) == ["2026-09", "2026-10", "2026-11", "2026-12"]
+
+
+def test_nab_narrative_accepts_capitalised_labels_as_in_the_2026_headline_panel():
+    t = "Business Confidence Fell 4pts (unrounded) to -13 index points, below its long-run average of 4 index points. Business Conditions Was flat in September at -1 index points, below average."
+    assert S.nab_narrative(t) == {"confidence": -13.0, "conditions": -1.0}
+
+def test_collector_saves_the_text_of_a_rejected_document(tmp_path):
+    from pipeline import survey_collect as C
+    f = FakeFetcher({"https://x.test/er20300312.pdf": b"report"})
+    C.collect(collector_cfg(), ["2030-03"], f=f, path=tmp_path / "s.csv", to_text=lambda b: "an unrecognised layout", reject_dir=tmp_path / "rej")
+    assert [p.read_text() for p in (tmp_path / "rej").glob("*.txt")] == ["an unrecognised layout"]

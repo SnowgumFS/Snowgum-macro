@@ -156,9 +156,9 @@ def nab_narrative(text):
     """Headline values for the report month from the summary sentences (used when the table is an image, as in some reports)."""
     t, out = re.sub(r"\s+", " ", text), {}
     gap = r"(?:[^.]|\.(?=\d)){0,90}?"
-    v = _first(rf"Business confidence{gap}\b(?:to|at)\s+(?:sit at\s+)?([+\-−–]?\d+)\s+index points?", t)
+    v = _first(rf"Business [Cc]onfidence{gap}\b(?:to|at)\s+(?:sit at\s+)?([+\-−–]?\d+)\s+index points?", t)
     if v is not None: out["confidence"] = v
-    v = _first(rf"Business conditions{gap}\b(?:to|at)\s+([+\-−–]?\d+)\s+index points?", t)
+    v = _first(rf"Business [Cc]onditions{gap}\b(?:to|at)\s+([+\-−–]?\d+)\s+index points?", t)
     if v is not None: out["conditions"] = v
     v = _first(rf"Capacity utilisation(?:[^.]|\.(?=\d)){{0,60}}?\bto\s+(\d+(?:\.\d+)?)%", t)
     if v is not None: out["capacity_util"] = v
