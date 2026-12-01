@@ -7,7 +7,9 @@ def test_run_models_end_to_end_on_synthetic_data():
     specs = {k: {**v, "group": "good" if k.startswith("good") else "noise"} for k, v in specs.items()}
     gp = g.iloc[:120]
     today = pd.Timestamp("2020-03-05")
-    res = r.run_models(gp, panel, specs, today, start=pd.Period("2012Q1", "Q"), loo=("good1",), profile_offsets=(-107, -16, 60))
+    specs["good1"]["alias"] = None
+    res = r.run_models(gp, panel, specs, today, start=pd.Period("2012Q1", "Q"), loo=("good1",), profile_offsets=(-107, -16, 60),
+                       variants={**{k: v for k, v in r.VARIANTS.items() if k != "nab_only"}, "nab_only": dict(r.VARIANTS["nab_only"], only=("good1",))})
     t = r.text(res, "synthetic GDP")
     assert set(res["horizons"]) == set(r.VARIANTS)
     for v in r.VARIANTS:
@@ -20,8 +22,8 @@ def test_run_models_end_to_end_on_synthetic_data():
             assert x["lo80"] < x["point"] < x["hi80"] and np.isfinite(x["yoy"])
     for v in r.PROFILE_VARIANTS:
         assert list(res["profile"][v].index) == [-107, -16, 60]
-    assert "good1" in res["horizons"]["combo_anchored"]["prev"][0]["without"] and "ACCURACY BY DATE" in t and "YEAR-ON-YEAR" in t
-    assert res["horizons"]["combo_plain"]["prev"][0]["scores"]["all scored quarters"]["rel_rmse"] < 1
+    assert "good1" in res["horizons"]["combo_trend"]["prev"][0]["without"] and "ACCURACY BY DATE" in t and "YEAR-ON-YEAR" in t
+    assert "BENCHMARK LADDER" in t and res["horizons"]["combo_trend"]["prev"][0]["scores"]["all scored quarters"]["rel_rmse"] < 1
 
 def test_pandemic_quarters_are_excluded_from_the_ex_pandemic_score():
     idx = pd.period_range("2015Q1", periods=40, freq="Q")

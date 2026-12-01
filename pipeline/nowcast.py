@@ -40,11 +40,18 @@ def gdp_age(off, t):
             return k
     return 12
 
-def anchor_series(g, k, window=12):
+def anchor_series(g, k, window=12, exclude=None):
     """Mean of the last `window` GDP growth quarters that were published when a forecast of quarter t is made,
-    k quarters earlier than t. A regime-adaptive replacement for the long-run mean as the forecast's starting point."""
+    k quarters earlier than t. A regime-adaptive replacement for the long-run mean as the forecast's starting point.
+    exclude=(first, last) skips those quarters (the pandemic), so the mean is of the last `window` NORMAL quarters rather than
+    being dragged by a -7% and a +3% print for the following three years."""
     ext = g.reindex(pd.period_range(g.index[0], g.index[-1] + 4, freq="Q"))
-    return ext.shift(k).rolling(window, min_periods=window).mean()
+    if exclude is None:
+        return ext.shift(k).rolling(window, min_periods=window).mean()
+    v = ext[(ext.index < exclude[0]) | (ext.index > exclude[1])].dropna()
+    m = v.rolling(window, min_periods=window).mean().reindex(ext.index).ffill()
+    m[m.index > g.dropna().index[-1]] = np.nan                     # nothing is known beyond the last published quarter
+    return m.shift(k)
 
 def _end(p):
     return p.end_time.normalize()
@@ -129,6 +136,29 @@ def _multi_forecast(y, X, t, train_q, method, groups=None, min_obs=None):
         M = Zs.values; lam = float(len(cols))
         b = np.linalg.solve(M.T @ M + lam * np.eye(len(cols)), M.T @ (yv - yv.mean()))
         return float(yv.mean() + zt.values @ b), {c: 1.0 / len(cols) for c in cols}
+    if method == "ridge_cv":
+        # ridge with the penalty chosen by leave-one-out cross-validation INSIDE the training window (closed form via the hat matrix)
+        M = Zs.values; yc = yv - yv.mean()
+        U, sv, Vt = np.linalg.svd(M, full_matrices=False); Uy = U.T @ yc
+        best = None
+        for lam in np.logspace(-1, 4, 26):
+            dsh = sv ** 2 / (sv ** 2 + lam); hat = ((U ** 2) * dsh).sum(axis=1)
+            loo = (yc - U @ (dsh * Uy)) / (1 - hat)
+            mse = float(np.mean(loo ** 2))
+            if best is None or mse < best[0]: best = (mse, lam)
+        b = Vt.T @ ((sv / (sv ** 2 + best[1])) * Uy)
+        a = np.abs(b); w = a / a.sum() if a.sum() > 0 else np.full(len(cols), 1.0 / len(cols))
+        return float(yv.mean() + zt.values @ b), dict(zip(cols, map(float, w)))
+    if method == "pls":
+        # one SUPERVISED diffusion index: the weights are the covariance of each standardised indicator with growth (partial least squares,
+        # one component), so the index is built to track GDP rather than to summarise the indicators' own variation (which is what PCA does)
+        M = Zs.values; yc = yv - yv.mean()
+        w = M.T @ yc; nrm = np.linalg.norm(w)
+        if nrm == 0:
+            return float(yv.mean()), {c: 1.0 / len(cols) for c in cols}
+        w = w / nrm; score = M @ w; slope = float(score @ yc / (score @ score))
+        a = np.abs(w)
+        return float(yv.mean() + slope * (zt.values @ w)), dict(zip(cols, map(float, a / a.sum())))
     grp = {}
     for c in cols:
         grp.setdefault((groups or {}).get(c, "all"), []).append(c)
@@ -143,78 +173,133 @@ def _multi_forecast(y, X, t, train_q, method, groups=None, min_obs=None):
     b = _ols(np.column_stack(F), yv)
     return float(b[0] + b[1:] @ np.array(ft)), {k: 1.0 / len(grp) for k in grp}
 
-def _weights(g, X, train_q, window=20, min_oos=None, shrink_k=10, min_obs=None):
-    """Inverse-MSE weights from recursive pseudo-forecasts WITHIN the training sample only.
+def _weights(g, X, train_q, window=20, min_oos=None, shrink_k=10, min_obs=None, skill=False):
+    """Weights from recursive pseudo-forecasts WITHIN the training sample only.
+    Default (inverse-MSE): w proportional to 1/MSE. When every indicator is only weakly informative the MSEs are nearly equal, so the weights are
+    nearly equal and a good indicator is diluted by the poor ones (it was getting about 6% of the weight among 17).
+    skill=True: w proportional to max(0, 1 - MSE_indicator / MSE_baseline), the indicator's out-of-sample skill over simply forecasting the baseline.
+    An indicator with no skill gets ZERO weight, and a good one keeps most of its weight. If none has skill the result is {} (forecast = baseline).
     A series with a short track record is not excluded, but its weight is scaled by n/(n+shrink_k), n being the
     number of out-of-sample quarters it has been scored on, so it earns influence as the evidence builds."""
-    errs = {c: [] for c in X.columns}
+    errs = {c: [] for c in X.columns}; base_errs = []
     for t in train_q[-window:]:
         past = [q for q in train_q if q < t]
+        if t in g.index and not np.isnan(g.at[t]):
+            base_errs.append((g.at[t] - g.reindex(past).mean()) ** 2)
         for c, f in _bridge_forecasts(g, X, t, past, min_obs).items():
             if t in g.index and not np.isnan(g.at[t]):
                 errs[c].append((g.at[t] - f) ** 2)
     mse = {c: (np.mean(e), len(e)) for c, e in errs.items() if len(e) >= (min_oos or {}).get(c, 8)}
     if not mse:
         return {}
-    w = {c: (1.0 / m) * n / (n + shrink_k) for c, (m, n) in mse.items()}; s = sum(w.values())
-    return {c: v / s for c, v in w.items()}
+    if skill:
+        mb = float(np.mean(base_errs)) if base_errs else float("nan")
+        w = {c: max(0.0, 1.0 - m / mb) * n / (n + shrink_k) for c, (m, n) in mse.items()} if mb > 0 else {}
+        w = {c: v for c, v in w.items() if v > 0}
+    else:
+        w = {c: (1.0 / m) * n / (n + shrink_k) for c, (m, n) in mse.items()}
+    s = sum(w.values())
+    return {c: v / s for c, v in w.items()} if s > 0 else {}
 
-def nowcast_one(g, X, t, min_train=40, min_obs=None, min_oos=None, A=None, method="combo", groups=None):
-    """Forecast of quarter t using only quarters before t. Returns (point, {indicator: weight}) or None.
-    With an anchor series A the bridges explain growth RELATIVE to the anchor and the anchor is added back."""
-    train_q = [q for q in g.dropna().index if q < t]
+def _winsorise(X, train_q, k):
+    """Clip every indicator to its training-window mean +/- k standard deviations (training window only), so one freak print
+    (a -17% lending quarter, a +46% vacancies quarter) cannot set a coefficient."""
+    Xc = X.copy()
+    for c in X.columns:
+        v = X[c].reindex(train_q).dropna()
+        if len(v) > 5 and v.std() > 0:
+            Xc[c] = X[c].clip(v.mean() - k * v.std(), v.mean() + k * v.std())
+    return Xc
+
+def _in(q, span):
+    return span is not None and span[0] <= q <= span[1]
+
+def nowcast_one(g, X, t, min_train=40, min_obs=None, min_oos=None, A=None, method="combo", groups=None,
+                exclude=None, trend=None, age=None, train_window=None, winsor=None):
+    """Forecast of quarter t using only what was published before t. Returns (point, {indicator: weight}) or None.
+    Starting point ('baseline'): the anchor series A (rolling mean of recent published quarters), or an OLS linear TREND fitted to the
+    training quarters (trend={'window': N or None}), or, with neither, the training mean. The indicators then explain growth RELATIVE
+    to that baseline and the baseline is added back.
+      exclude=(first, last): quarters kept OUT of every estimation step (the pandemic), though they are still scored.
+      age: quarters between t and the latest published GDP quarter at the as-of date (training stops there; a quarter not yet
+           published cannot be used to fit the model).
+      train_window: fit on only the most recent N usable quarters (the volatility of GDP growth has fallen by about three quarters since the 1980s).
+      winsor: clip indicators to mean +/- winsor standard deviations of the training window.
+      method 'baseline' returns the baseline itself (a benchmark with no indicators)."""
+    train_q = [q for q in g.dropna().index if q <= (t - age if age else t - 1) and not _in(q, exclude)]
+    if train_window:
+        train_q = train_q[-train_window:]
     if len(train_q) < min_train:
         return None
-    y = g
+    y, base = g, 0.0
     if A is not None:
         if np.isnan(A.get(t, np.nan)):
             return None
-        y = g - A.reindex(g.index)
+        y, base = g - A.reindex(g.index), float(A[t])
         train_q = [q for q in train_q if not np.isnan(y.get(q, np.nan))]
         if len(train_q) < min_train - 12:
             return None
-    if method != "combo":
+    elif trend is not None:
+        tq = train_q[-trend["window"]:] if trend.get("window") else train_q
+        o = np.array([q.ordinal for q in tq], float); c = o.mean()
+        slope, icpt = np.polyfit(o - c, g.reindex(tq).values, 1)
+        line = lambda qs: icpt + slope * (np.array([q.ordinal for q in qs], float) - c)
+        y, base = g - pd.Series(line(g.index), index=g.index), float(line([t])[0])
+    if method == "baseline":
+        return (base if (A is not None or trend is not None) else float(g.reindex(train_q).mean())), {"baseline": 1.0}
+    if winsor:
+        X = _winsorise(X, train_q, winsor)
+    if method not in ("combo", "combo_skill"):
         r = _multi_forecast(y, X, t, train_q, method, groups, min_obs)
-        return None if r is None else (r[0] + (A[t] if A is not None else 0.0), r[1])
-    w = _weights(y, X, train_q, min_oos=min_oos, min_obs=min_obs)
+        return None if r is None else (r[0] + base, r[1])
+    w = _weights(y, X, train_q, min_oos=min_oos, min_obs=min_obs, skill=(method == "combo_skill"))
     f = _bridge_forecasts(y, X, t, train_q, min_obs)
     use = {c: w[c] for c in f if c in w}
     if not use:
+        if method == "combo_skill" and w == {} and f:
+            return base + float(y.reindex(train_q).mean()), {"baseline": 1.0}       # no indicator has shown skill: forecast the baseline
         return None
     s = sum(use.values())
     wn = {c: v / s for c, v in use.items()}
-    return sum(f[c] * wn[c] for c in wn) + (A[t] if A is not None else 0.0), wn
+    return sum(f[c] * wn[c] for c in wn) + base, wn
 
-def backtest(g, panel, specs, horizon, start=None, min_train=40, anchor=None, method="combo"):
+def backtest(g, panel, specs, horizon, start=None, min_train=40, anchor=None, method="combo",
+             exclude=None, trend=None, train_window=None, winsor=None, only=None):
     """Expanding-window pseudo-real-time forecasts for one horizon. Returns a DataFrame of actual, model and benchmarks.
-    bench = expanding historical mean; bench_roll = the rolling-mean anchor (a stronger benchmark in a changing economy)."""
+    bench = historical mean of the published, non-excluded quarters; bench_roll = the rolling-mean anchor (a stronger benchmark in a changing economy).
+    only=(names...) restricts the model to those indicators (a stand-alone single-indicator benchmark)."""
     X = quarter_features(panel, specs, horizon)
+    if only:
+        X = X[[c for c in only if c in X.columns]]
     min_obs = {k: v["min_quarters"] for k, v in specs.items() if "min_quarters" in v}
     min_oos = {k: v["min_oos"] for k, v in specs.items() if "min_oos" in v}
     groups = {k: v["group"] for k, v in specs.items() if "group" in v}
     off, back = horizon_def(horizon)
     k = gdp_age(off, pd.Period("2010Q1", "Q"))
-    A = anchor_series(g, k, anchor or 12)
+    A = anchor_series(g, k, anchor or 12, exclude)
     rows = []
     for t in g.dropna().index:
         if start is not None and t < start:
             continue
-        r = nowcast_one(g, X, t, min_train, min_obs, min_oos, A if anchor else None, method, groups)
+        r = nowcast_one(g, X, t, min_train, min_obs, min_oos, A if anchor else None, method, groups, exclude, trend, k, train_window, winsor)
         if r is None:
             continue
-        bench = g.loc[[q for q in g.dropna().index if q < t]].mean()
+        bench = g.loc[[q for q in g.dropna().index if q <= t - k and not _in(q, exclude)]].mean()
         rows.append((t, g.at[t], r[0], bench, A.get(t, np.nan), len(r[1]), r[1]))
     return pd.DataFrame(rows, columns=["q", "actual", "model", "bench", "bench_roll", "n_ind", "weights"]).set_index("q")
 
-def live_nowcast(g, panel, specs, target, today, back=0, min_train=40, anchor=None, method="combo"):
+def live_nowcast(g, panel, specs, target, today, back=0, min_train=40, anchor=None, method="combo",
+                 exclude=None, trend=None, train_window=None, winsor=None, only=None):
     """Forecast of a not-yet-published quarter using exactly what has been published as of `today`."""
     off = (pd.Timestamp(today) - _end(target)).days
     X = quarter_features(panel, specs, (off, back))
+    if only:
+        X = X[[c for c in only if c in X.columns]]
     min_obs = {k: v["min_quarters"] for k, v in specs.items() if "min_quarters" in v}
     min_oos = {k: v["min_oos"] for k, v in specs.items() if "min_oos" in v}
-    A = anchor_series(g, gdp_age(off, target), anchor) if anchor else None
+    A = anchor_series(g, gdp_age(off, target), anchor, exclude) if anchor else None
     groups = {k: v["group"] for k, v in specs.items() if "group" in v}
-    r = nowcast_one(g, X, target, min_train, min_obs, min_oos, A, method, groups)
+    r = nowcast_one(g, X, target, min_train, min_obs, min_oos, A, method, groups, exclude, trend, None, train_window, winsor)
     return None if r is None else {"point": float(r[0]), "weights": r[1], "off": off, "back": back,
                                    "anchor": None if A is None else float(A[target])}
 
@@ -284,12 +369,13 @@ def yoy_table(g, bt, bt_now=None, age=1):
         rows.append((t, act, compound(vals + [bt.at[t, "model"]]), pers))
     return pd.DataFrame(rows, columns=["q", "actual", "model", "bench"]).set_index("q")
 
-def profile(g, panel, specs, offsets, start=None, anchor=12, method="combo", exclude=None):
-    """Forecast accuracy against days relative to the end of the target quarter: how error shrinks as data arrive."""
+def profile(g, panel, specs, offsets, start=None, anchor=12, method="combo", exclude=None, fit_exclude=None, **kw):
+    """Forecast accuracy against days relative to the end of the target quarter: how error shrinks as data arrive.
+    exclude = quarters left out of the SCORE; fit_exclude = quarters left out of the model's estimation; other options go to backtest."""
     out = []
     for off in offsets:
         back = 0 if off >= -46 else 1
-        bt = backtest(g, panel, specs, (off, back), start=start, anchor=anchor, method=method)
+        bt = backtest(g, panel, specs, (off, back), start=start, anchor=anchor, method=method, exclude=fit_exclude, **kw)
         if exclude is not None:
             bt = bt[(bt.index < exclude[0]) | (bt.index > exclude[1])]
         sc = score(bt) if len(bt) >= 8 else None

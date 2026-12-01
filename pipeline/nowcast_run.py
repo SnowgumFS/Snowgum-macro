@@ -26,11 +26,29 @@ def interval(bt, horizon_point, n=40, lo=0.1, hi=0.9):
     e = e[(e.index < COVID[0]) | (e.index > COVID[1])] if len(e) > 20 else e
     return float(horizon_point + e.quantile(lo)), float(horizon_point + e.quantile(hi)), int(len(e))
 
-VARIANTS = {"combo_plain": (None, "combo"), "combo_anchored": (12, "combo"),
-            "factor_anchored": (12, "factor"), "ridge_anchored": (12, "ridge")}
+NAB = "nab_business_conditions_h3"
+TREND = {"window": 60}            # OLS linear trend over the latest 60 usable (non-pandemic) quarters, extrapolated to the target quarter
+WINSOR = 3.5                      # indicators clipped to +/- 3.5 training-window standard deviations
+# Each variant is a set of options for nowcast.backtest. `exclude` keeps the pandemic quarters out of every estimation step (they are still scored,
+# and also reported ex-pandemic). The ladder is built so each row changes ONE thing: LEGACY (pandemic in training, 12-quarter mean anchor) ->
+# the same with the pandemic excluded -> an OLS trend baseline instead of the mean anchor -> different ways of blending the indicators.
+# BENCHMARKS are not models of the indicators: a baseline alone, and the best-known single input (NAB business conditions, RBA H3) on the same footing.
+VARIANTS = {
+    "legacy_combo_anchored": dict(anchor=12, method="combo"),
+    "combo_anchored_ex": dict(anchor=12, method="combo", exclude=COVID),
+    "combo_trend": dict(method="combo_skill", trend=TREND, exclude=COVID, winsor=WINSOR),
+    "factor_trend": dict(method="factor", trend=TREND, exclude=COVID, winsor=WINSOR),
+    "pls_trend": dict(method="pls", trend=TREND, exclude=COVID, winsor=WINSOR),
+    "ridge_cv_trend": dict(method="ridge_cv", trend=TREND, exclude=COVID, winsor=WINSOR),
+    "trend_only": dict(method="baseline", trend=TREND, exclude=COVID),
+    "anchor_only": dict(method="baseline", anchor=12, exclude=COVID),
+    "nab_only": dict(method="combo", trend=TREND, exclude=COVID, winsor=WINSOR, only=(NAB,)),
+}
+BENCHMARKS = ("trend_only", "anchor_only", "nab_only")
+LOO_VARIANTS = ("combo_trend", "pls_trend")
 AGE = {"prev": 1, "now": 1, "next": 2}      # quarters back from the target of the latest published GDP at each horizon
 PROFILE_OFFSETS = (-105, -75, -45, -15, 0, 15, 30, 45, 60)
-PROFILE_VARIANTS = ("combo_anchored", "factor_anchored")
+PROFILE_VARIANTS = ("combo_trend", "pls_trend")
 
 def yoy_scores(g, bt, bt_now, h):
     y = nowcast.yoy_table(g, bt, bt_now, AGE[h])
@@ -43,32 +61,33 @@ def yoy_scores(g, bt, bt_now, h):
                              bias=float((d["model"] - d["actual"]).mean()))
     return out
 
-def run_models(g, panel, specs, today, start=START, loo=("household_spending", "surveys"), profile_offsets=PROFILE_OFFSETS):
+def run_models(g, panel, specs, today, start=START, loo=("household_spending", "surveys"), profile_offsets=PROFILE_OFFSETS, variants=None):
     res = {"today": str(pd.Timestamp(today).date()), "inputs": sorted(panel), "horizons": {}, "live": {}, "profile": {}}
-    for vname, (anc, meth) in VARIANTS.items():
+    variants = {v: o for v, o in (variants or VARIANTS).items() if not o.get("only") or any(c in panel for c in o["only"])}
+    for vname, opt in variants.items():
         res["horizons"][vname] = {}
         for h in HORIZONS:
-            bt = nowcast.backtest(g, panel, specs, h, start=start, anchor=anc, method=meth)
+            bt = nowcast.backtest(g, panel, specs, h, start=start, **opt)
             info = {"scores": score_windows(bt), "n": len(bt),
                     "mean_weights": pd.DataFrame(list(bt["weights"])).fillna(0).mean().sort_values(ascending=False).round(3).to_dict() if len(bt) else {},
                     "recent": [(str(q), round(r.actual, 2), round(r.model, 2), round(r.bench_roll, 2) if r.bench_roll == r.bench_roll else float("nan")) for q, r in bt.tail(8).iterrows()],
                     "without": {}}
-            if vname in ("combo_anchored", "factor_anchored"):
+            if vname in LOO_VARIANTS:
                 for name in loo:             # a name is one input or a whole group (every input whose spec has that group)
                     drop = {k for k in panel if k == name or specs[k].get("group") == name}
                     if drop and len(panel) > len(drop):
                         p2 = {k: v for k, v in panel.items() if k not in drop}
-                        info["without"][name] = score_windows(nowcast.backtest(g, p2, specs, h, start=start, anchor=anc, method=meth))
+                        info["without"][name] = score_windows(nowcast.backtest(g, p2, specs, h, start=start, **opt))
             res["horizons"][vname][h] = (info, bt)
         for h in HORIZONS:
             info, bt = res["horizons"][vname][h]
             info["yoy"] = yoy_scores(g, bt, res["horizons"][vname]["now"][1], h)
     last = g.index[-1]
     targets = {"prev": (last + 1, 0), "now": (last + 2, 0), "next": (last + 3, 1)}
-    for vname, (anc, meth) in VARIANTS.items():
+    for vname, opt in variants.items():
         res["live"][vname] = {}
         for h, (t, back) in targets.items():
-            r = nowcast.live_nowcast(g, panel, specs, t, today, back=back, anchor=anc, method=meth)
+            r = nowcast.live_nowcast(g, panel, specs, t, today, back=back, **opt)
             if r:
                 lo, hi, n = interval(res["horizons"][vname][h][1], r["point"])
                 res["live"][vname][h] = {"target": str(t), "point": round(r["point"], 3), "lo80": round(lo, 3), "hi80": round(hi, 3), "n_errors": n,
@@ -83,10 +102,39 @@ def run_models(g, panel, specs, today, start=START, loo=("household_spending", "
                 if "next" in L:
                     L["next"]["yoy"] = round(nowcast.compound([pub(last), L["prev"]["point"], L["now"]["point"], L["next"]["point"]]), 2)
     for vname in PROFILE_VARIANTS:
-        if profile_offsets:
-            anc, meth = VARIANTS[vname]
-            res["profile"][vname] = nowcast.profile(g, panel, specs, profile_offsets, start=start, anchor=anc, method=meth, exclude=COVID)
+        if profile_offsets and vname in variants:
+            opt = dict(variants[vname]); fit_ex = opt.pop("exclude", None); anc = opt.pop("anchor", None); meth = opt.pop("method")
+            res["profile"][vname] = nowcast.profile(g, panel, specs, profile_offsets, start=start, anchor=anc, method=meth, exclude=COVID, fit_exclude=fit_ex, **opt)
     return res
+
+def _ex(bt):
+    return bt[(bt.index < COVID[0]) | (bt.index > COVID[1])]
+
+def ladder(res):
+    """One table per horizon: every variant against the two benchmarks on the SAME quarters, pandemic excluded from the score."""
+    L = ["===== BENCHMARK LADDER (pandemic quarters excluded from the score; ratio = this row's RMSE / the reference's RMSE on the same quarters, below 1 is better; "
+         "DM p tests that difference, two-sided, small-sample corrected)"]
+    flags = []
+    for h in HORIZONS:
+        L.append(f"  {h.upper()}: {LABEL[h]}")
+        bts = {v: _ex(res["horizons"][v][h][1]) for v in res["horizons"]}
+        refs = [r for r in ("trend_only", "nab_only") if r in bts]
+        for v, bt in bts.items():
+            if not len(bt): continue
+            e = bt["actual"] - bt["model"]; late = bt[bt.index >= pd.Period("2012Q3", "Q")]
+            corr = float(np.corrcoef(bt["actual"], bt["model"])[0, 1]) if bt["model"].std() > 0 else float("nan")
+            t = f"    {v:23s} n {len(bt):3d}  RMSE {np.sqrt((e ** 2).mean()):.3f}  corr {corr:5.2f}  RMSE 2012Q3+ {np.sqrt(((late['actual'] - late['model']) ** 2).mean()):.3f}"
+            for r in refs:
+                if r == v: continue
+                idx = bt.index.intersection(bts[r].index)
+                if len(idx) < 8: continue
+                ev, er = (bt["actual"] - bt["model"]).loc[idx], (bts[r]["actual"] - bts[r]["model"]).loc[idx]
+                ratio = float(np.sqrt((ev ** 2).mean()) / np.sqrt((er ** 2).mean())); _, p = nowcast.dm_test(er, ev)
+                t += f"  | vs {r} {ratio:.2f} (p {p:.2f})"
+                if r == "nab_only" and v not in BENCHMARKS and ratio > 1.02: flags.append(f"{h}/{v}: {ratio:.2f} times the NAB-only error")
+            L.append(t)
+    L.append("  " + ("MODELS THAT ARE WORSE THAN THE NAB-ONLY MODEL (more than 2% higher RMSE): " + "; ".join(flags) if flags else "No model is more than 2% worse than the NAB-only model at any horizon."))
+    return L
 
 def _line(w, sc):
     t = (f"  {w}: n {sc['n']}, RMSE {sc['rmse']:.2f}; vs long-run mean {sc['rmse_bench']:.2f} (ratio {sc['rel_rmse']:.2f}, DM p {sc['dm_p']:.3f})")
@@ -95,11 +143,16 @@ def _line(w, sc):
     return t + f"; corr {sc['corr']:.2f}, bias {sc['bias']:+.2f}"
 
 def text(res, gdp_ident):
-    L = ["GDP NOWCAST: BACKTEST AND LIVE ESTIMATES, ITERATION 3 (for review; not shown on the public dashboard)", f"run date {res['today']}",
+    L = ["GDP NOWCAST: BACKTEST AND LIVE ESTIMATES, ITERATION 4 (for review; not shown on the public dashboard)", f"run date {res['today']}",
          f"target: {gdp_ident}", f"inputs used ({len(res['inputs'])}): {', '.join(res['inputs'])}",
-         "Methods: COMBO = one-variable bridge regressions combined by inverse error; FACTOR = a diffusion index (first principal component of each indicator group: activity, labour, investment, financial) regressed on growth; "
-         "RIDGE = all indicators in one shrunk regression. ANCHORED = growth relative to the mean of the last 12 published quarters. Expanding window, pseudo-real-time with publication lags (lags unverified), final-vintage data. "
-         "DM p tests the model against each benchmark (ratio below 1 = smaller error). Year-on-year figures compound the three earlier published quarters with the nowcast.", ""]
+         "Methods: COMBO = one-variable bridge regressions combined by inverse error; FACTOR = first principal component of each indicator group (activity, labour, investment, financial, surveys) regressed on growth; "
+         "PLS = ONE supervised diffusion index whose weights are each indicator's covariance with growth (built to track GDP); RIDGE_CV = all indicators in one regression with the penalty chosen by leave-one-out cross-validation inside the training window. "
+         "Baselines: ANCHORED = growth relative to the mean of the last 12 published quarters; TREND = growth relative to an OLS linear trend fitted to the latest 60 usable quarters (the general downward drift in GDP growth). "
+         "EX = pandemic quarters (2020Q1-2021Q4) left out of EVERY estimation step (coefficients, weights, factors, baseline); they are still scored. LEGACY = the earlier specification, pandemic in the training data. "
+         "Indicators are clipped to +/- 3.5 training standard deviations in the trend models. Training uses only quarters ABS had published at the as-of date (a quarter-t-1 print is not used for a 'next' forecast). "
+         "Expanding window, pseudo-real-time with publication lags (lags unverified), final-vintage data. DM p tests the model against each benchmark (ratio below 1 = smaller error). "
+         "Year-on-year figures compound the three earlier published quarters with the nowcast.", ""]
+    L += ladder(res) + [""]
     for vname in res["horizons"]:
         for h in HORIZONS:
             info, _ = res["horizons"][vname][h]

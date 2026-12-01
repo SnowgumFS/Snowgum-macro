@@ -169,3 +169,97 @@ def test_error_profile_improves_as_the_quarter_end_approaches():
     g, panel, specs = make(noise=0.2)
     pr = n.profile(g, panel, specs, offsets=(-107, -16, 60), start=pd.Period("2008Q1", "Q"), anchor=12)
     assert pr["rmse"].iloc[0] > pr["rmse"].iloc[1] > pr["rmse"].iloc[2]
+
+
+# ---- iteration 4: pandemic exclusion, trend baseline, supervised factor, CV ridge, publication-age training
+
+PAND = (pd.Period("2020Q1", "Q"), pd.Period("2021Q4", "Q"))
+
+def make_shocked(seed=1, quarters=140, drift=0.0):
+    """Informative indicators, a downward drift in growth (optional) and a violent pandemic episode unrelated to the indicators."""
+    g, panel, specs = make(seed=seed, quarters=quarters, noise=0.2)
+    g = g.copy()
+    if drift: g = g - np.linspace(0, drift, len(g))
+    g.loc[PAND[0]:PAND[1]] = [0.3, -7.0, 3.4, 2.0, -1.0, 3.5, 1.0, 0.8]
+    return g, panel, specs
+
+def _rmse(bt, lo="2012Q1", hi="2019Q4"):
+    b = bt[(bt.index >= pd.Period(lo, "Q")) & (bt.index <= pd.Period(hi, "Q"))]
+    return float(np.sqrt(((b["actual"] - b["model"]) ** 2).mean()))
+
+def test_keeping_the_pandemic_out_of_estimation_protects_forecasts_made_after_it():
+    g, panel, specs = make_shocked()
+    kw = dict(start=pd.Period("2022Q3", "Q"))
+    with_p = n.backtest(g, panel, specs, "prev", **kw); without = n.backtest(g, panel, specs, "prev", exclude=PAND, **kw)
+    assert _rmse(without, "2022Q3", "2024Q4") < 0.9 * _rmse(with_p, "2022Q3", "2024Q4")
+
+def test_anchor_skips_excluded_quarters():
+    g = pd.Series(1.0, index=pd.period_range("2015Q1", periods=30, freq="Q")); g.loc[PAND[0]:PAND[1]] = -50.0
+    A = n.anchor_series(g, 1, window=4, exclude=PAND)
+    assert A[pd.Period("2022Q2", "Q")] == pytest.approx(1.0)                      # four normal quarters, the -50s ignored
+    assert n.anchor_series(g, 1, window=4)[pd.Period("2022Q2", "Q")] < 0           # without exclusion the pandemic is in the mean
+    assert np.isnan(A[g.index[-1] + 3])                                             # nothing beyond what was published
+
+def test_ols_trend_baseline_follows_a_downward_drift_that_a_mean_cannot():
+    g, panel, specs = make(seed=3, quarters=120, noise=0.2); g = g - np.linspace(0, 1.2, len(g))
+    kw = dict(start=pd.Period("2008Q1", "Q"))
+    plain = n.backtest(g, panel, specs, "prev", **kw)
+    tr = n.backtest(g, panel, specs, "prev", trend={"window": 40}, **kw)
+    base = n.backtest(g, panel, specs, "prev", method="baseline", trend={"window": 40}, **kw)
+    assert _rmse(tr, "2008Q1", "2019Q4") < 0.7 * _rmse(plain, "2008Q1", "2019Q4")
+    assert abs((base["actual"] - base["model"]).mean()) < 0.15 and abs((plain["actual"] - plain["model"]).mean()) > 0.15
+    assert set(base["weights"].iloc[0]) == {"baseline"}
+
+def test_a_quarter_not_yet_published_is_never_used_for_fitting():
+    g, panel, specs = make(); X = n.quarter_features(panel, specs, "next"); t = g.index[90]
+    base = n.nowcast_one(g, X, t, age=2)[0]
+    g2 = g.copy(); g2.at[t - 1] = 999.0                                              # GDP for t-1 is not out at a 'next' horizon
+    assert n.nowcast_one(g2, X, t, age=2)[0] == pytest.approx(base)
+    assert n.nowcast_one(g2, X, t, age=1)[0] != pytest.approx(base)                  # but at age 1 it legitimately is
+    bt = n.backtest(g, panel, specs, "next", start=pd.Period("2010Q1", "Q"))
+    bt2 = n.backtest(g2, panel, specs, "next", start=pd.Period("2010Q1", "Q"))
+    assert bt.at[t, "model"] == pytest.approx(bt2.at[t, "model"])
+
+def test_pls_and_cv_ridge_beat_the_benchmark_have_no_look_ahead_and_report_weights():
+    g, panel, specs = make(); specs = _with_groups(specs); groups = {k: v["group"] for k, v in specs.items()}
+    X = n.quarter_features(panel, specs, "prev"); t = g.index[90]
+    for method in ("pls", "ridge_cv"):
+        sc = n.score(n.backtest(g, panel, specs, "prev", start=pd.Period("2005Q1", "Q"), method=method, trend={"window": 60}))
+        assert sc["rel_rmse"] < 0.8 and sc["corr"] > 0.6, (method, sc)
+        point, w = n.nowcast_one(g, X, t, method=method, groups=groups)
+        assert abs(sum(w.values()) - 1) < 1e-9 and max(w["good1"], w["good2"]) > max(w["junk1"], w["junk2"])
+        g2 = g.copy(); g2[g2.index >= t] = 999.0; X2 = X.copy(); X2.loc[X2.index > t] = 999.0
+        assert n.nowcast_one(g2, X2, t, method=method, groups=groups)[0] == pytest.approx(point)
+
+def test_a_blend_is_not_worse_than_its_best_single_input_when_the_inputs_are_informative():
+    g, panel, specs = make(seed=5, noise=0.25); specs = _with_groups(specs)
+    kw = dict(start=pd.Period("2005Q1", "Q"), trend={"window": 60})
+    single = _rmse(n.backtest(g, panel, specs, "prev", only=("good1",), **kw), "2005Q1", "2019Q4")
+    for method in ("combo_skill", "pls", "ridge_cv"):
+        blend = _rmse(n.backtest(g, panel, specs, "prev", method=method, **kw), "2005Q1", "2019Q4")
+        assert blend <= single * 1.05, (method, blend, single)
+
+def test_only_restricts_the_model_to_the_named_indicators():
+    g, panel, specs = make()
+    bt = n.backtest(g, panel, specs, "prev", start=pd.Period("2010Q1", "Q"), only=("good2",))
+    assert set(k for w in bt["weights"] for k in w) == {"good2"}
+
+def test_winsorising_stops_one_freak_indicator_print_moving_the_forecast_much():
+    g, panel, specs = make(); X = n.quarter_features(panel, specs, "prev"); t = g.index[90]
+    X2 = X.copy(); X2.at[t, "good1"] = 1e6
+    clipped = n.nowcast_one(g, X2, t, winsor=3.5)[0]; sane = n.nowcast_one(g, X, t)[0]
+    assert abs(clipped - sane) < 8 and abs(n.nowcast_one(g, X2, t)[0] - sane) > 1000
+
+def test_skill_weights_give_noise_inputs_nothing_where_inverse_mse_gives_them_a_share():
+    g, panel, specs = make(seed=7, noise=0.25); X = n.quarter_features(panel, specs, "prev"); t = g.index[100]
+    train = [q for q in g.index if q < t]
+    inv, sk = n._weights(g, X, train), n._weights(g, X, train, skill=True)
+    junk = lambda w: w.get("junk1", 0) + w.get("junk2", 0)
+    assert junk(inv) > 0.05 and junk(sk) < junk(inv) / 3 and sk["good1"] + sk["good2"] > inv["good1"] + inv["good2"]
+    assert abs(sum(sk.values()) - 1) < 1e-9
+
+def test_with_no_informative_input_the_skill_blend_falls_back_to_the_baseline():
+    g, panel, specs = make(useful=False, seed=2)
+    bt = n.backtest(g, panel, specs, "prev", start=pd.Period("2010Q1", "Q"), method="combo_skill", trend={"window": 60})
+    base = n.backtest(g, panel, specs, "prev", start=pd.Period("2010Q1", "Q"), method="baseline", trend={"window": 60})
+    assert float(np.sqrt(((bt["actual"] - bt["model"]) ** 2).mean())) <= 1.1 * float(np.sqrt(((base["actual"] - base["model"]) ** 2).mean()))
