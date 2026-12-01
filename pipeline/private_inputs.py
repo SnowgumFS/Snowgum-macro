@@ -1,4 +1,4 @@
-"""Nowcast inputs that come from the PRIVATE survey store (S&P Global Flash PMI, later NAB confidence). The public repository holds only this
+"""Nowcast inputs that come from the PRIVATE survey store (S&P Global Flash PMI, NAB confidence and forward orders). The public repository holds only this
 loader and config/private_inputs.yaml (names, lags, groups, history rules: no values). The values live in the private repository, and a run that
 uses them must write its outputs to the private repository too (see private_repo_template/.github/workflows/nowcast-private.yml)."""
 import pandas as pd, yaml

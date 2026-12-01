@@ -16,3 +16,27 @@ store_inputs:
     min_quarters: 10
     min_oos: 6
     provisional: true
+  # NAB confidence and forward orders: FIRST PRINT of each month from the NAB PDFs in the private store (2015-03 on). Pre-specified as the two
+  # NAB forward-looking series the owner asked for, added before any backtest of them. NAB's headline business conditions is already a model input
+  # (RBA H3, revised series, 1997 on). lag_days 14 is an ASSUMPTION (NAB publishes about the second Tuesday of the following month).
+  # About 11 years of history, minus the 8 pandemic quarters left out of estimation, so they are PROVISIONAL like the flash.
+  nab_business_confidence:
+    survey: nab
+    field: confidence
+    group: surveys
+    lag_days: 14
+    transform: level
+    freq: M
+    min_quarters: 16
+    min_oos: 6
+    provisional: true
+  nab_forward_orders:
+    survey: nab
+    field: fwd_orders
+    group: surveys
+    lag_days: 14
+    transform: level
+    freq: M
+    min_quarters: 16
+    min_oos: 6
+    provisional: true

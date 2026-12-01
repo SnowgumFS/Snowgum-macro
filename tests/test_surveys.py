@@ -602,3 +602,28 @@ def test_nowcast_run_refuses_private_inputs_without_a_private_output_folder():
     import pytest
     from pipeline import nowcast_run
     with pytest.raises(SystemExit): nowcast_run.main(["--private-store", "x.csv"])
+
+
+def test_nab_infographic_headlines_are_read_in_order_and_cross_checked():
+    txt = ("Summary Business confidence fell 1pt in July. conditions rose 1pt in July to +4 index points. "
+           "-6 \n Index \n points \n +4 \n Index points \n Business Confidence \n Fell 1pt \n Business Conditions \n Rose 1pt "
+           "\n July 2026\n \nNAB Monthly Business Survey\n \nMonthly Moves +2pts Employment To 3 index points 0pt Trading To 8 index points +1pt Profitability To 1 index points -3pts Forward orders To -3 index points")
+    assert S.nab_infographic(txt) == {"confidence": -6.0, "conditions": 4.0}
+    swapped = txt.replace("-6 \n Index", "+9 \n Index")         # a misread order or value disagrees with the sentence: the report must not pass quietly
+    assert S.nab_infographic(swapped)["confidence"] == 9.0
+    rows, problems = S.parse_nab(txt, "t.pdf")
+    got = {(r["field"], r["period"]): r["value"] for r in rows}
+    assert not problems and got[("confidence", "2026-07")] == -6.0 and got[("conditions", "2026-07")] == 4.0 and got[("fwd_orders", "2026-07")] == -3.0
+    swapped_t = txt.replace("-6 \n Index \n points \n +4", "-6 \n Index \n points \n +7")
+    rows2, problems2 = S.parse_nab(swapped_t, "t.pdf")
+    assert any("conditions" in p for p in problems2)
+
+
+def test_private_inputs_config_names_the_three_store_inputs_with_assumptions_marked():
+    import yaml
+    cfg = yaml.safe_load(open("config/private_inputs.yaml"))["store_inputs"]
+    assert set(cfg) == {"flash_pmi_composite", "nab_business_confidence", "nab_forward_orders"}
+    for name, spec in cfg.items():
+        assert spec["provisional"] and spec["group"] == "surveys" and spec["freq"] == "M" and "lag_days" in spec
+    assert (cfg["nab_business_confidence"]["survey"], cfg["nab_business_confidence"]["field"]) == ("nab", "confidence")
+    assert (cfg["nab_forward_orders"]["survey"], cfg["nab_forward_orders"]["field"]) == ("nab", "fwd_orders")

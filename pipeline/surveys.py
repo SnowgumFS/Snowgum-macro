@@ -196,6 +196,14 @@ def nab_narrative(text):
     if v is not None: out["capacity_util"] = v
     return out
 
+def nab_infographic(text):
+    """2026 summary graphic: '<confidence> Index points <conditions> Index points Business Confidence ... Business Conditions' (the headline levels are
+    printed above their labels, in that order, when the sentence text gives only the monthly change). Both numbers are returned; the conditions
+    number is cross-checked against the narrative / table / moves by parse_nab, which guards against the two being read in the wrong order."""
+    t = re.sub(r"\s+", " ", text)
+    r = re.search(rf"([+\-−–]?\d+)\s*Index\s*points\s*([+\-−–]?\d+)\s*Index\s*points\s*Business Confidence.{{0,250}}?Business Conditions", t)
+    return {"confidence": _f(r.group(1)), "conditions": _f(r.group(2))} if r else {}
+
 NAB_MOVES = {"Employment": "employment", "Trading": "trading", "Profitability": "profitability", "Forward orders": "fwd_orders",
              "Capacity utilisation": "capacity_util", "Labour costs": "labour_costs", "Purchase costs": "purchase_costs", "Product prices": "product_prices"}
 
@@ -219,7 +227,8 @@ def parse_nab(text, source=""):
     if table and max(p for _, p in table) != rep:
         return [], problems + [f"nab {rep}: table's last month {max(p for _, p in table)} does not match the report month"]
     vals = {k: (v, "table") for k, v in table.items()}
-    srcs = {"narrative": {(f, rep): v for f, v in nab_narrative(t).items()}, "moves": {(f, rep): lv for f, (lv, mv) in nab_moves(t).items()}}
+    srcs = {"narrative": {(f, rep): v for f, v in nab_narrative(t).items()}, "moves": {(f, rep): lv for f, (lv, mv) in nab_moves(t).items()},
+            "infographic": {(f, rep): v for f, v in nab_infographic(t).items()}}
     for ev, d in srcs.items():
         for k, v in d.items():
             if k in vals:
