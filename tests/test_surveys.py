@@ -449,3 +449,28 @@ def test_anchor_check_reports_ok_mismatch_and_missing(tmp_path):
     (tmp_path / "a.csv").write_text("survey,field,period,value,tolerance,source\nnab,confidence,2030-03,-15,0,site A\nnab,confidence,2030-03,-13,0,site B\nnab,conditions,2030-03,-2,0,site C\n")
     out, bad = check_anchors(df, tmp_path / "a.csv")
     assert bad == 1 and out[0].startswith("   OK") and out[1].startswith("   MISMATCH") and out[2].startswith("   NOT IN STORE")
+
+
+def test_reference_check_counts_agreement_flags_big_gaps_and_finds_copied_values(tmp_path):
+    from pipeline.survey_crosscheck import check_reference, reference_anomalies, load_reference
+    df = pd.DataFrame([S.row("nab", "confidence", p, v, p, "x", "csv") for p, v in (("2030-03", 5.0), ("2030-06", 9.0), ("2030-09", 0.0))])
+    ref = pd.Series([5.0, 8.0, 7.0], index=pd.PeriodIndex(["2030-03", "2030-06", "2030-09"], freq="M"))
+    out, bad = check_reference(df, "confidence", ref, "confidence", since="2030-01")
+    assert bad == 1 and "exact 1, within 1: 2" in out[0] and any("2030-09" in l for l in out)
+    a = pd.Series([2.5, 4.0], index=pd.PeriodIndex(["2030-03", "2030-06"], freq="M")); b = pd.Series([2.5, 3.0], index=a.index)
+    assert len(reference_anomalies(a, b)) == 1
+    (tmp_path / "r.csv").write_text("Date,Value\n1/03/2030,5\n1/10/2030,-2\n")
+    r = load_reference(tmp_path / "r.csv")
+    assert list(r.index.astype(str)) == ["2030-03", "2030-10"]
+
+
+def test_reference_releases_a_held_conditions_value_only_when_it_agrees_and_never_the_components():
+    from pipeline.nab_csv_clean import clean_table
+    ok = "https://web.archive.org/web/2020id_/https://business.nab.com.au/wp-content/uploads/2030/04/NAB-Monthly-Business-Survey-March-2030.pdf"
+    t = clean_csv([f"2030-03,1,20,12,9,9,3,{ok}", f"2030-06,1,20,12,9,9,3,{ok.replace('2030/04', '2030/07')}"])      # both fail the identity check
+    clean, held = clean_table(t, verified_from="2031-01", ref_conditions={"2030-03": 19.5, "2030-06": 14.0})
+    by = {r["Month"]: r for r in clean}
+    assert by["2030-03"]["Business conditions"] == "20" and by["2030-03"]["Trading"] == "" and by["2030-03"]["Business confidence"] == "1"
+    assert "2030-06" not in by or by["2030-06"]["Business conditions"] == ""                                            # the reference disagrees, so it stays held
+    why = {(h["Month"], h["Field"]): h["Reason"] for h in held}
+    assert "released" in why[("2030-03", "trading")] and ("2030-03", "conditions") not in why and ("2030-06", "conditions") in why

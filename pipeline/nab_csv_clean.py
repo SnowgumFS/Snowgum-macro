@@ -40,7 +40,9 @@ def source_month(url):
     if m: return f"{int(m.group(2)):04d}-{S.MON3_NO[m.group(1)[:3].lower()]:02d}", "name"
     return None, None
 
-def clean_table(text, verified_from="2025-09"):
+def clean_table(text, verified_from="2025-09", ref_conditions=None):
+    """ref_conditions: optional {YYYY-MM: value} from an independent standalone conditions series. It can only RELEASE a conditions value the
+    identity check held back (when it agrees within 1 point); it never adds a value and never releases the components, which stay quarantined."""
     table = [r for r in csv.reader(io.StringIO(text.lstrip("﻿"))) if any(c.strip() for c in r)]
     head = table[0]; cols, src = {}, None
     for i, h in enumerate(head[1:], 1):
@@ -81,7 +83,10 @@ def clean_table(text, verified_from="2025-09"):
         c = [vals.get(f) for f in S.NAB_COMPONENTS]
         if all(x is not None for x in c) and "conditions" in vals and abs(sum(c) / 3 - vals["conditions"]) > 1.0:
             why = f"conditions {vals['conditions']:g} is not the average of trading, profitability and employment {c} (average {sum(c) / 3:.2f})"
-            for f in ("conditions",) + S.NAB_COMPONENTS: hold(p, f, vals.pop(f), why, url)
+            r = (ref_conditions or {}).get(p)
+            released = r is not None and abs(vals["conditions"] - r) <= 1.0
+            if released: why += f"; conditions released because an independent reference series gives {r:g} (components stay held: nothing confirms them)"
+            for f in (() if released else ("conditions",)) + S.NAB_COMPONENTS: hold(p, f, vals.pop(f), why, url)
         keep[p] = {"vals": vals, "url": url}
     months = sorted(keep)
     for i, p in enumerate(months):                 # identical to the previous month in the three headline fields = a month copied down
@@ -109,8 +114,13 @@ def write_csv(path, rows, fields):
 
 def main(argv=None):
     ap = argparse.ArgumentParser(); ap.add_argument("csv"); ap.add_argument("--out", default="."); ap.add_argument("--verified-from", default="2025-09")
+    ap.add_argument("--ref-conditions", help="standalone 'Date,Value' conditions reference (sense-check only)")
     a = ap.parse_args(argv)
-    clean, held = clean_table(open(a.csv, encoding="utf-8-sig").read(), a.verified_from)
+    ref = None
+    if a.ref_conditions:
+        from pipeline.survey_crosscheck import load_reference
+        ref = {str(k): float(v) for k, v in load_reference(a.ref_conditions).items()}
+    clean, held = clean_table(open(a.csv, encoding="utf-8-sig").read(), a.verified_from, ref)
     write_csv(f"{a.out}/nab_history_clean.csv", clean, ["Month"] + [NAMES[f] for f in ORDER] + ["Source_PDF"])
     write_csv(f"{a.out}/nab_history_quarantine.csv", held, ["Month", "Field", "Value", "Reason", "Source_PDF"])
     n = sum(1 for r in clean for f in ORDER if r[NAMES[f]] != "")

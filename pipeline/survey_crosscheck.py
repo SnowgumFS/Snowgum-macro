@@ -62,6 +62,29 @@ def check_anchors(df, anchors_csv="review/anchors.csv"):
         out.append(f"   {'OK' if ok else 'MISMATCH'} {a['survey']} {a['field']} {a['period']}: store {s[p]:g} vs anchor {a['value']} ({a['source'][:60]})")
     return out, bad
 
+def load_reference(path):
+    """A standalone 'Date,Value' file (day-first dates, one value per quarter-end month plus any later months) -> Series indexed by monthly Period."""
+    d = pd.read_csv(path)
+    return pd.Series(d["Value"].astype(float).values, index=pd.PeriodIndex(pd.to_datetime(d["Date"], dayfirst=True), freq="M")).sort_index()
+
+def check_reference(df, field, ref, label, since="2014-01"):
+    """Compares the stored values for one NAB field with a standalone reference series. A reference is a sense-check: its provenance is not
+    primary, so it can contradict the store but never overrides it. Agreement within 1 point is what NAB's own revisions allow; beyond 2 is flagged.
+    Also reports the reference's own anomalies: a confidence value that equals the conditions value for the same month to the decimal."""
+    s = S.series(df, "nab", field)
+    j = pd.concat([s.rename("store"), ref.rename("ref")], axis=1).dropna()
+    j = j[j.index >= pd.Period(since, freq="M")]
+    if j.empty: return [f"   {label}: no overlapping months"], 0
+    d = j["store"] - j["ref"]
+    out = [f"   {label}: {len(j)} overlapping months since {since}; exact {int((d == 0).sum())}, within 1: {int((d.abs() <= 1).sum())}, within 2: {int((d.abs() <= 2).sum())}, "
+           f"beyond 2: {int((d.abs() > 2).sum())}; mean difference {d.mean():+.2f}"]
+    out += [f"   FLAG {label} {p}: store {j.loc[p, 'store']:g} vs reference {j.loc[p, 'ref']:g}" for p in d.index[d.abs() > 2]]
+    return out, int((d.abs() > 2).sum())
+
+def reference_anomalies(cond, conf):
+    j = pd.concat([cond.rename("cond"), conf.rename("conf")], axis=1).dropna()
+    return [f"   reference anomaly {p}: confidence equals conditions ({r['conf']:g}), probably copied across" for p, r in j.iterrows() if r["cond"] == r["conf"] and r["cond"] != round(r["cond"])]
+
 def rba_series(sid, title):
     _, s, _ = rba.fetch_series(H3, sid, title)
     return pd.Series(s.values, index=pd.PeriodIndex(pd.to_datetime(s.index), freq="M"))
@@ -88,6 +111,15 @@ def run(store=S.STORE, fetch=rba_series, meta=rba.series_meta):
                 f"   share of months within the tolerance: {1 - d['flagged'].mean():.0%}; flagged: {int(d['flagged'].sum())}"]
         out += [f"   FLAGGED {p}: NAB {r['nab']:.0f} vs H3 {r['h3']:.1f}; gap {r['gap']:.1f} against local typical {r['local_gap']:.1f}" for p, r in d[d["flagged"]].iterrows()]
         d.reset_index().rename(columns={"index": "period"}).to_csv("crosscheck_nab_conditions.csv", index=False)
+    ref_lines = []
+    try:
+        rcond, rconf = load_reference("review/reference/nab_conditions_1997_2026.csv"), load_reference("review/reference/nab_confidence_1997_2026.csv")
+        for f, r, lab in (("conditions", rcond, "conditions"), ("confidence", rconf, "confidence")):
+            ref_lines += check_reference(df, f, r, lab)[0]
+        ref_lines += reference_anomalies(rcond, rconf)
+    except OSError:
+        ref_lines = ["   (no reference files in review/reference/)"]
+    out += ["", "Standalone reference series (review/reference/, provenance not primary; sense-check only)"] + ref_lines
     lines, nbad = check_anchors(df)
     out += ["", "External reference points (review/anchors.csv): each value read from a published source, never used as model input"] + lines
     out += ["", "RESULT: " + ("FAILED (Westpac values do not match the RBA)" if fail else "Westpac matches the RBA series exactly; NAB flags listed above are for review, they do not stop the build")]
