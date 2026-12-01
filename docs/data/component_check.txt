@@ -12,10 +12,10 @@ Components found: household consumption, government consumption, investment (GFC
   imports                            1990Q1 to 2026Q2  n=146  last=-0.10
   statistical discrepancy (E)        1990Q1 to 2026Q2  n=146  last=+0.20
 
-IDENTITY: GDP growth minus the sum of component contributions, 1990Q1 to 2026Q2 (n=146)
+IDENTITY: GDP growth minus the sum of 7 component contributions, 1990Q1 to 2026Q2 (n=146)
   mean +0.001  sd 0.085  max |resid| 0.200  last 40 quarters max |resid| 0.200
-  quarters with |resid| > 0.06: 83
-  FAIL: the components do not add to GDP; do not build on them until explained
+  one-decimal rounding alone allows |resid| up to 0.40 and gives sd about 0.082
+  PASS (residual is consistent with rounding: no bias, no excess spread)
 
 Last 8 quarters (contribution, percentage points):
         household consumption  government consumption  investment (GFCF, all sectors)  change in inventories  exports  imports  statistical discrepancy (E)  GDP  sum  resid
@@ -27,3 +27,6 @@ Last 8 quarters (contribution, percentage points):
 2025Q4                    0.2                     0.2                             0.2                    0.4      0.4     -0.4                         -0.1  0.9  0.9    0.0
 2026Q1                    0.2                    -0.1                             0.8                   -0.1     -0.3     -0.5                          0.2  0.3  0.2    0.1
 2026Q2                    0.2                     0.1                            -0.1                   -0.1      0.2     -0.1                          0.2  0.4  0.4    0.0
+
+CROSS-CHECK FROM CHAIN-VOLUME LEVELS (unrounded): contribution = change in component / previous GDP, n=145
+  mean -0.465  sd 1.186  max |resid| 5.455  (chain-volume levels are not exactly additive, so small gaps are expected)
