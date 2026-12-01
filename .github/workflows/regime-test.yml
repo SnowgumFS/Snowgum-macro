@@ -1,0 +1,24 @@
+name: regime-test
+# Manual only. Tests whether the indicators help when growth breaks from trend, and whether that can be known in advance.
+# Public inputs only, so the report is public-safe. Writes docs/data/regime_report.txt.
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  regimes:
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12", cache: pip}
+      - run: pip install -r requirements.txt
+      - name: Run the regime test
+        run: python -m pipeline.regimes
+      - name: Save the report
+        run: |
+          git config user.name "snowgum-bot"
+          git config user.email "bot@users.noreply.github.com"
+          git add docs/data/regime_report.txt
+          if ! git diff --cached --quiet; then git commit -m "Regime test report"; git pull --rebase -q origin main && git push; fi
