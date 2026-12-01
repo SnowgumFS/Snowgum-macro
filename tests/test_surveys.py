@@ -431,3 +431,13 @@ def test_collector_fetches_known_urls_and_parses_them(tmp_path):
     f = FakeFetcher({"https://x.test/known.pdf": b"report"})
     out = C.collect(cfg, ["2030-03"], f=f, path=tmp_path / "s.csv", to_text=lambda b: wp_text(WP_OK), base=tmp_path)
     assert "known url" in out and not S.load(tmp_path / "s.csv").empty
+
+
+def test_local_offset_test_ignores_a_drifting_gap_but_flags_an_isolated_error():
+    from pipeline.survey_crosscheck import local_offset_test
+    idx = pd.period_range("2015-01", periods=60, freq="M")
+    true = pd.Series([(i * 0.9) % 11 - 3 for i in range(60)], index=idx)
+    b = true - 2.5 - 0.02 * pd.Series(range(60), index=idx)       # the gap between the two series drifts slowly
+    a = true.round(); a.iloc[30] += 6                            # one transcription error
+    d = local_offset_test(a, b)
+    assert list(d[d.flagged].index.astype(str)) == ["2017-07"]

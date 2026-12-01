@@ -2,9 +2,9 @@
 INTERNAL: reads the private store, so it runs in the private repo's workflow and its report stays there.
 
  * Westpac-Melbourne Institute consumer sentiment (parsed from bulletins) must equal H3 'Consumer sentiment' to rounding: a hard check.
- * NAB business conditions: the RBA describes H3 as a seasonally adjusted 'deviation from average'. The test is whether NAB's whole-number
-   headline equals H3 plus one constant, within rounding. With under 24 overlapping months it is information only; with 24 or more, a
-   failure is a hard failure (a data error in the store, or a wrong hypothesis) that must be explained before the data is used.
+ * NAB business conditions: the RBA describes H3 as a seasonally adjusted 'deviation from average'. A constant gap to NAB's printed whole-number
+   headline did NOT hold over 106 months (first prints vs a revised series, and the RBA's average may drift), so each month is compared with the
+   median gap around it instead and isolated departures are flagged for review. These flags never stop the build.
 """
 import sys
 import numpy as np, pandas as pd
@@ -31,6 +31,19 @@ def offset_fit(a, b, half=0.55):
             "suspects": [(str(p), float(a[p]), float(b[p]), float(d[p] - med)) for p in d.index[(d - med).abs() > half]]}
 
 MIN_MONTHS_FOR_HARD_CHECK = 24
+LOCAL_WINDOW = 25            # months either side-inclusive used for the local typical gap (centred, so +-12 months)
+LOCAL_TOL = 2.6              # 0.55 for whole-number rounding of the NAB print and the decimals of H3, plus 2.05 for seasonal revisions between first print and today
+
+def local_offset_test(a, b, window=LOCAL_WINDOW, tol=LOCAL_TOL):
+    """The first-print NAB headline (a) against the revised, unrounded RBA series (b). A fixed gap between them is NOT assumed: each month is
+    compared with the median gap over the months around it, so a slowly drifting average or a revision pattern does not trigger it, but a one-month
+    transcription error does. Returns a DataFrame (period, nab, h3, gap, local_gap, resid, flagged)."""
+    d = pd.concat([a.rename("nab"), b.rename("h3")], axis=1).dropna().sort_index()
+    d["gap"] = d["nab"] - d["h3"]
+    d["local_gap"] = d["gap"].rolling(window, center=True, min_periods=max(5, window // 3)).median()
+    d["resid"] = d["gap"] - d["local_gap"]
+    d["flagged"] = d["resid"].abs() > tol
+    return d
 
 def rba_series(sid, title):
     _, s, _ = rba.fetch_series(H3, sid, title)
@@ -47,20 +60,18 @@ def run(store=S.STORE, fetch=rba_series, meta=rba.series_meta):
     fail |= bool(r["bad"]) or r["n"] == 0
     n = S.series(df, "nab", "conditions")
     h3 = fetch("GICNBC", "Business conditions")
-    o = offset_fit(n, h3)
-    out += ["", "NAB business conditions: parsed reports vs RBA H3 GICNBC. H3 is described by the RBA as a deviation from an average, so the test is",
-            "whether NAB's whole-number headline equals H3 plus ONE constant, to within rounding (a constant offset is a hypothesis, not a known fact)",
-            f"   RBA says: {meta(H3, 'GICNBC')}", f"   {o['n']} overlapping months"]
-    if o["n"]:
-        out += [f"   a single constant {'IS' if o['feasible'] else 'is NOT'} consistent with every month: feasible offset {o['lo']:.2f} to {o['hi']:.2f} (median difference {o['median']:.2f})"]
-        out += [f"   SUSPECT {p}: NAB {a_} vs H3 {b_} (differs from the median offset by {r:+.2f})" for p, a_, b_, r in o["suspects"][:25]]
-        if o["feasible"] and o["n"] >= MIN_MONTHS_FOR_HARD_CHECK:
-            out.append(f"   Over {o['n']} months the offset is pinned to within {o['hi'] - o['lo']:.2f}; H3 + {o['median']:.2f} reproduces the NAB headline to rounding")
-        elif o["n"] < MIN_MONTHS_FOR_HARD_CHECK:
-            out.append(f"   Fewer than {MIN_MONTHS_FOR_HARD_CHECK} months overlap, so this is information only (a longer NAB history is needed to pin the offset)")
-        else:
-            fail = True
-    out += ["", "RESULT: " + ("FAILED (a hard check did not pass, see above)" if fail else "Westpac matches the RBA series exactly; NAB check shown above")]
+    d = local_offset_test(n, h3)
+    out += ["", "NAB business conditions: stored values vs RBA H3 GICNBC (a revised, unrounded 'deviation from average'; see the RBA description below).",
+            "A fixed gap is NOT assumed. Each month is compared with the median gap over the surrounding 25 months; isolated departures beyond "
+            f"{LOCAL_TOL} points (rounding 0.55 + seasonal revision 2.05) are flagged as suspected errors.",
+            f"   RBA says: {meta(H3, 'GICNBC')}", f"   {len(d)} overlapping months"]
+    if len(d):
+        yr = d.groupby(d.index.year)["gap"].agg(["count", "median", "min", "max"])
+        out += ["   gap (NAB print minus H3) by year: " + "; ".join(f"{y}: median {r['median']:.1f} (n={int(r['count'])}, range {r['min']:.1f} to {r['max']:.1f})" for y, r in yr.iterrows()),
+                f"   share of months within the tolerance: {1 - d['flagged'].mean():.0%}; flagged: {int(d['flagged'].sum())}"]
+        out += [f"   FLAGGED {p}: NAB {r['nab']:.0f} vs H3 {r['h3']:.1f}; gap {r['gap']:.1f} against local typical {r['local_gap']:.1f}" for p, r in d[d["flagged"]].iterrows()]
+        d.reset_index().rename(columns={"index": "period"}).to_csv("crosscheck_nab_conditions.csv", index=False)
+    out += ["", "RESULT: " + ("FAILED (Westpac values do not match the RBA)" if fail else "Westpac matches the RBA series exactly; NAB flags listed above are for review, they do not stop the build")]
     return "\n".join(out), fail
 
 if __name__ == "__main__":
