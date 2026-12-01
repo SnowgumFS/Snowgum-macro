@@ -374,3 +374,15 @@ def test_crosscheck_compare_reports_overlap_and_outliers():
     b = pd.Series([1.0, 2.0, 3.5, 4.0, 9.0], index=pd.period_range("2030-01", periods=5, freq="M"))
     r = compare(a, b, 0.1)
     assert r["n"] == 4 and r["bad"] == [("2030-03", 3.0, 3.5)] and abs(r["max_abs"] - 0.5) < 1e-9
+
+
+def test_offset_fit_accepts_a_constant_offset_within_rounding_and_finds_a_transcription_error():
+    from pipeline.survey_crosscheck import offset_fit
+    idx = pd.period_range("2020-01", periods=40, freq="M")
+    true = pd.Series([(i * 0.7) % 9 - 4 for i in range(40)], index=idx)
+    b, a = true - 3.3, true.round()
+    r = offset_fit(a, b)
+    assert r["feasible"] and r["lo"] < 3.3 < r["hi"] and r["suspects"] == []
+    a2 = a.copy(); a2.iloc[10] += 4
+    r = offset_fit(a2, b)
+    assert not r["feasible"] and [p for p, *_ in r["suspects"]] == ["2020-11"]
