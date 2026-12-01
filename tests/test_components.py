@@ -27,3 +27,11 @@ def test_components_that_do_not_add_up_fail_loudly():
 
 def test_a_missing_component_is_reported_not_skipped():
     res = c.identity(fake(drop="IST")); assert "change in inventories" in res["missing"] and "MISSING" in c.text(res)
+
+def test_one_decimal_rounding_alone_does_not_fail_the_identity():
+    df = fake()
+    m = df["MEASURE: Measure"].str.startswith(("TCH", "PCT_VCH")); df.loc[m, "_v"] = df.loc[m, "_v"].round(1)
+    res = c.identity(df); assert "PASS" in c.text(res), c.text(res)
+
+def test_a_biased_component_fails_even_with_rounding():
+    assert "FAIL" in c.text(c.identity(fake(resid=0.3)))

@@ -24,7 +24,7 @@ COMPONENTS = [
     ("statistical discrepancy (E)", "SDE", "SSS"),
 ]
 TOTAL = ("GDP (E)", None, "SSS")           # data item code resolved from the label list: see find_total()
-TOL = 0.06                                  # percentage points; ABS rounds contributions to 1-2 decimals
+ROUND = 0.05                                # the ABS publishes contributions to ONE decimal place, so each carries up to +/-0.05 of rounding error
 
 def load(csv_bytes):
     df = pd.read_csv(io.BytesIO(csv_bytes), dtype=str)
@@ -85,6 +85,19 @@ def identity(df, measure="TCH", total_item="GPM", total_sector="SSS", components
         out["table"] = both
     return out
 
+def identity_levels(df, total_item="GPM", total_sector="SSS", components=COMPONENTS):
+    """Unrounded contributions from chain-volume levels: change in the component divided by the previous quarter's GDP."""
+    gdp = pick(df, "VCH", total_item, total_sector)
+    X = {}
+    for label, item, sec in components:
+        try: X[label] = pick(df, "VCH", item, sec).diff() / gdp.shift(1) * 100
+        except LookupError: pass
+    if not X: return None
+    X = pd.DataFrame(X); g = gdp.pct_change() * 100
+    both = X.join(g.rename("GDP"), how="inner").dropna()
+    both["sum"] = both[list(X)].sum(axis=1); both["resid"] = both["GDP"] - both["sum"]
+    return both
+
 def text(res, flow=FLOW, items=None):
     L = ["COMPONENT-MODEL INTEGRITY CHECK (discovery only; nothing here feeds a model yet)", f"flow {flow}", ""]
     if items:
@@ -99,18 +112,28 @@ def text(res, flow=FLOW, items=None):
         L += ["", "TOTAL NOT FOUND: " + res["total_error"]]; return "\n".join(L)
     t = res.get("table")
     if t is not None and len(t):
-        r = t["resid"]; recent = t.tail(40)["resid"]
-        L += ["", f"IDENTITY: GDP growth minus the sum of component contributions, {t.index[0]} to {t.index[-1]} (n={len(t)})",
+        k = len(res["found"]); r = t["resid"]; recent = t.tail(40)["resid"]
+        bound = ROUND * (k + 1); expect_sd = ROUND / np.sqrt(3) * np.sqrt(k + 1)
+        ok = abs(r.mean()) <= max(0.02, 3 * expect_sd / np.sqrt(len(r))) and r.abs().max() <= bound + 1e-9 and r.std() <= 1.4 * expect_sd
+        L += ["", f"IDENTITY: GDP growth minus the sum of {k} component contributions, {t.index[0]} to {t.index[-1]} (n={len(t)})",
               f"  mean {r.mean():+.3f}  sd {r.std():.3f}  max |resid| {r.abs().max():.3f}  last 40 quarters max |resid| {recent.abs().max():.3f}",
-              f"  quarters with |resid| > {TOL}: {int((r.abs() > TOL).sum())}",
-              "  PASS" if recent.abs().max() <= TOL else "  FAIL: the components do not add to GDP; do not build on them until explained",
+              f"  one-decimal rounding alone allows |resid| up to {bound:.2f} and gives sd about {expect_sd:.3f}",
+              "  PASS (residual is consistent with rounding: no bias, no excess spread)" if ok else
+              "  FAIL: the residual is larger than rounding explains; do not build on these components until explained",
               "", "Last 8 quarters (contribution, percentage points):", t.tail(8).round(2).to_string()]
+    lv = res.get("levels")
+    if lv is not None and len(lv):
+        r = lv["resid"]
+        L += ["", f"CROSS-CHECK FROM CHAIN-VOLUME LEVELS (unrounded): contribution = change in component / previous GDP, n={len(lv)}",
+              f"  mean {r.mean():+.3f}  sd {r.std():.3f}  max |resid| {r.abs().max():.3f}  (chain-volume levels are not exactly additive, so small gaps are expected)"]
     return "\n".join(L)
 
 def main(path="docs/data/component_check.txt"):
     _, raw = abs_api.fetch_csv(FLOW, "all", start="1990")
     df = load(raw)
     res = identity(df)
+    try: res["levels"] = identity_levels(df)
+    except Exception as e: print("levels cross-check failed:", e)
     out = text(res, items=find_total(df))
     p = pathlib.Path(path); p.parent.mkdir(parents=True, exist_ok=True); p.write_text(out); print(out)
     return res
