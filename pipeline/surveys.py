@@ -400,7 +400,7 @@ def parse_flash_pmi_csv(text, source="flash_pmi.csv"):
     Services, Manufacturing PMI, Manufacturing Output, Basis (flash | final), Source (the release URL), Verification (free text).
     Flash values become fields composite, services, mfg_pmi, mfg_output. A row with Basis 'final' is a FINAL value read from the next release's
     prior-month column, used only as a stand-in for a missing flash: it is stored as <field>_final so a flash series never silently mixes vintages.
-    Every value must be a number between 20 and 70 (a PMI is a diffusion index around 50); anything else drops that value."""
+    Every value must be a number between 15 and 70 (a PMI is a diffusion index around 50; April 2020 services fell to 19.6); anything else drops that value."""
     t = list(csv.reader(io.StringIO(text.lstrip("\ufeff"))))
     head = [re.sub(r"\s+", " ", h.strip().lower()) for h in t[0]]
     idx = {h: i for i, h in enumerate(head)}
@@ -420,13 +420,14 @@ def parse_flash_pmi_csv(text, source="flash_pmi.csv"):
             except ValueError: problems.append(f"{source} {p}: release date '{rel}' is not ISO; ignored"); rel = ""
         src = r[idx["source"]].strip() if "source" in idx and idx["source"] < len(r) else source
         ver = r[idx["verification"]].lower() if "verification" in idx and idx["verification"] < len(r) else ""
-        ev = "final_proxy" if basis == "final" else ("release" if ("matches" in ver or "read from the s&p release" in ver) else "user_extract")
+        ev = ("final_proxy" if basis == "final" else "release" if ("matches" in ver or "read from the s&p release" in ver)
+              else "release_secondary" if "cba newsroom" in ver else "user_extract")      # CBA newsroom reprints the S&P/CBA flash release
         for i, f in cols.items():
             raw = r[i].strip() if i < len(r) else ""
             if raw in ("", "n.a.", "na", "NA", "-"): continue
             try: v = float(raw)
             except ValueError: problems.append(f"{source} {p} {f}: '{raw}' is not a number"); continue
-            if not 20 <= v <= 70: problems.append(f"{source} {p} {f}: {v} is outside the believable PMI range 20 to 70; dropped"); continue
+            if not 15 <= v <= 70: problems.append(f"{source} {p} {f}: {v} is outside the believable PMI range 15 to 70; dropped"); continue
             rows.append(row("sp_pmi", f + ("_final" if basis == "final" else ""), p, v, p, src or source, ev, rel))
     return rows, problems
 

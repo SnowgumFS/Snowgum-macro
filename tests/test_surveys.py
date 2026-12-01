@@ -574,8 +574,14 @@ def test_flash_pmi_csv_keeps_flash_and_final_apart_labels_evidence_and_rejects_i
     assert by[("composite", "2030-01")]["evidence"] == "release" and by[("composite", "2030-01")]["release"] == "2030-01-23"
     assert by[("composite", "2030-02")]["evidence"] == "user_extract"
     assert ("composite", "2030-03") not in by and by[("composite_final", "2030-03")]["evidence"] == "final_proxy"      # a final never sits in the flash series
-    assert ("composite", "2030-04") not in by and any("5.1" in p and "20 to 70" in p for p in problems)                  # a typo like 5.1 is dropped, not stored
+    assert ("composite", "2030-04") not in by and any("5.1" in p and "15 to 70" in p for p in problems)                  # a typo like 5.1 is dropped, not stored
     assert by[("services", "2030-04")]["value"] == 51.0                                                                  # only the bad cell is lost
+
+def test_flash_pmi_csv_accepts_composite_only_rows_and_labels_cba_newsroom_reprints():
+    text = ("Month,Release,Composite,Services,Manufacturing PMI,Manufacturing Output,Basis,Source,Verification\n"
+            "2030-05,2030-05-23,52.2,,,,flash,https://x.test/e,read from the CBA newsroom release by Claude\n")
+    rows, problems = S.parse_flash_pmi_csv(text, "pmi.csv")
+    assert problems == [] and [(r["field"], r["value"], r["evidence"]) for r in rows] == [("composite", 52.2, "release_secondary")]
 
 def test_flash_pmi_is_available_before_month_end():
     import datetime as dt
