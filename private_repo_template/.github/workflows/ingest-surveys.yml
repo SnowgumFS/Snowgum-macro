@@ -7,11 +7,13 @@ on:
     paths: ["inbox/**"]
 permissions:
   contents: write
+concurrency: {group: survey-store, cancel-in-progress: false}
 jobs:
   ingest:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with: {ref: main}
       - name: Refuse to run if this repository is public
         env: {GH_TOKEN: "${{ github.token }}"}
         run: |
