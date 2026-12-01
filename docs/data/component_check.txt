@@ -29,4 +29,4 @@ Last 8 quarters (contribution, percentage points):
 2026Q2                    0.2                     0.1                            -0.1                   -0.1      0.2     -0.1                          0.2  0.4  0.4    0.0
 
 CROSS-CHECK FROM CHAIN-VOLUME LEVELS (unrounded): contribution = change in component / previous GDP, n=145
-  mean -0.465  sd 1.186  max |resid| 5.455  (chain-volume levels are not exactly additive, so small gaps are expected)
+  mean -0.029  sd 0.213  max |resid| 0.919  (chain-volume levels are not exactly additive, so small gaps are expected)
