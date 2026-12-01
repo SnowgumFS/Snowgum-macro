@@ -559,3 +559,40 @@ def test_a_pdf_value_replaces_an_unverified_csv_value_but_two_pdf_values_still_c
     assert n == 1 and conflicts == [] and len(sup) == 1 and S.load(path)["value"].tolist() == [3.0]
     n, conflicts = S.add([S.row("nab", "conditions", "2030-03", 5.0, "2030-03", "b.pdf", "table")], path, sup)
     assert n == 0 and len(conflicts) == 1 and S.load(path)["value"].tolist() == [3.0]
+
+
+PMI_CSV = """Month,Release,Composite,Services,Manufacturing PMI,Manufacturing Output,Basis,Source,Verification
+2030-01,2030-01-23,51.5,52.0,49.0,48.5,flash,https://x.test/a,matches the S&P release (read 2030-02-01)
+2030-02,2030-02-22,49.0,48.8,50.1,50.2,flash,https://x.test/b,user extract; NOT yet checked against the release
+2030-03,,50.2,50.4,48.0,47.0,final,https://x.test/c,FINAL value (not flash) read from the April release
+2030-04,2030-04-23,5.1,51.0,50.0,50.0,flash,https://x.test/d,
+"""
+
+def test_flash_pmi_csv_keeps_flash_and_final_apart_labels_evidence_and_rejects_impossible_values():
+    rows, problems = S.parse_flash_pmi_csv(PMI_CSV, "pmi.csv")
+    by = {(r["field"], r["period"]): r for r in rows}
+    assert by[("composite", "2030-01")]["evidence"] == "release" and by[("composite", "2030-01")]["release"] == "2030-01-23"
+    assert by[("composite", "2030-02")]["evidence"] == "user_extract"
+    assert ("composite", "2030-03") not in by and by[("composite_final", "2030-03")]["evidence"] == "final_proxy"      # a final never sits in the flash series
+    assert ("composite", "2030-04") not in by and any("5.1" in p and "20 to 70" in p for p in problems)                  # a typo like 5.1 is dropped, not stored
+    assert by[("services", "2030-04")]["value"] == 51.0                                                                  # only the bad cell is lost
+
+def test_flash_pmi_is_available_before_month_end():
+    import datetime as dt
+    assert S.available_from("sp_pmi", "2030-01", "") == dt.date(2030, 1, 23)          # month end 31 Jan minus 8 days
+    assert S.available_from("sp_pmi", "2030-01", "2030-01-21") == dt.date(2030, 1, 21)
+
+def test_private_inputs_use_first_print_flash_and_fill_gaps_only_from_final(tmp_path):
+    from pipeline import private_inputs as P
+    store = tmp_path / "s.csv"
+    rows, _ = S.parse_flash_pmi_csv(PMI_CSV.replace("5.1", "51.1"), "pmi.csv"); S.add(rows, store)
+    cfg = tmp_path / "c.yaml"
+    cfg.write_text("store_inputs:\n  pmi:\n    survey: sp_pmi\n    field: composite\n    fallback_field: composite_final\n    group: surveys\n    lag_days: -8\n    transform: level\n    freq: M\n")
+    panel, specs, r = P.load(cfg, store)
+    assert r[0][5] is None and "+1 months from composite_final" in r[0][1]
+    assert panel["pmi"].to_dict() == {pd.Period("2030-01", "M"): 51.5, pd.Period("2030-02", "M"): 49.0, pd.Period("2030-03", "M"): 50.2, pd.Period("2030-04", "M"): 51.1}
+
+def test_nowcast_run_refuses_private_inputs_without_a_private_output_folder():
+    import pytest
+    from pipeline import nowcast_run
+    with pytest.raises(SystemExit): nowcast_run.main(["--private-store", "x.csv"])

@@ -7,7 +7,7 @@ never be committed to a public repository or shown on a public page.
 Standing rule: no guessing. A report is parsed only when its layout is recognised, its month is unambiguous and its own numbers
 agree with each other (percentage changes match the levels, NAB's conditions index matches the average of its components,
 a table agrees with the narrative). A report that fails is reported as a problem and contributes nothing."""
-import datetime as dt, html, pathlib, re, sys
+import csv, datetime as dt, html, io, pathlib, re, sys
 import pandas as pd
 
 MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"]
@@ -20,9 +20,9 @@ NUM = r"-?\d+(?:\.\d+)?"
 
 # Days after the end of the survey month when a report is usually public. ASSUMPTIONS, not verified release-calendar facts.
 # Westpac publishes in the second week of the survey month itself (so a negative number). Used only when a report has no release date.
-AVAILABLE_AFTER_MONTH_END = {"westpac_mi": -16, "nab": 14, "ai_group": 7}
+AVAILABLE_AFTER_MONTH_END = {"westpac_mi": -16, "nab": 14, "ai_group": 7, "sp_pmi": -8}      # sp_pmi: the flash is published about the 21st-24th of its own month
 # Largest believable difference between two vintages of the same month (revisions, seasonal re-estimation, rounding).
-REVISION_TOL = {"westpac_mi": 1.5, "nab": 2.1, "ai_group": 2.1}
+REVISION_TOL = {"westpac_mi": 1.5, "nab": 2.1, "ai_group": 2.1, "sp_pmi": 2.0}
 REVISION_TOL_PCT = 0.31          # NAB cost and capacity-utilisation fields are in percent with one decimal
 
 def _f(tok):
@@ -391,6 +391,45 @@ def parse_nab_csv(text, source="csv"):
             for f in ("conditions",) + NAB_COMPONENTS: vals.pop((f, p), None)
     return [row("nab", f, p, v, p, srcs.get(p, source), "csv") for (f, p), v in sorted(vals.items(), key=lambda kv: (kv[0][1], kv[0][0]))], problems
 
+# ======================= S&P Global Australia PMI (flash) =======================
+PMI_COLS = {"composite": "composite", "composite output": "composite", "services": "services", "services business activity": "services",
+            "manufacturing pmi": "mfg_pmi", "manufacturing output": "mfg_output"}
+
+def parse_flash_pmi_csv(text, source="flash_pmi.csv"):
+    """A hand- or assistant-assembled history of S&P Global Flash Australia PMI readings. Columns: Month, Release (optional ISO date), Composite,
+    Services, Manufacturing PMI, Manufacturing Output, Basis (flash | final), Source (the release URL), Verification (free text).
+    Flash values become fields composite, services, mfg_pmi, mfg_output. A row with Basis 'final' is a FINAL value read from the next release's
+    prior-month column, used only as a stand-in for a missing flash: it is stored as <field>_final so a flash series never silently mixes vintages.
+    Every value must be a number between 20 and 70 (a PMI is a diffusion index around 50); anything else drops that value."""
+    t = list(csv.reader(io.StringIO(text.lstrip("\ufeff"))))
+    head = [re.sub(r"\s+", " ", h.strip().lower()) for h in t[0]]
+    idx = {h: i for i, h in enumerate(head)}
+    cols = {i: PMI_COLS[h] for h, i in idx.items() if h in PMI_COLS}
+    rows, problems, seen = [], [], set()
+    for n, r in enumerate(t[1:], 2):
+        if not any(c.strip() for c in r): continue
+        p = csv_period(r[idx["month"]]) if "month" in idx else None
+        if not p: problems.append(f"{source} row {n}: month not understood"); continue
+        basis = (r[idx["basis"]].strip().lower() if "basis" in idx else "flash") or "flash"
+        if basis not in ("flash", "final"): problems.append(f"{source} {p}: basis '{basis}' must be flash or final"); continue
+        if (p, basis) in seen: problems.append(f"{source} {p}: appears twice for basis {basis}; later row ignored"); continue
+        seen.add((p, basis))
+        rel = r[idx["release"]].strip() if "release" in idx and idx["release"] < len(r) else ""
+        if rel:
+            try: dt.date.fromisoformat(rel)
+            except ValueError: problems.append(f"{source} {p}: release date '{rel}' is not ISO; ignored"); rel = ""
+        src = r[idx["source"]].strip() if "source" in idx and idx["source"] < len(r) else source
+        ver = r[idx["verification"]].lower() if "verification" in idx and idx["verification"] < len(r) else ""
+        ev = "final_proxy" if basis == "final" else ("release" if ("matches" in ver or "read from the s&p release" in ver) else "user_extract")
+        for i, f in cols.items():
+            raw = r[i].strip() if i < len(r) else ""
+            if raw in ("", "n.a.", "na", "NA", "-"): continue
+            try: v = float(raw)
+            except ValueError: problems.append(f"{source} {p} {f}: '{raw}' is not a number"); continue
+            if not 20 <= v <= 70: problems.append(f"{source} {p} {f}: {v} is outside the believable PMI range 20 to 70; dropped"); continue
+            rows.append(row("sp_pmi", f + ("_final" if basis == "final" else ""), p, v, p, src or source, ev, rel))
+    return rows, problems
+
 def parse_any(text, source=""):
     t = clean(text)
     if re.search(r"Consumer Sentiment\s*[–—-]\s*(?:" + MONTH_RE + ")", t): return parse_westpac(text, source)
@@ -479,7 +518,9 @@ def ingest(folder, path=STORE):
         elif f.suffix.lower() == ".csv":
             if "nab" in f.name.lower():
                 r, p = parse_nab_csv(f.read_text(encoding="utf-8-sig", errors="replace"), f.name); rows += r; problems += p
-            else: problems.append(f"{f.name}: CSV not recognised (file name must contain 'nab')")
+            elif "pmi" in f.name.lower():
+                r, p = parse_flash_pmi_csv(f.read_text(encoding="utf-8-sig", errors="replace"), f.name); rows += r; problems += p
+            else: problems.append(f"{f.name}: CSV not recognised (file name must contain 'nab' or 'pmi')")
             continue
         else: continue
         r, p = parse_any(text, f.name)

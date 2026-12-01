@@ -127,21 +127,38 @@ def text(res, gdp_ident):
             L.append(f"  {vname} {h}: {r['target']}  {r['point']:.2f}% q/q  YoY {r.get('yoy', float('nan')):.2f}%  (q/q range {r['lo80']:.2f} to {r['hi80']:.2f}, from {r['n_errors']} errors; as-of {r['off_days']} days vs quarter end" + (f"; anchor {r['anchor']:.2f}" if r["anchor"] is not None else "") + ")")
     return "\n".join(L)
 
-def main():
+def main(argv=None):
+    import argparse
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--private-store", help="path to the private survey store; adds the inputs in config/private_inputs.yaml (internal outputs only)")
+    ap.add_argument("--out", help="output folder (required with --private-store; defaults to docs/data)")
+    a = ap.parse_args(argv)
+    if a.private_store and not a.out: ap.error("--out is required with --private-store, so private-input results never land in the public folder")
     today = pd.Timestamp.today().normalize()
     g, ident = load_gdp(yaml.safe_load(open("config/series.yaml")))
     panel, specs, rows, _ = inputs.load(yaml.safe_load(open("config/nowcast_inputs.yaml")), today)
     use = {n: raw for n, i, raw, s, sp, err in rows if not err and inputs.assess(raw, s, sp, today)[0]}
     panel = {k: v for k, v in panel.items() if k in use}
-    res = run_models(g, panel, specs, today)
-    out = pathlib.Path("docs/data"); out.mkdir(parents=True, exist_ok=True)
-    t = text(res, ident); (out / "nowcast_backtest_report.txt").write_text(t); print(t)
+    notes = []
+    if a.private_store:
+        from . import private_inputs
+        p2, s2, r2 = private_inputs.load("config/private_inputs.yaml", a.private_store, today)
+        for n, i, raw, s, sp, err in r2:
+            ok, why, _age = (False, [err], 0) if err else inputs.assess(raw, s, sp, today)
+            if ok: panel[n], specs[n] = p2[n], s2[n]; notes.append(f"private input used: {n} = {i}; {len(s)} monthly values {raw.index[0]} to {raw.index[-1]}" + (" (PROVISIONAL)" if sp.get("provisional") else ""))
+            else: notes.append(f"private input NOT used: {n}: {'; '.join(why)}")
+    loo = ("household_spending", "surveys") + tuple(n for n, sp in specs.items() if sp.get("provisional"))
+    res = run_models(g, panel, specs, today, loo=loo)
+    out = pathlib.Path(a.out or "docs/data"); out.mkdir(parents=True, exist_ok=True)
+    t = text(res, ident)
+    if a.private_store: t = "INTERNAL: THIS REPORT USES PRIVATE SURVEY VALUES AND MUST NOT BE PUBLISHED OR COPIED INTO A PUBLIC REPOSITORY\n" + "\n".join(notes) + "\n\n" + t
+    (out / "nowcast_backtest_report.txt").write_text(t); print(t)
     blob = json.dumps({"today": res["today"], "inputs": res["inputs"], "live": res["live"],
         "scores": {v: {h: res["horizons"][v][h][0]["scores"] for h in HORIZONS} for v in VARIANTS}}, default=float, indent=1)
     (out / "nowcast_live.json").write_text(blob)
     # Every run also keeps its own dated copy that is never overwritten: this is the record of what was forecast BEFORE each GDP print,
     # which is the only honest out-of-sample test of the live model.
-    vint = pathlib.Path("archive/nowcast_vintages"); vint.mkdir(parents=True, exist_ok=True)
+    vint = pathlib.Path("archive/nowcast_vintages") if not a.private_store else out / "vintages"; vint.mkdir(parents=True, exist_ok=True)
     (vint / f"{pd.Timestamp(res['today']).date()}.json").write_text(blob)
 
 if __name__ == "__main__":

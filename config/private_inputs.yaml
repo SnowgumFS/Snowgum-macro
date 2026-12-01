@@ -1,0 +1,18 @@
+# Nowcast inputs read from the PRIVATE survey store. No values here. PRE-SPECIFIED: one headline series per survey, chosen before any
+# backtest (the composite output index is S&P Global's own headline), so nothing is picked because it happened to fit.
+# lag_days: days after the END of the survey month at which the value is public. The flash is released about the 21st-24th of its own
+# month, so -8 is on the conservative side (an ASSUMPTION; the release dates in the history file show 15-24th).
+# min_quarters / min_oos are deliberately short because the flash history only starts in 2022-12 (and is continuous from 2023-09). The
+# nowcast's own shrinkage (n/(n+10)) halves the weight of an input with 10 observations; the report labels this input PROVISIONAL.
+store_inputs:
+  flash_pmi_composite:
+    survey: sp_pmi
+    field: composite
+    fallback_field: composite_final
+    group: surveys
+    lag_days: -8
+    transform: level
+    freq: M
+    min_quarters: 10
+    min_oos: 6
+    provisional: true
