@@ -1,6 +1,6 @@
 NOWCAST INPUT VALIDATION (discovery and data-quality report; nothing here feeds a model yet)
 generated 2026-12-02
-19 of 22 inputs usable
+23 of 25 inputs usable
 
 == household_spending
    identity: 7: Household spending | TOT: Total | CUR: Current Price | 20: Seasonally Adjusted | AUS: Australia | M: Monthly | AUD: Australian Dollars
@@ -21,7 +21,13 @@ generated 2026-12-02
    USABLE in a backtest and live
 
 == goods_exports_volume
-   FAILED: Series spec matched 0 series (need exactly 1): [] | series matching each term alone: {'1: Index Number |': 147, '| 3111001: All groups |': 1} | closest labels (1 of 2 terms): ['1: Index Number | 8093793: 64 Paper, paperboard, and articles of paper pulp, of paper or of paperboard | Q: Quarterly | IN: Index Numbers', '1: Index Number | 3115003: Animal or vegetable fats and oils (03) | Q: Quarterly | IN: Index Numbers', '1: Index Number | 3117006: Edible fruit and nuts | Q: Quarterly | IN: Index Numbers', '1: Index Number | 3117023: Pharmaceutical products | Q: Quarterly | IN: Index Numbers', '1: Index Number | 3117035: Cotton | Q: Quarterly | IN: Index Numbers', '1: Index Number | 3117048: Ships, boats and floating structures | Q: Quarterly | IN: Index Numbers']
+   identity: M1: Current Prices | 1000: Goods Credit; Total goods | 20: Seasonally Adjusted | AUS: Australia | M: Monthly | AUD: Australian Dollars DEFLATED BY 1: Index Number | 8093697: SITC (Rev3) All Groups | Q: Quarterly | IN: Index Numbers
+   source frequency Q, transform dlog, publication lag 40 days (lag_verified: false)
+   raw history 1990Q3 to 2026Q3; transformed 144 obs (~144 quarters); latest is 62 days old
+   missing periods in the raw series: 0
+   transformed range -7.68 to 10.24, mean 0.86, sd 3.14
+   latest values: 2025Q4 -0.41, 2026Q1 -1.74, 2026Q2 3.16, 2026Q3 1.22
+   USABLE in a backtest and live
 
 == goods_imports_volume
    identity: M1: Current Prices | 2000: Goods Debit; Total goods | 20: Seasonally Adjusted | AUS: Australia | M: Monthly | AUD: Australian Dollars DEFLATED BY 1: Index Number | 6011001: All groups | Q: Quarterly | IN: Index Numbers
@@ -33,7 +39,13 @@ generated 2026-12-02
    USABLE in a backtest and live
 
 == household_spending_real
-   FAILED: Series spec matched 0 series (need exactly 1): [] | series matching each term alone: {'1: Index Numbers |': 1635, '| 10001: All groups CPI |': 74, '| 20: Seasonally Adjusted |': 111, '| 50: Australia |': 1587, '| M: Monthly': 8055} | closest labels (4 of 5 terms): ['1: Index numbers | 40077: Postal services | 20: Seasonally Adjusted | 50: Australia | M: Monthly | IN: Index Numbers', '1: Index numbers | 40047: Footwear for infants and children | 20: Seasonally Adjusted | 50: Australia | M: Monthly | IN: Index Numbers', '1: Index numbers | 115484: Small electric household appliances | 20: Seasonally Adjusted | 50: Australia | M: Monthly | IN: Index Numbers', '1: Index numbers | 40046: Footwear for women | 20: Seasonally Adjusted | 50: Australia | M: Monthly | IN: Index Numbers', '1: Index numbers | 40078: Telecommunication equipment and services | 20: Seasonally Adjusted | 50: Australia | M: Monthly | IN: Index Numbers', '1: Index numbers | 1144: Other financial services | 20: Seasonally Adjusted | 50: Australia | M: Monthly | IN: Index Numbers']
+   identity: 7: Household spending | TOT: Total | CUR: Current Price | 20: Seasonally Adjusted | AUS: Australia | M: Monthly | AUD: Australian Dollars DEFLATED BY 1: Index numbers | 10001: All groups CPI | 10: Original | 50: Australia | M: Monthly | IN: Index Numbers
+   source frequency M, transform dlog, publication lag 42 days (lag_verified: false)
+   raw history 2024-04 to 2026-10; transformed 30 obs (~10 quarters); latest is 31 days old
+   missing periods in the raw series: 0
+   transformed range -1.41 to 1.87, mean 0.13, sd 0.81
+   latest values: 2026-07 -0.04, 2026-08 -0.49, 2026-09 -0.26, 2026-10 -0.47
+   NOT USABLE: history under 40 quarters
 
 == goods_imports
    identity: M1: Current Prices | 2000: Goods Debit; Total goods | 20: Seasonally Adjusted | AUS: Australia | M: Monthly | AUD: Australian Dollars
@@ -78,6 +90,24 @@ generated 2026-12-02
    missing periods in the raw series: 0
    transformed range -20.89 to 16.65, mean 0.76, sd 3.98
    latest values: 2025Q4 0.87, 2026Q1 3.94, 2026Q2 -0.07, 2026Q3 0.94
+   USABLE in a backtest and live
+
+== unemployment_rate_yoy
+   identity: M13: Unemployment rate | 3: Persons | 1599: Total (age) | 20: Seasonally Adjusted | AUS: Australia | M: Monthly | PCT: Percent
+   source frequency M, transform diff_yoy, publication lag 25 days (lag_verified: false)
+   raw history 1978-02 to 2026-10; transformed 573 obs (~191 quarters); latest is 31 days old
+   missing periods in the raw series: 0
+   transformed range -2.71 to 3.82, mean -0.04, sd 0.98
+   latest values: 2026-07 0.23, 2026-08 0.44, 2026-09 0.30, 2026-10 0.57
+   USABLE in a backtest and live
+
+== house_approvals_private_yoy
+   identity: 1: Number of dwelling units | 1: Total | 1: Private Sector | 1: New | 110: Houses | 10: Original | AUS: Australia | M: Monthly | NUM: Number
+   source frequency M, transform yoy, publication lag 35 days (lag_verified: false)
+   raw history 1970-01 to 2026-10; transformed 670 obs (~223 quarters); latest is 31 days old
+   missing periods in the raw series: 0
+   transformed range -73.54 to 56.73, mean 0.65, sd 20.78
+   latest values: 2026-07 8.40, 2026-08 16.01, 2026-09 11.92, 2026-10 1.46
    USABLE in a backtest and live
 
 == housing_lending
@@ -171,6 +201,15 @@ generated 2026-12-02
    missing periods in the raw series: 0
    transformed range -0.51 to 1.95, mean 0.55, sd 0.36
    latest values: 2026-07 0.72, 2026-08 0.28, 2026-09 0.50, 2026-10 0.69
+   USABLE in a backtest and live
+
+== credit_growth_yoy
+   identity: DLCACFS | Credit; Total excluding financial businesses; Seasonally adjusted
+   source frequency M, transform yoy, publication lag 40 days (lag_verified: false)
+   raw history 2003-04 to 2026-10; transformed 271 obs (~90 quarters); latest is 31 days old
+   missing periods in the raw series: 0
+   transformed range 1.21 to 14.76, mean 6.47, sd 3.75
+   latest values: 2026-07 8.30, 2026-08 7.91, 2026-09 7.72, 2026-10 7.72
    USABLE in a backtest and live
 
 == nab_business_conditions_h3
