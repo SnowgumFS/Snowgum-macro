@@ -78,3 +78,15 @@ def test_fetch_turns_index_numbers_into_quarterly_changes(monkeypatch):
     monkeypatch.setattr(M.abs_api, "fetch_csv", lambda flow, key, start="1976": ("u", raw))
     series, idents, basis = M.fetch()
     assert np.allclose(series["Housing"].values, [1.0, 1.0]) and basis["Housing"] == "ORIG"
+
+def test_groups_are_taken_from_the_data_when_names_change(monkeypatch):
+    rows = []
+    labels = [("10001", "All groups CPI")] + [(f"200{n:02d}", f"Group {n}") for n in range(1, 12)] + [("40001", "Milk")]
+    for code, name in labels:
+        for t, v in (("2026-Q1", 100.0), ("2026-Q2", 101.0)):
+            rows.append({"MEASURE: M": "1: Index Numbers", "INDEX: I": f"{code}: {name}", "TSEST: T": "10: Original",
+                         "REGION: R": "50: Australia", "FREQ: F": "Q: Quarterly", "TIME_PERIOD: t": t, "OBS_VALUE: v": v})
+    raw = pd.DataFrame(rows).to_csv(index=False).encode()
+    monkeypatch.setattr(M.abs_api, "fetch_csv", lambda flow, key, start="1976": ("u", raw))
+    series, idents, basis = M.fetch()
+    assert set(series) == {f"Group {n}" for n in range(1, 12)} | {M.HEADLINE} and "Milk" not in series

@@ -10,6 +10,7 @@ be built sector by sector rather than from one aggregate. This version (v1) does
   3. the multivariate trend is the weighted sum of group trends, and each group's contribution is published.
 What it leaves out relative to the NY Fed model: a common factor across sectors and stochastic volatility. Every value in the history is
 the real-time estimate (no look-ahead). It is judged, like the univariate trend, as a forecast of the following four quarters."""
+import re
 import numpy as np, pandas as pd
 from scipy.optimize import nnls
 from . import abs_api, inflation_trend as U
@@ -73,7 +74,16 @@ def fetch():
     if not raws:
         raise RuntimeError("quarterly CPI groups not downloadable: " + " | ".join(errs))
     series, idents, basis, why = {}, {}, {}, {}
-    for name in GROUPS + [HEADLINE]:
+    # Fourth live run: the main CPI flow (original, quarterly, Australia) holds the groups, but two of the 11 names have changed.
+    # So the groups are taken from the data: every index with a group-level code (200xx) in the source that holds the headline.
+    names = list(GROUPS)
+    for flow, key, raw in raws:
+        labs = _labels(raw)
+        if any(l.startswith("10001:") for l in labs):
+            found = [l.split(": ", 1)[1] for l in labs if re.fullmatch(r"200\d\d", l.split(":")[0])]
+            if found: names = found
+            break
+    for name in names + [HEADLINE]:
         for flow, key, raw in raws:
             try:
                 lvl, ident = _pick(raw, name)
@@ -82,7 +92,7 @@ def fetch():
                 break
             except Exception as e:
                 why[name] = str(e)[:200]
-    missing = [n for n in GROUPS + [HEADLINE] if n not in series]
+    missing = [n for n in names + [HEADLINE] if n not in series]
     if missing:
         seen = "; ".join(f"{flow}/{key}: TSEST {_labels(raw, 'TSEST')}, REGION {_labels(raw, 'REGION')[:6]}, FREQ {_labels(raw, 'FREQ')}, "
                          f"{len(_labels(raw))} indexes incl. {[l for l in _labels(raw) if l.split(':')[0] in ('10001', '20001', '20004', '20007')]}"
@@ -103,6 +113,7 @@ def weights_at(Y, h, t, window=WEIGHT_WINDOW):
     return pd.Series(w / w.sum(), index=Y.columns), fit
 
 def build(series, basis=None, min_obs=U.MIN_OBS):
+    GROUPS = [k for k in series if k != HEADLINE]                    # whatever groups the ABS publishes
     Y = pd.DataFrame({g: series[g] for g in GROUPS}).dropna()        # original: used to recover the weights exactly
     h = series[HEADLINE].reindex(Y.index)
     Ysa = pd.DataFrame({g: deseasonalise(Y[g]) if (basis or {}).get(g) == "ORIG" else Y[g] for g in GROUPS}).dropna()
