@@ -317,4 +317,6 @@ async function load(){if(!CFG.dataUrl)return;
   applyLive(d);applyGDP(d.gdp);applyMCT(d.inflation_trend)}
  catch(e){$("#st").innerHTML="<b>Preview mode.</b> The live data feed could not be loaded ("+String(e.message||e).slice(0,80)+"), so the Taylor Rule inputs are a dated snapshot (30 Nov 2026) from public reports. Nothing on the GDP and inflation cards is estimated. Charts marked “synthetic demo” use invented numbers purely to show how the controls work."}}
 load().finally(()=>{controls();render();initCharts()});
-</script></body></html>
+</script><script>(function(){function h(){try{parent!==window&&parent.postMessage({snowgumHeight:Math.ceil(Math.max.apply(null,[].map.call(document.body.children,function(e){return e.getBoundingClientRect().bottom+window.scrollY}).concat([0])))},"*")}catch(e){}}
+window.addEventListener("load",h);window.addEventListener("resize",h);new MutationObserver(h).observe(document.body,{subtree:true,childList:true,attributes:true});setInterval(h,2000)})();</script>
+</body></html>
