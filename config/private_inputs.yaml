@@ -40,3 +40,17 @@ store_inputs:
     min_quarters: 16
     min_oos: 6
     provisional: true
+  # DIFFUSION-INDEX-ONLY inputs (diffusion_only: true): used ONLY in the trend-adjustment factor's equal-weight diffusion index
+  # (config/adjustment.yaml), never as separate bridge inputs, so they cannot be cherry-picked by a fitted model. Pre-declared 3 Dec 2026.
+  # A month with no first print takes the value from a later report (fill_from_best); a month missing altogether only drops that
+  # quarter for that one indicator (allow_gaps), since the index averages whatever indicators report.
+  nab_trading:        {survey: nab, field: trading, group: surveys, lag_days: 14, transform: level, freq: M, min_quarters: 8, min_oos: 0, provisional: true, diffusion_only: true, fill_from_best: true, allow_gaps: true}
+  nab_profitability:  {survey: nab, field: profitability, group: surveys, lag_days: 14, transform: level, freq: M, min_quarters: 8, min_oos: 0, provisional: true, diffusion_only: true, fill_from_best: true, allow_gaps: true}
+  nab_employment:     {survey: nab, field: employment, group: surveys, lag_days: 14, transform: level, freq: M, min_quarters: 8, min_oos: 0, provisional: true, diffusion_only: true, fill_from_best: true, allow_gaps: true}
+  nab_capacity_util:  {survey: nab, field: capacity_util, group: surveys, lag_days: 14, transform: level, freq: M, min_quarters: 8, min_oos: 0, provisional: true, diffusion_only: true, fill_from_best: true, allow_gaps: true}
+  pmi_services:       {survey: sp_pmi, field: services, fallback_field: services_final, group: surveys, lag_days: -8, transform: level, freq: M, min_quarters: 8, min_oos: 0, provisional: true, diffusion_only: true, fill_from_best: true, allow_gaps: true}
+  pmi_manufacturing:  {survey: sp_pmi, field: mfg_pmi, fallback_field: mfg_pmi_final, group: surveys, lag_days: -8, transform: level, freq: M, min_quarters: 8, min_oos: 0, provisional: true, diffusion_only: true, fill_from_best: true, allow_gaps: true}
+  wmi_econ_next12:    {survey: westpac_mi, field: econ_next12, group: surveys, lag_days: -14, transform: level, freq: M, min_quarters: 8, min_oos: 0, provisional: true, diffusion_only: true, fill_from_best: true, allow_gaps: true}
+  wmi_fin_vs_year:    {survey: westpac_mi, field: fin_vs_year, group: surveys, lag_days: -14, transform: level, freq: M, min_quarters: 8, min_oos: 0, provisional: true, diffusion_only: true, fill_from_best: true, allow_gaps: true}
+  wmi_buy_item:       {survey: westpac_mi, field: buy_item, group: surveys, lag_days: -14, transform: level, freq: M, min_quarters: 8, min_oos: 0, provisional: true, diffusion_only: true, fill_from_best: true, allow_gaps: true}
+  wmi_unemp_exp:      {survey: westpac_mi, field: unemp_exp, group: surveys, lag_days: -14, transform: level, freq: M, min_quarters: 8, min_oos: 0, provisional: true, diffusion_only: true, fill_from_best: true, allow_gaps: true}

@@ -19,6 +19,11 @@ def load(cfg_path, store_path, today=None):
                 add = f[~f.index.isin(s.index)]
                 if len(add): ident += f" (+{len(add)} months from {fb})"
                 s = pd.concat([s, add]).sort_index()
+            if spec.get("fill_from_best"):   # diffusion-only inputs: a month with no first print takes the value printed in a later report
+                b = S.series(df, spec["survey"], spec["field"], basis="best")
+                add = b[~b.index.isin(s.index)]
+                if len(add): ident += f" (+{len(add)} months from later reports)"
+                s = pd.concat([s, add]).sort_index()
             if s.empty: raise ValueError("no values in the store for this input")
             s.index = pd.PeriodIndex(s.index, freq="M")
             sp = {**spec, "freq": "M"}

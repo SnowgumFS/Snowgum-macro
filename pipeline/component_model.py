@@ -101,7 +101,7 @@ def news_coef(N, y, lam=NEWS_RIDGE, min_n=NEWS_MIN, cap=NEWS_MAX):
     b = np.linalg.solve(XtX + lam * np.mean(np.diag(XtX)) * np.eye(len(cols)), X.T @ y.values)
     return {c: float(np.clip(v, 0.0, cap)) for c, v in zip(cols, b)}
 
-def backtest(g, targets, panel, specs, horizon, start=None, opts=OPTS, agg=None):
+def backtest(g, targets, panel, specs, horizon, start=None, opts=OPTS, agg=None, adj=None):
     """Per-component pseudo-real-time backtests summed to GDP. Returns (GDP-level frame in the shape of nowcast.backtest, per-component
     frames). Every component trains only on quarters published at the as-of date (the same rule as the GDP models).
     agg: the aggregate model's estimates for the same horizon (a Series by quarter). Each component starts from its IMPLIED value
@@ -109,7 +109,10 @@ def backtest(g, targets, panel, specs, horizon, start=None, opts=OPTS, agg=None)
     the quarter are out, its BRIDGE gives 'news' = bridge - implied, and the GDP estimate moves by b * news, where b is learned from
     how past news actually translated into GDP (see news_coef). The first real backtest showed why: replacing components outright
     made GDP worse (RMSE 0.75 vs 0.42) even though inventories, other private investment and dwellings were individually better,
-    because components offset each other (inventories against imports and the statistical discrepancy)."""
+    because components offset each other (inventories against imports and the statistical discrepancy).
+    adj: an adjustment to the aggregate (trend-adjustment factor, pipeline/adjustment.py). It is applied in full while no component's
+    hard data are out and FADES as they arrive: base = agg + fade * adj, fade = 1 - sum_k share_k * completeness_k."""
+    from . import adjustment as AJ
     comp = {}
     for label, (_, names) in SPEC.items():
         p, s = _sub(panel, specs, names)
@@ -125,8 +128,12 @@ def backtest(g, targets, panel, specs, horizon, start=None, opts=OPTS, agg=None)
         ex = opts.get("exclude")
         hard = {label: has_hard_data(specs, names, horizon) for label, (_, names) in SPEC.items()}
         for b in comp.values(): b["implied"] = np.nan
+        compl = {label: max([AJ.completeness(specs[n], horizon) for n in names if n in specs] or [0.0]) if hard[label] else 0.0
+                 for label, (_, names) in SPEC.items()}
+        fades = {}
         for t in idx:                                                  # implied values first, so the selection below can score them
             sh = shares(targets, g, [q for q in g.dropna().index if q <= t - k and not nowcast._in(q, ex)])
+            fades[t] = AJ.fade(sh, compl)
             for label in comp:
                 a, bb = sh[label]; comp[label].at[t, "implied"] = a + bb * float(agg[t])
         # NEWS: what each component's hard data say beyond its implied value. GDP = aggregate + sum of b_k * news_k, with b estimated
@@ -135,15 +142,18 @@ def backtest(g, targets, panel, specs, horizon, start=None, opts=OPTS, agg=None)
         N = pd.DataFrame({label: np.where([hard[label] and _bridged(w) for w in comp[label]["weights"].reindex(idx)],
                                           comp[label]["bridge"].reindex(idx) - comp[label]["implied"].reindex(idx), 0.0)
                           for label in comp if hard[label]}, index=idx).fillna(0.0)
-        surprise = g.reindex(idx) - agg.reindex(idx)
-        model = pd.Series(agg.reindex(idx).values, index=idx, dtype=float)
+        base = agg.reindex(idx).astype(float)
+        if adj is not None:
+            base = base + pd.Series({t: fades[t] for t in idx}) * adj.reindex(idx).fillna(0.0)
+        surprise = g.reindex(idx) - base
+        model = pd.Series(base.values, index=idx, dtype=float)
         coef_path = {}
         for t in idx:
             past = [q for q in idx if q <= t - k and not nowcast._in(q, ex)]
             b = news_coef(N.loc[past], surprise.loc[past]) if N.shape[1] else {}
             coef_path[t] = b
             eff = {c: b.get(c, 0.0) * float(N.at[t, c]) for c in N.columns}
-            model[t] = float(agg[t]) + sum(eff.values())
+            model[t] = float(base[t]) + sum(eff.values())
             for label in comp:
                 comp[label].at[t, "effect"] = eff.get(label, 0.0)
                 comp[label].at[t, "source"] = "hard data" if label in N.columns and N.at[t, label] != 0 else "implied by aggregate"
@@ -176,13 +186,14 @@ def diagnostics(g, targets, comp, gdp, exclude=OPTS["exclude"]):
     imp = sum(comp[c]["implied"].reindex(q) for c in comp) if all("implied" in b for b in comp.values()) else None
     return rows, imp
 
-def live(g, targets, panel, specs, target, today, back=0, opts=OPTS, agg=None, coef=None):
+def live(g, targets, panel, specs, target, today, back=0, opts=OPTS, agg=None, coef=None, adj=None):
     """Live estimate for one target quarter on today's ragged edge.
     Returns (GDP point, {component: effect on GDP vs the aggregate, in points}, {component: source}, {component: detail}).
     detail = {"implied": contribution implied by the aggregate, "hard": what the component's own hard data say (None if not out)}.
     Without an aggregate (agg None) falls back to the plain sum of component bridges / own trends."""
     sh = shares(targets, g, [q for q in g.dropna().index if not nowcast._in(q, opts.get("exclude"))]) if agg is not None else None
-    eff, src, parts, det = {}, {}, {}, {}
+    from . import adjustment as AJ
+    eff, src, parts, det, compl = {}, {}, {}, {}, {}
     for label, (_, names) in SPEC.items():
         y = targets[label]
         p, s = _sub(panel, specs, names)
@@ -193,6 +204,7 @@ def live(g, targets, panel, specs, target, today, back=0, opts=OPTS, agg=None, c
             news = (float(r["point"]) - implied) if hard else 0.0
             eff[label] = (coef or {}).get(label, 0.0) * news
             det[label] = {"implied": implied, "hard": float(r["point"]) if hard else None}
+            compl[label] = max([AJ.completeness_live(p[n], s[n], target, back) for n in p] or [0.0]) if hard else 0.0
             src[label] = "hard data" if hard else "implied by aggregate"
             continue
         if r is None or not _bridged(r["weights"]):
@@ -200,5 +212,8 @@ def live(g, targets, panel, specs, target, today, back=0, opts=OPTS, agg=None, c
         if r is None: return None, {}, {}, {}
         parts[label], src[label] = float(r["point"]), "hard data" if hard else "own trend"
     if agg is not None:
-        return float(agg) + float(sum(eff.values())), eff, src, det
+        f = AJ.fade(sh, compl) if adj is not None else 0.0
+        if adj is not None:
+            det["_adjustment"] = {"adj": float(adj), "fade": f, "applied": f * float(adj)}
+        return float(agg) + f * float(adj or 0.0) + float(sum(eff.values())), eff, src, det
     return float(sum(parts.values())), parts, src, det

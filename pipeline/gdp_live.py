@@ -68,8 +68,14 @@ def info_scale(blob, off, h):
     base = at(nowcast.ASOF[h])
     return float(at(off) / base) if base else 1.0
 
-def run_live(g, panel, specs, today, model, h, t, back, targets=None, coef=None):
-    return R._live(g, panel, specs, t, today, back, R.VARIANTS[model], targets, coef)
+def trend_errors(blob, h):
+    rows = blob.get("variants", {}).get("trend_only", {}).get(h, [])
+    return pd.Series({pd.Period(q, "Q"): a - m for q, a, m in rows}, dtype=float) if rows else None
+
+def run_live(g, panel, specs, today, model, h, t, back, targets=None, blob=None):
+    opt = R.VARIANTS[model]; blob = blob or {}
+    coef = blob.get("components_adj" if opt.get("adjust") else "components", {}).get(h, {}).get("coef")
+    return R._live(g, panel, specs, t, today, back, opt, targets, coef, trend_errors(blob, h))
 
 def component_view(g, panel, specs, today, blob, tq, targets):
     """What each quarter's hard data say about each part of spending, beside the value implied by the aggregate estimate, with each
@@ -88,7 +94,7 @@ def component_view(g, panel, specs, today, blob, tq, targets):
         coef = comp.get(h, {}).get("coef", {})
         view["quarters"][h] = {"target": str(t), "rows": [{"component": c, "implied": round(d["implied"], 2),
                                "hard": None if d["hard"] is None else round(d["hard"], 2), "pass_through": round(coef.get(c, 0.0), 2),
-                               "effect": round(r["weights"].get(c, 0.0), 2)} for c, d in r["detail"].items()]}
+                               "effect": round(r["weights"].get(c, 0.0), 2)} for c, d in r["detail"].items() if not c.startswith("_")]}
     return view
 
 def build(g, panel, specs, today, blob=None, vint=VINTAGES, targets=None):
@@ -103,7 +109,7 @@ def build(g, panel, specs, today, blob=None, vint=VINTAGES, targets=None):
         hb = headline(blob, h, [c for c in CANDIDATES if targets or not R.VARIANTS[c].get("components")])
         if hb is None: continue
         v, sc = hb
-        r = run_live(g, panel, specs, today, v, h, t, back, targets, blob.get("components", {}).get(h, {}).get("coef"))
+        r = run_live(g, panel, specs, today, v, h, t, back, targets, blob)
         tr = run_live(g, panel, specs, today, "trend_only", h, t, back)
         if r is None: continue
         e = errors(blob, v, h) * info_scale(blob, r["off"], h)     # errors from the backtest, rescaled to today's point in the quarter
@@ -112,7 +118,7 @@ def build(g, panel, specs, today, blob=None, vint=VINTAGES, targets=None):
         out["horizons"][h] = {"target": str(t), "model": v, "point": round(r["point"], 2), "lo80": None if lo is None else round(lo, 2),
                               "hi80": None if hi is None else round(hi, 2), "trend": None if tr is None else round(tr["point"], 2),
                               "components": {k: round(float(x), 2) for k, x in r["weights"].items()} if R.VARIANTS[v].get("components") else None,
-                              "component_sources": r.get("sources"),
+                              "component_sources": r.get("sources"), "adjustment": r.get("adjustment"),
                               "as_of_days": r["off"], "weights": {k: round(float(w), 3) for k, w in sorted(r["weights"].items(), key=lambda kv: -kv[1])[:8]},
                               "score": sc, "beats_trend": bool(beats)}
         live_pts[t] = r["point"]

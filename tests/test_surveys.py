@@ -622,7 +622,11 @@ def test_nab_infographic_headlines_are_read_in_order_and_cross_checked():
 def test_private_inputs_config_names_the_three_store_inputs_with_assumptions_marked():
     import yaml
     cfg = yaml.safe_load(open("config/private_inputs.yaml"))["store_inputs"]
-    assert set(cfg) == {"flash_pmi_composite", "nab_business_confidence", "nab_forward_orders"}
+    bridge = {k for k, v in cfg.items() if not v.get("diffusion_only")}
+    assert bridge == {"flash_pmi_composite", "nab_business_confidence", "nab_forward_orders"}      # the only private BRIDGE inputs
+    adj = yaml.safe_load(open("config/adjustment.yaml"))["indicators"]
+    for k, v in cfg.items():
+        if v.get("diffusion_only"): assert k in adj, k                                          # every diffusion-only input is declared, with a sign
     for name, spec in cfg.items():
         assert spec["provisional"] and spec["group"] == "surveys" and spec["freq"] == "M" and "lag_days" in spec
     assert (cfg["nab_business_confidence"]["survey"], cfg["nab_business_confidence"]["field"]) == ("nab", "confidence")

@@ -120,7 +120,7 @@ def assess(raw, s, spec, today):
     why = []
     if qh < need: why.append(f"history under {need} quarters")
     if age > MAX_AGE[spec["freq"]]: why.append(f"STALE: latest observation is {age} days old (limit {MAX_AGE[spec['freq']]}); series appears discontinued or not updating")
-    if any(g >= str(last - 8) for g in gap_periods(raw, spec["freq"])): why.append("gap in the last 8 periods")
+    if not spec.get("allow_gaps") and any(g >= str(last - 8) for g in gap_periods(raw, spec["freq"])): why.append("gap in the last 8 periods")
     return not why, why, age
 
 def live_alternatives(rows, start, data, hint, limit=15):

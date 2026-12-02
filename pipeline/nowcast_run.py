@@ -45,6 +45,10 @@ VARIANTS = {
     "nab_only": dict(method="combo", trend=TREND, exclude=COVID, winsor=WINSOR, only=(NAB,)),
     # Component model: a bridge per expenditure component (pipeline/component_model.py), summed. Needs the ANA_EXP targets.
     "components": dict(components=True),
+    # Trend-adjustment factor (pipeline/adjustment.py): trend + a capped, shrunk adjustment from a pre-declared diffusion index of
+    # surveys and labour data; and the same adjustment inside the component model, fading as each component's hard data arrive.
+    "trend_adj": dict(adjust=True),
+    "components_adj": dict(components=True, adjust=True),
 }
 BENCHMARKS = ("trend_only", "anchor_only", "nab_only")
 LOO_VARIANTS = ("combo_trend", "pls_trend")
@@ -107,36 +111,94 @@ def backtest_blob(res, g):
                                        corr=float(np.corrcoef(x, y)[0, 1]) if x.std() > 0 else None)
     out["profile"] = {v: [[int(o), float(r["rmse"])] for o, r in df.iterrows()] for v, df in res.get("profile", {}).items() if len(df)}
     out["components"] = res.get("components", {})
+    out["components_adj"] = res.get("components_adj", {})
+    out["adjust"] = {h: {k: v for k, v in d.items() if k != "series"} for h, d in res.get("adjust", {}).items()}
     return out
 
+def _model_panel(panel, specs):
+    """Inputs for the bridge, factor and component models: everything except series declared for the diffusion index only."""
+    return {k: v for k, v in panel.items() if not specs.get(k, {}).get("diffusion_only")}
+
+def _adjust_backtest(g, panel, specs, h, start, res):
+    from . import adjustment as AJ
+    cfg = AJ.load_cfg()
+    tr = res["horizons"]["trend_only"][h][1]
+    X = nowcast.quarter_features({k: v for k, v in panel.items() if k in cfg["indicators"]}, specs, h)
+    adjbt, G = AJ.backtest(tr, X, h, cfg, COVID)
+    sens = {str(c): AJ.summary(AJ.backtest(tr, X, h, cfg, COVID, cap=c)[0], COVID) for c in cfg.get("cap_sensitivity", [])}
+    last = adjbt.dropna(subset=["D"]).tail(1)
+    res.setdefault("adjust", {})[h] = {"summary": AJ.summary(adjbt, COVID), "sensitivity": sens, "series": adjbt,
+                                       "indicators": sorted(X.columns), "groups": sorted(G.columns),
+                                       "latest": None if last.empty else {"q": str(last.index[0]), "D": float(last["D"].iloc[0]),
+                                                                          "beta": None if last["beta"].iloc[0] != last["beta"].iloc[0] else float(last["beta"].iloc[0]),
+                                                                          "adj": float(last["adj"].iloc[0])}}
+    bt = tr.copy()
+    bt["model"] = adjbt["model"].reindex(bt.index)
+    bt["weights"] = [{"adjustment": float(a)} for a in adjbt["adj"].reindex(bt.index).fillna(0.0)]
+    return bt
+
 def _backtest(g, panel, specs, h, start, opt, targets, res):
+    if opt.get("adjust") and not opt.get("components"):
+        return _adjust_backtest(g, panel, specs, h, start, res)
+    panel_m = _model_panel(panel, specs)
     if not opt.get("components"):
-        return nowcast.backtest(g, panel, specs, h, start=start, **opt)
+        return nowcast.backtest(g, panel_m, specs, h, start=start, **opt)
     from . import component_model
-    agg = res["horizons"].get(component_model.AGG, {}).get(h)
-    bt, comp = component_model.backtest(g, targets, panel, specs, h, start=start, agg=None if agg is None else agg[1]["model"])
+    if opt.get("adjust"):
+        agg = res["horizons"].get("trend_only", {}).get(h)
+        adj = res.get("adjust", {}).get(h, {}).get("series")
+        bt, comp = component_model.backtest(g, targets, panel_m, specs, h, start=start, agg=None if agg is None else agg[1]["model"],
+                                            adj=None if adj is None else adj["adj"])
+    else:
+        agg = res["horizons"].get(component_model.AGG, {}).get(h)
+        bt, comp = component_model.backtest(g, targets, panel_m, specs, h, start=start, agg=None if agg is None else agg[1]["model"])
     rows, imp = component_model.diagnostics(g, targets, comp, bt)
     gap = None
     if imp is not None and agg is not None:
         d = (imp - agg[1]["model"].reindex(imp.index)).abs().dropna(); gap = float(d.max()) if len(d) else None
-    res.setdefault("components", {})[h] = {"coef": component_model.latest_coef(bt), "diagnostics": rows, "implied_minus_aggregate_max": gap}
+    res.setdefault("components_adj" if opt.get("adjust") else "components", {})[h] = {"coef": component_model.latest_coef(bt), "diagnostics": rows, "implied_minus_aggregate_max": gap}
     ref = res["horizons"].get("trend_only", {}).get(h)                 # GDP-level benchmarks, the same for every model
     if ref is not None:
         bt["bench"] = ref[1]["bench"].reindex(bt.index); bt["bench_roll"] = ref[1]["bench_roll"].reindex(bt.index)
     return bt.dropna(subset=["bench"])
 
-def _live(g, panel, specs, t, today, back, opt, targets, coef=None):
+def _live_adjustment(g, panel, specs, t, back, err_hist):
+    """Today's trend-adjustment for target t from the live ragged-edge diffusion index; err_hist = past trend errors at this horizon."""
+    from . import adjustment as AJ
+    cfg = AJ.load_cfg()
+    dp = {k: v for k, v in panel.items() if k in cfg["indicators"]}
+    if not dp or err_hist is None:
+        return None
+    X = nowcast.quarter_features_live(dp, {k: specs[k] for k in dp}, t, back)
+    return AJ.live(g, 0.0, X, err_hist, t, cfg, COVID)
+
+def _live(g, panel, specs, t, today, back, opt, targets, coef=None, err_hist=None):
+    panel_m = _model_panel(panel, specs)
+    off = (pd.Timestamp(today) - nowcast._end(t)).days
+    if opt.get("adjust"):
+        tr = nowcast.live_nowcast(g, panel_m, specs, t, today, back=back, **VARIANTS["trend_only"])
+        if tr is None: return None
+        A = _live_adjustment(g, panel, specs, t, back, err_hist) or {"adj": 0.0, "D": None, "beta": None, "groups": {}}
+        if not opt.get("components"):
+            return {"point": tr["point"] + A["adj"], "weights": {"trend": tr["point"]}, "adjustment": A, "off": off, "back": back, "anchor": None}
+        from . import component_model
+        pt, parts, src, det = component_model.live(g, targets, panel_m, specs, t, today, back=back, agg=tr["point"], coef=coef, adj=A["adj"])
+        if pt is None: return None
+        A = {**A, **det.pop("_adjustment", {})}
+        return {"point": pt, "weights": parts, "sources": src, "detail": det, "adjustment": A, "off": off, "back": back, "anchor": None}
     if not opt.get("components"):
-        return nowcast.live_nowcast(g, panel, specs, t, today, back=back, **opt)
+        return nowcast.live_nowcast(g, panel_m, specs, t, today, back=back, **opt)
     from . import component_model
-    a = nowcast.live_nowcast(g, panel, specs, t, today, back=back, **VARIANTS[component_model.AGG])
-    pt, parts, src, det = component_model.live(g, targets, panel, specs, t, today, back=back, agg=None if a is None else a["point"], coef=coef)
-    return None if pt is None else {"point": pt, "weights": parts, "sources": src, "detail": det, "off": (pd.Timestamp(today) - nowcast._end(t)).days, "back": back, "anchor": None}
+    a = nowcast.live_nowcast(g, panel_m, specs, t, today, back=back, **VARIANTS[component_model.AGG])
+    pt, parts, src, det = component_model.live(g, targets, panel_m, specs, t, today, back=back, agg=None if a is None else a["point"], coef=coef)
+    return None if pt is None else {"point": pt, "weights": parts, "sources": src, "detail": det, "off": off, "back": back, "anchor": None}
 
 def run_models(g, panel, specs, today, start=START, loo=("household_spending", "surveys"), profile_offsets=PROFILE_OFFSETS, variants=None, targets=None):
     res = {"today": str(pd.Timestamp(today).date()), "inputs": sorted(panel), "horizons": {}, "live": {}, "profile": {}}
     variants = {v: o for v, o in (variants or VARIANTS).items() if (not o.get("only") or any(c in panel for c in o["only"])) and (not o.get("components") or targets)}
-    variants = dict(sorted(variants.items(), key=lambda kv: bool(kv[1].get("components"))))     # components last: it borrows trend_only's benchmarks
+    variants = {v: o for v, o in variants.items() if not o.get("adjust") or "trend_only" in variants}
+    # order: plain models, then the adjustment (needs trend_only), then components, then components with the adjustment
+    variants = dict(sorted(variants.items(), key=lambda kv: (bool(kv[1].get("components")), bool(kv[1].get("adjust")))))
     for vname, opt in variants.items():
         res["horizons"][vname] = {}
         for h in HORIZONS:
@@ -146,10 +208,11 @@ def run_models(g, panel, specs, today, start=START, loo=("household_spending", "
                     "recent": [(str(q), round(r.actual, 2), round(r.model, 2), round(r.bench_roll, 2) if r.bench_roll == r.bench_roll else float("nan")) for q, r in bt.tail(8).iterrows()],
                     "without": {}}
             if vname in LOO_VARIANTS and not opt.get("components"):
+                pm = _model_panel(panel, specs)
                 for name in loo:             # a name is one input or a whole group (every input whose spec has that group)
-                    drop = {k for k in panel if k == name or specs[k].get("group") == name}
-                    if drop and len(panel) > len(drop):
-                        p2 = {k: v for k, v in panel.items() if k not in drop}
+                    drop = {k for k in pm if k == name or specs[k].get("group") == name}
+                    if drop and len(pm) > len(drop):
+                        p2 = {k: v for k, v in pm.items() if k not in drop}
                         info["without"][name] = score_windows(nowcast.backtest(g, p2, specs, h, start=start, **opt))
             res["horizons"][vname][h] = (info, bt)
         for h in HORIZONS:
@@ -159,17 +222,22 @@ def run_models(g, panel, specs, today, start=START, loo=("household_spending", "
     for vname, opt in variants.items():
         res["live"][vname] = {}
         for h, (t, back) in tq.items():
-            r = _live(g, panel, specs, t, today, back, opt, targets, res.get("components", {}).get(h, {}).get("coef"))
+            trb = res["horizons"].get("trend_only", {}).get(h)
+            err = None if trb is None else (trb[1]["actual"] - trb[1]["model"])
+            r = _live(g, panel, specs, t, today, back, opt, targets,
+                      res.get("components_adj" if opt.get("adjust") else "components", {}).get(h, {}).get("coef"), err)
             if r:
                 lo, hi, n = interval(res["horizons"][vname][h][1], r["point"])
                 res["live"][vname][h] = {"target": str(t), "point": round(r["point"], 3), "lo80": round(lo, 3), "hi80": round(hi, 3), "n_errors": n,
                                          "off_days": r["off"], "anchor": None if r["anchor"] is None else round(r["anchor"], 3),
                                          "weights": {k: round(float(v), 3) for k, v in sorted(r["weights"].items(), key=lambda kv: -kv[1])}}
+                if r.get("adjustment"):
+                    res["live"][vname][h]["adjustment"] = {k: (round(v, 3) if isinstance(v, float) else v) for k, v in r["adjustment"].items()}
         add_yoy(g, res["live"][vname])
     for vname in PROFILE_VARIANTS:
         if profile_offsets and vname in variants:
             opt = dict(variants[vname]); fit_ex = opt.pop("exclude", None); anc = opt.pop("anchor", None); meth = opt.pop("method")
-            res["profile"][vname] = nowcast.profile(g, panel, specs, profile_offsets, start=start, anchor=anc, method=meth, exclude=COVID, fit_exclude=fit_ex, **opt)
+            res["profile"][vname] = nowcast.profile(g, _model_panel(panel, specs), specs, profile_offsets, start=start, anchor=anc, method=meth, exclude=COVID, fit_exclude=fit_ex, **opt)
     return res
 
 def _ex(bt):
@@ -206,6 +274,23 @@ def _line(w, sc):
     if "rmse_roll" in sc:
         t += f"; vs 12-quarter rolling mean {sc['rmse_roll']:.2f} (ratio {sc['rel_rmse_roll']:.2f}, DM p {sc['dm_p_roll']:.3f})"
     return t + f"; corr {sc['corr']:.2f}, bias {sc['bias']:+.2f}"
+
+def adjustment_text(res):
+    A = res.get("adjust")
+    if not A: return []
+    f = lambda x, n=3: "n/a" if x is None or x != x else f"{x:.{n}f}"
+    L = ["", "===== TREND-ADJUSTMENT FACTOR (pipeline/adjustment.py; pandemic quarters excluded from scoring and estimation)",
+         "  forecast = trend + clip(beta x D, +/-cap). D = equal-weight diffusion index (signed real-time z-scores, averaged within then across groups);",
+         "  beta = one shrunk, non-negative slope of past trend errors on past D. Components variant: the adjustment fades as hard data arrive.",
+         "  ratio < 1 = better than trend on the same quarters; p = Diebold-Mariano; hit rate = share of adjusted quarters where the adjustment had",
+         "  the same sign as GDP's actual deviation from trend."]
+    for h, d in A.items():
+        sm = d["summary"]; lt = d.get("latest") or {}
+        L.append(f"  {h.upper()}: n {sm['n']}  RMSE trend {f(sm['rmse_trend'])}  trend+adjustment {f(sm['rmse_adjusted'])}  ratio {f(sm['ratio'])}  p {f(sm['dm_p'], 2)}  "
+                 f"direction hit rate {f(sm['direction_hit_rate'], 2)} ({sm['n_adjusted']} adjusted quarters)  corr(D, trend error) {f(sm['corr_D_with_trend_error'], 2)}  mean |adj| {f(sm['mean_abs_adj'])}")
+        L.append("     cap sensitivity: " + "; ".join(f"cap {c}: ratio {f(v['ratio'])} (p {f(v['dm_p'], 2)})" for c, v in d["sensitivity"].items()))
+        L.append(f"     latest scored quarter {lt.get('q')}: D {f(lt.get('D'), 2)}, beta {f(lt.get('beta'))}, adjustment {f(lt.get('adj'))}; indicators: {', '.join(d['indicators'])}")
+    return L
 
 def component_text(res):
     C = res.get("components")
@@ -247,6 +332,7 @@ def text(res, gdp_ident):
             if info["mean_weights"]:
                 L.append("  average weight: " + ", ".join(f"{k} {v}" for k, v in info["mean_weights"].items()))
             L.append("")
+    L += adjustment_text(res)
     L += component_text(res)
     L.append("")
     L.append("===== ACCURACY BY DATE: error against days relative to the end of the target quarter (pandemic quarters excluded)")
@@ -281,7 +367,7 @@ def main(argv=None):
             ok, why, _age = (False, [err], 0) if err else inputs.assess(raw, s, sp, today)
             if ok: panel[n], specs[n] = p2[n], s2[n]; notes.append(f"private input used: {n} = {i}; {len(s)} monthly values {raw.index[0]} to {raw.index[-1]}" + (" (PROVISIONAL)" if sp.get("provisional") else ""))
             else: notes.append(f"private input NOT used: {n}: {'; '.join(why)}")
-    loo = ("household_spending", "surveys") + tuple(n for n, sp in specs.items() if sp.get("provisional"))
+    loo = ("household_spending", "surveys") + tuple(n for n, sp in specs.items() if sp.get("provisional") and not sp.get("diffusion_only"))
     try:
         from . import component_model
         targets = component_model.load_targets()

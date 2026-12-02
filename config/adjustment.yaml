@@ -1,0 +1,40 @@
+# Trend-adjustment factor: a diffusion index of timely survey and labour-market data that nudges the trend forecast.
+# PRE-DECLARED: indicators, their economic sign and their group are fixed here before any backtest, so nothing is fitted except ONE
+# coefficient (how many points of GDP growth one unit of the index has historically been worth), which is shrunk toward zero and capped.
+# Each indicator is standardised against its own past (real time, pandemic quarters left out), signed, and averaged within its group;
+# the index is the average of the group averages, so a survey with many sub-indexes cannot dominate.
+# Names are model inputs: public ones from nowcast_inputs.yaml, private ones from private_inputs.yaml (internal run only).
+indicators:
+  # business surveys
+  nab_business_conditions_h3: {sign: 1, group: business}
+  nab_trading:                {sign: 1, group: business}      # private
+  nab_profitability:          {sign: 1, group: business}      # private
+  nab_employment:             {sign: 1, group: business}      # private
+  nab_forward_orders:         {sign: 1, group: business}      # private
+  nab_business_confidence:    {sign: 1, group: business}      # private
+  nab_capacity_util:          {sign: 1, group: business}      # private
+  # purchasing managers (flash where available)
+  flash_pmi_composite:        {sign: 1, group: pmi}           # private
+  pmi_services:               {sign: 1, group: pmi}           # private
+  pmi_manufacturing:          {sign: 1, group: pmi}           # private
+  # households
+  westpac_consumer_sentiment_h3: {sign: 1, group: consumer}
+  wmi_econ_next12:            {sign: 1, group: consumer}      # private
+  wmi_fin_vs_year:            {sign: 1, group: consumer}      # private
+  wmi_buy_item:               {sign: 1, group: consumer}      # private
+  wmi_unemp_exp:              {sign: -1, group: consumer}     # private; higher = more people expect unemployment to rise
+  # labour market
+  hours_worked:               {sign: 1, group: labour}
+  unemployment_rate_change:   {sign: -1, group: labour}
+  unemployment_rate_yoy:      {sign: -1, group: labour}
+  job_vacancies:              {sign: 1, group: labour}
+  # housing and credit
+  house_approvals_private_yoy: {sign: 1, group: housing_credit}
+  housing_lending:            {sign: 1, group: housing_credit}
+  credit_growth_yoy:          {sign: 1, group: housing_credit}
+cap: 0.3            # largest adjustment, percentage points of quarterly growth ("modest")
+cap_sensitivity: [0.15, 0.3, 0.5, null]
+shrink_k: 10        # coefficient shrunk by n/(n+10), as for the bridge weights
+min_past: 12        # quarters of an indicator's own history needed before it is standardised and used
+min_fit: 16         # past quarters needed before the coefficient is estimated (until then: no adjustment)
+min_groups: 2       # groups that must report before the index is used
