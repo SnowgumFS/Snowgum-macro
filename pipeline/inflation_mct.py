@@ -76,12 +76,14 @@ def fetch():
     series, idents, basis, why = {}, {}, {}, {}
     # Fourth live run: the main CPI flow (original, quarterly, Australia) holds the groups, but two of the 11 names have changed.
     # So the groups are taken from the data: every index with a group-level code (200xx) in the source that holds the headline.
-    names = list(GROUPS)
+    names = list(GROUPS); source_labels = []
     for flow, key, raw in raws:
         labs = _labels(raw)
         if any(l.startswith("10001:") for l in labs):
             found = [l.split(": ", 1)[1] for l in labs if re.fullmatch(r"200\d\d", l.split(":")[0])]
-            if found: names = found
+            known = [n for n in GROUPS if any(l.split(": ", 1)[-1] == n for l in labs)]
+            names = list(dict.fromkeys(found + known)) or names              # group-level codes plus any known group name
+            source_labels = labs
             break
     for name in names + [HEADLINE]:
         for flow, key, raw in raws:
@@ -100,6 +102,7 @@ def fetch():
         msg = f"CPI groups not found ({len(missing)}): {missing}. Sources: {seen}. Failed downloads: {errs}"
         print(msg)
         raise RuntimeError(msg)
+    idents["_source_labels"] = source_labels
     return series, idents, basis
 
 def weights_at(Y, h, t, window=WEIGHT_WINDOW):
@@ -142,6 +145,12 @@ def build(series, basis=None, min_obs=U.MIN_OBS):
                      "without its common factor and stochastic volatility."}
     # track record on headline CPI, for both this trend and the univariate one is attached by the caller
     out["_series"] = mct
+    # The groups must add up to the headline. If some are missing (renamed or recoded by the ABS), the recovered weights are
+    # distorted (each found group absorbs the missing ones), so the result is withheld from the dashboard until fixed.
+    if len(GROUPS) < 11 or out["weight_fit_rmse"] > 0.05:
+        out["status"] = "incomplete"
+        out["reason"] = (f"{len(GROUPS)} CPI groups found (11 expected) and the recovered weights reproduce headline CPI to within "
+                         f"{out['weight_fit_rmse']} points a quarter (should be near zero); withheld until the group list is complete")
     return out
 
 def track(target_q, trend):

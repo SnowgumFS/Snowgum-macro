@@ -153,6 +153,7 @@ def multivariate(pi_q, out):
         m["compare"] = {"from": str(common[0]) if len(common) else None, "n_quarters": int(len(common)),
                         "trimmed_mean": {"multivariate": M.track(pi_q, mct[common]), "univariate": M.track(pi_q, uni[common])},
                         "headline": {"multivariate": M.track(head, mct[common]), "univariate": M.track(head, uni[common])}}
+        m["source_labels"] = idents.pop("_source_labels", [])
         m["series"] = idents
         return m
     except Exception as e:
