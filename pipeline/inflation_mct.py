@@ -31,7 +31,9 @@ def _labels(raw):
     import io
     df = pd.read_csv(io.BytesIO(raw), dtype=str)
     col = next((c for c in df.columns if c.upper().startswith("INDEX")), None)
-    return sorted(df[col].dropna().unique())[:60] if col else []
+    if col is None:
+        return [f"no INDEX column; columns: {list(df.columns)[:12]}"]
+    return sorted(df[col].dropna().unique())[:80]
 
 def fetch():
     raws = {}
@@ -61,7 +63,9 @@ def fetch():
     missing = [n for n in GROUPS + [HEADLINE] if n not in series]
     if missing:
         labels = _labels(raws["SA"]) if "SA" in raws else []
-        raise RuntimeError(f"CPI groups not found: {missing}. Reasons: {[why.get(n) for n in missing[:3]]}. INDEX labels seen: {labels}")
+        msg = f"CPI groups not found ({len(missing)}): {missing}. INDEX labels in the SA download: {labels}. First reason: {why.get(missing[0])}"
+        print(msg)                                                 # full text in the workflow log
+        raise RuntimeError(msg)
     return series, idents, basis
 
 def weights_at(Y, h, t, window=WEIGHT_WINDOW):
