@@ -23,7 +23,9 @@ CODES = dict(zip(GROUPS, [f"200{n:02d}" for n in range(1, 12)])) | {HEADLINE: "1
 # The quarterly CPI flow seasonally adjusts only the headline, trimmed mean and weighted median (first live run, 3 Dec 2026), so the
 # groups are taken as ORIGINAL series and their seasonality is removed in real time (see deseasonalise). Weights come from the
 # original headline, which is an exact weighted sum of the original groups.
-KEYS = ["2...50.Q", "2....Q"]          # MEASURE.INDEX.TSEST.REGION.FREQ: % change from previous period, every index and adjustment type
+# Second live run: in CPI_Q the % change measure exists only for those three adjusted series, so the groups are read as INDEX
+# NUMBERS (measure 1) and their quarterly % change is computed here.
+KEYS = ["1...50.Q", "1....Q"]          # MEASURE.INDEX.TSEST.REGION.FREQ: index numbers, every index and adjustment type
 WEIGHT_WINDOW = 12
 SEASONAL_YEARS = 5
 
@@ -70,8 +72,9 @@ def fetch():
     series, idents, basis, why = {}, {}, {}, {}
     for name in GROUPS + [HEADLINE]:
         try:
-            s_, idents[name] = _pick(raw, name)
-            series[name] = s_; basis[name] = "ORIG"
+            lvl, idents[name] = _pick(raw, name)
+            lvl = lvl.sort_index()
+            series[name] = (100 * (lvl / lvl.shift(1) - 1)).dropna(); basis[name] = "ORIG"
         except Exception as e:
             why[name] = str(e)[:300]
     missing = [n for n in GROUPS + [HEADLINE] if n not in series]

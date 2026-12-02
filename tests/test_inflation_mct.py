@@ -67,3 +67,14 @@ def test_pick_prefers_the_original_series():
     raw = pd.DataFrame(rows).to_csv(index=False).encode()
     s, ident = M._pick(raw, "Housing")
     assert "Original" in ident
+
+def test_fetch_turns_index_numbers_into_quarterly_changes(monkeypatch):
+    rows = []
+    for name in M.GROUPS + [M.HEADLINE]:
+        for t, v in (("2026-Q1", 100.0), ("2026-Q2", 101.0), ("2026-Q3", 102.01)):
+            rows.append({"MEASURE: M": "1: Index Numbers", "INDEX: I": f"1: {name}", "TSEST: T": "10: Original",
+                         "REGION: R": "50: Weighted average of eight capital cities", "FREQ: F": "Q: Quarterly", "TIME_PERIOD: t": t, "OBS_VALUE: v": v})
+    raw = pd.DataFrame(rows).to_csv(index=False).encode()
+    monkeypatch.setattr(M.abs_api, "fetch_csv", lambda flow, key, start="1976": ("u", raw))
+    series, idents, basis = M.fetch()
+    assert np.allclose(series["Housing"].values, [1.0, 1.0]) and basis["Housing"] == "ORIG"
