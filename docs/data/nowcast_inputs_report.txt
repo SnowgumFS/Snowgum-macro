@@ -1,6 +1,6 @@
 NOWCAST INPUT VALIDATION (discovery and data-quality report; nothing here feeds a model yet)
 generated 2026-12-02
-18 of 19 inputs usable
+19 of 22 inputs usable
 
 == household_spending
    identity: 7: Household spending | TOT: Total | CUR: Current Price | 20: Seasonally Adjusted | AUS: Australia | M: Monthly | AUD: Australian Dollars
@@ -19,6 +19,21 @@ generated 2026-12-02
    transformed range -20.60 to 25.18, mean 0.72, sd 5.27
    latest values: 2026-06 9.38, 2026-07 -3.59, 2026-08 3.08, 2026-09 2.28
    USABLE in a backtest and live
+
+== goods_exports_volume
+   FAILED: Series spec matched 0 series (need exactly 1): [] | series matching each term alone: {'1: Index Number |': 147, '| 3111001: All groups |': 1} | closest labels (1 of 2 terms): ['1: Index Number | 8093793: 64 Paper, paperboard, and articles of paper pulp, of paper or of paperboard | Q: Quarterly | IN: Index Numbers', '1: Index Number | 3115003: Animal or vegetable fats and oils (03) | Q: Quarterly | IN: Index Numbers', '1: Index Number | 3117006: Edible fruit and nuts | Q: Quarterly | IN: Index Numbers', '1: Index Number | 3117023: Pharmaceutical products | Q: Quarterly | IN: Index Numbers', '1: Index Number | 3117035: Cotton | Q: Quarterly | IN: Index Numbers', '1: Index Number | 3117048: Ships, boats and floating structures | Q: Quarterly | IN: Index Numbers']
+
+== goods_imports_volume
+   identity: M1: Current Prices | 2000: Goods Debit; Total goods | 20: Seasonally Adjusted | AUS: Australia | M: Monthly | AUD: Australian Dollars DEFLATED BY 1: Index Number | 6011001: All groups | Q: Quarterly | IN: Index Numbers
+   source frequency Q, transform dlog_neg, publication lag 40 days (lag_verified: false)
+   raw history 1981Q3 to 2026Q3; transformed 180 obs (~180 quarters); latest is 62 days old
+   missing periods in the raw series: 0
+   transformed range -9.41 to 12.35, mean 1.25, sd 3.48
+   latest values: 2025Q4 2.72, 2026Q1 1.67, 2026Q2 2.23, 2026Q3 1.35
+   USABLE in a backtest and live
+
+== household_spending_real
+   FAILED: Series spec matched 0 series (need exactly 1): [] | series matching each term alone: {'1: Index Numbers |': 1635, '| 10001: All groups CPI |': 74, '| 20: Seasonally Adjusted |': 111, '| 50: Australia |': 1587, '| M: Monthly': 8055} | closest labels (4 of 5 terms): ['1: Index numbers | 40077: Postal services | 20: Seasonally Adjusted | 50: Australia | M: Monthly | IN: Index Numbers', '1: Index numbers | 40047: Footwear for infants and children | 20: Seasonally Adjusted | 50: Australia | M: Monthly | IN: Index Numbers', '1: Index numbers | 115484: Small electric household appliances | 20: Seasonally Adjusted | 50: Australia | M: Monthly | IN: Index Numbers', '1: Index numbers | 40046: Footwear for women | 20: Seasonally Adjusted | 50: Australia | M: Monthly | IN: Index Numbers', '1: Index numbers | 40078: Telecommunication equipment and services | 20: Seasonally Adjusted | 50: Australia | M: Monthly | IN: Index Numbers', '1: Index numbers | 1144: Other financial services | 20: Seasonally Adjusted | 50: Australia | M: Monthly | IN: Index Numbers']
 
 == goods_imports
    identity: M1: Current Prices | 2000: Goods Debit; Total goods | 20: Seasonally Adjusted | AUS: Australia | M: Monthly | AUD: Australian Dollars
