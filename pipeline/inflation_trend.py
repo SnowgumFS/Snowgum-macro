@@ -110,9 +110,27 @@ def build(pi_q, pi_m=None):
         out["momentum"] = {k: (round(v, 2) if isinstance(v, float) else v) for k, v in momentum(pi_m).items()}
     return out
 
+# Quarterly CPI lives in its own flow (CPI_Q) since the full monthly CPI began; tried in order, each must give exactly one series.
+QUARTERLY_TRIES = [("CPI_Q", KEY_Q, ["999902"]),
+                   ("CPI_Q", "..999902..Q", ["Percentage change from previous period", "Seasonally Adjusted"]),
+                   ("CPI", KEY_Q, ["999902"])]
+QUARTERLY_REGION = ["50:"]          # weighted average of the eight capital cities (Australia)
+
+def fetch_quarterly():
+    errs = []
+    for flow, key, match in QUARTERLY_TRIES:
+        try:
+            _, raw = abs_api.fetch_csv(flow, key, start="1976")
+            try:
+                return abs_api.select_series(raw, match, [], "Q")
+            except RuntimeError:
+                return abs_api.select_series(raw, match + QUARTERLY_REGION, [], "Q")
+        except Exception as e:
+            errs.append(f"{flow}/{key}: {str(e)[:400]}")
+    raise RuntimeError("quarterly trimmed mean not found: " + " || ".join(errs))
+
 def fetch():
-    _, raw_q = abs_api.fetch_csv("CPI", KEY_Q, start="1976")
-    pi_q, id_q = abs_api.select_series(raw_q, ["999902"], [], "Q")
+    pi_q, id_q = fetch_quarterly()
     pi_m, id_m = None, None
     try:
         _, raw_m = abs_api.fetch_csv("CPI", KEY_M, start="2015")

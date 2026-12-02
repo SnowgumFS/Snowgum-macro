@@ -41,3 +41,15 @@ def test_daily_never_raises(monkeypatch):
     def boom(): raise RuntimeError("no network")
     monkeypatch.setattr(T, "fetch", boom)
     assert T.daily()["status"] == "error"
+
+
+def test_quarterly_fetch_falls_through_to_the_next_flow(monkeypatch):
+    calls = []
+    csv = "MEASURE: M,INDEX: I,TSEST: T,REGION: R,FREQ: F,TIME_PERIOD: t,OBS_VALUE: v\n2: Percentage change from previous period,999902: Trimmed Mean,20: Seasonally Adjusted,50: Weighted average,Q: Quarterly,2026-Q3,0.8\n"
+    def fake(flow, key, start="1976"):
+        calls.append((flow, key))
+        if flow == "CPI_Q" and key == T.KEY_Q: raise RuntimeError("HTTP 404")
+        return "u", csv.encode()
+    monkeypatch.setattr(T.abs_api, "fetch_csv", fake)
+    s, ident = T.fetch_quarterly()
+    assert calls[:2] == [("CPI_Q", T.KEY_Q), ("CPI_Q", "..999902..Q")] and float(s.iloc[-1]) == 0.8
