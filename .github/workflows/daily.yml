@@ -3,6 +3,9 @@ on:
   schedule:
     - cron: "30 21 * * *"   # 21:30 UTC = 07:30 AEST / 08:30 AEDT
   workflow_dispatch:
+concurrency:
+  group: data-writers          # never let two runs that commit generated data overlap; a second run waits
+  cancel-in-progress: false
 permissions:
   contents: write
 jobs:
@@ -23,4 +26,4 @@ jobs:
           git config user.name "snowgum-bot"
           git config user.email "bot@users.noreply.github.com"
           git add -A docs archive config/pinned.json
-          if ! git diff --cached --quiet; then git commit -m "Daily refresh $(date -u +%F)"; git pull --rebase -q origin main && git push; fi
+          if ! git diff --cached --quiet; then git commit -m "Daily refresh $(date -u +%F)"; git pull --rebase -X theirs -q origin main && git push   # generated files: this run's fresh output wins a conflict; fi

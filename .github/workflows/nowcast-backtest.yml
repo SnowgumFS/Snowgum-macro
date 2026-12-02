@@ -4,6 +4,9 @@ on:
   schedule:
     - cron: "17 19 * * 0"     # weekly, Sunday 19:17 UTC (Monday morning in Sydney); keeps the daily nowcast's headline choice and ranges current
   workflow_dispatch:
+concurrency:
+  group: data-writers          # never let two runs that commit generated data overlap; a second run waits
+  cancel-in-progress: false
 permissions:
   contents: write
 jobs:
@@ -22,4 +25,4 @@ jobs:
           git config user.name "snowgum-bot"
           git config user.email "bot@users.noreply.github.com"
           git add docs/data/nowcast_backtest_report.txt docs/data/nowcast_live.json docs/data/nowcast_backtest.json archive/nowcast_vintages
-          if ! git diff --cached --quiet; then git commit -m "Nowcast backtest report"; git pull --rebase -q origin main && git push; fi
+          if ! git diff --cached --quiet; then git commit -m "Nowcast backtest report"; git pull --rebase -X theirs -q origin main && git push   # generated files: this run's fresh output wins a conflict; fi
