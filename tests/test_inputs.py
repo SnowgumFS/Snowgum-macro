@@ -135,3 +135,13 @@ def test_large_flows_are_narrowed_with_a_key():
             assert sp.get("key", "all") != "all", n
         if sp.get("deflate", {}).get("dataflow_id") == "CPI":
             assert sp["deflate"].get("key", "all") != "all", n
+
+def test_http_does_not_retry_a_missing_series(monkeypatch):
+    from pipeline import http
+    calls = []
+    class R: status_code = 404
+    monkeypatch.setattr(http.requests, "get", lambda *a, **k: calls.append(1) or R())
+    monkeypatch.setattr(http.time, "sleep", lambda s: None)
+    import pytest
+    with pytest.raises(RuntimeError): http.get("https://example.test/x")
+    assert len(calls) == 1

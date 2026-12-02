@@ -12,6 +12,8 @@ def get(url, headers=None, retries=4, timeout=180):
             if r.status_code == 200:
                 return r
             last = f"HTTP {r.status_code}"
+            if r.status_code in (400, 404):          # a missing series or bad key will not appear on retry: fail at once
+                break
         except requests.RequestException as e:
             last = str(e)
         time.sleep(2 ** (i + 1))
