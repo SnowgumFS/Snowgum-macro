@@ -79,23 +79,25 @@ table.t{border-collapse:collapse;width:100%;font-size:13px}
 <div id="st"><b>Preview mode.</b> No live data feed is connected yet. The Taylor Rule inputs below are a dated snapshot (30 Nov 2026) taken from public reports of RBA and ABS releases; the daily pipeline will replace them with primary-source series. Nothing on the GDP and inflation cards is estimated until their models are running and tested. Charts marked “synthetic demo” use invented numbers purely to show how the controls work.</div>
 
 <section class="card" id="p-gdp"><h2>GDP nowcast</h2>
-<p>ABS GDP arrives about two months after a quarter ends. This model estimates each quarter before the ABS publishes it, and will show how close past estimates were.</p>
+<p>ABS GDP arrives about two months after a quarter ends. These estimates update every morning as new data are published, and every estimate is scored against what the ABS later published and against a simple trend.</p>
 <div class="grid3">
-<div class="mini"><b>Previous quarter: <span class="qpl">Sep 2026</span></b>The figure the ABS publishes next. Leans on hard data such as retail, trade, construction and jobs. Survey inputs, including flash PMIs, are kept only if backtests show they still add signal here.</div>
-<div class="mini"><b>Current quarter: <span class="qnl">Dec 2026</span></b>The nowcast. Flash PMIs, NAB business conditions and consumer sentiment carry more weight where hard data is thin, with weights chosen by out-of-sample testing.</div>
-<div class="mini"><b>Next quarter: <span class="qxl">Mar 2027</span></b>A forecast, led by surveys and financial conditions. It carries the widest uncertainty band.</div></div>
+<div class="mini"><b>Previous quarter: <span class="qpl">Sep 2026</span></b>Shown only while a quarter has ended and the ABS has not yet published it. By the day before release it has the quarter’s hard data: household spending, trade, construction work done, business investment and inventories. Once published, this slot shows the ABS figure beside our last estimate.</div>
+<div class="mini"><b>Current quarter: <span class="qnl">Dec 2026</span></b>The nowcast. Starts from the trend and the indicators available, and moves as each month’s data land.</div>
+<div class="mini"><b>Next quarter: <span class="qxl">Mar 2027</span></b>A forecast from what is known today, with the widest range.</div></div>
+<div id="cwrap" hidden><h3>What the hard data say, by part of spending</h3>
+<p class="note" id="cnote"></p>
+<div class="sc"><table class="t" id="ctab"></table></div></div>
 <h3>Backtest and projections: each model against published GDP</h3>
 <div class="bar"><div class="seg" id="bm"></div><div class="seg" id="bt"></div></div>
 <div class="empty" id="bempty">No backtest yet. Once the pipeline runs, this chart will show each model’s past estimates against the quarterly GDP the ABS later published, with the typical miss, R² and correlation for the period you choose.<button class="sg demo"></button></div>
 <div id="bwrap" hidden><div class="grid3" id="bfc" style="margin-bottom:12px"></div><div class="sc"><svg id="bch" class="cv" viewBox="0 0 860 300" role="img" aria-label="Model estimates against published GDP growth"></svg></div><div class="lg" id="bchl"></div><div class="grid3" id="bst" style="margin-top:12px"></div><p class="note" id="bnote"></p><button class="sg demo"></button></div>
 <h3>How accuracy is judged</h3>
 <p>For each horizon: error against a simple benchmark, R² and correlation with the figures the ABS later published, a significance test of the improvement, and a rolling error chart. Inputs are chosen to cut out-of-sample error, not to maximise in-sample R², which only rewards overfitting.</p>
-<h3>Planned inputs</h3>
-<div class="sc"><table class="t"><tr><th>Input</th><th>Source</th><th>Access</th></tr>
-<tr><td>National accounts, labour force, retail, trade, building, monthly CPI</td><td>ABS Data API</td><td>Free, no key</td></tr>
-<tr><td>Interest rates, exchange rates, credit</td><td>RBA statistical tables</td><td>Free; series confirmed on first run</td></tr>
-<tr><td>NAB business survey, Westpac-MI consumer sentiment</td><td>NAB, Westpac and Melbourne Institute</td><td>Reuse terms being confirmed</td></tr>
-<tr><td>Flash PMI (services, manufacturing)</td><td>S&amp;P Global</td><td>Public monthly flash releases; history rebuilt from first-published figures. Reuse terms to be confirmed</td></tr></table></div></section>
+<h3>Inputs</h3>
+<div class="sc"><table class="t"><tr><th>Input</th><th>Source</th></tr>
+<tr><td>GDP and its expenditure components; household spending; labour force and hours worked; goods trade with export and import price indexes; construction work done; building activity and private house approvals; private capital expenditure; business inventories; job vacancies; housing lending</td><td>ABS Data API (free, no key)</td></tr>
+<tr><td>Cash rate, bond yields, exchange rate, commodity prices, business credit; NAB business conditions and Westpac–Melbourne Institute consumer sentiment as published in RBA Table H3</td><td>RBA statistical tables</td></tr>
+<tr><td>NAB confidence and forward orders, S&amp;P Global flash PMI</td><td>Internal review run only: these values are kept private and never feed this page</td></tr></table></div></section>
 
 <section class="card" id="p-tay" hidden><h2>Taylor Rule rate</h2>
 <p>The Taylor Rule is a benchmark for where a central bank would set its policy rate, given inflation and spare capacity in the labour market. Two things it needs are not observable: the neutral real interest rate (r*) and the unemployment rate at full employment (NAIRU). Economists disagree on both, so the grid below shows the answer under every combination.</p>
@@ -267,7 +269,14 @@ function applyLive(d){
   $("#tw").hidden=false;$("#tw").textContent="Assumptions unverified"}
 }
 const MNAME={components:"Component model: a bridge for each part of spending, summed",legacy_combo_anchored:"Bridge blend with 12-quarter anchor",combo_anchored_ex:"Bridge blend with 12-quarter anchor (pandemic excluded from fitting)",combo_trend:"Skill-weighted bridge blend around trend",factor_trend:"Factor model around trend",pls_trend:"Supervised diffusion index (PLS) around trend",ridge_cv_trend:"Ridge regression around trend"};
-function applyGDP(G){if(!G)return;
+const CN={"household consumption":"Household consumption","dwelling investment":"Dwelling investment","other private investment":"Business and other private investment","public investment":"Public investment","government consumption":"Government consumption","change in inventories":"Inventories","exports":"Exports","imports":"Imports (subtracted)","statistical discrepancy":"Statistical discrepancy"};
+function applyComponents(V){if(!V||!V.quarters)return;const q=V.quarters.prev||V.quarters.now;if(!q)return;
+ const tr=V.track_record||{},sg=x=>x==null?"–":(x>=0?"+":"")+x.toFixed(2),rows=q.rows.filter(r=>r.hard!=null||(tr[r.component]&&tr[r.component].n));
+ $("#ctab").innerHTML="<tr><th>Component</th><th>Implied by the overall estimate</th><th>Its own hard data say</th><th>Track record: error of hard data vs implied</th><th>Share that has passed to GDP</th></tr>"+
+ q.rows.map(r=>{const t=tr[r.component];return"<tr><td>"+(CN[r.component]||r.component)+"</td><td>"+sg(r.implied)+"</td><td>"+(r.hard==null?"not out yet":sg(r.hard))+"</td><td>"+(t?t.rmse_hard.toFixed(2)+" vs "+t.rmse_implied.toFixed(2)+(t.better?" ✓":""):"–")+"</td><td>"+(r.hard==null?"–":Math.round(r.pass_through*100)+"%")+"</td></tr>"}).join("");
+ $("#cnote").textContent="Points of GDP growth, "+qname(qlab(q.target))+" quarter. ✓ = over the backtest (pandemic excluded), this component’s own hard data tracked it better than the share implied by the overall estimate. Components often offset each other within a quarter (for example inventories against imports), so only a small part of each one’s news has historically carried through to total GDP; the last column shows that share.";
+ $("#cwrap").hidden=false}
+function applyGDP(G){if(!G)return;applyComponents(G.component_view);
  if(G.status!=="ok"){$("#gc").textContent=G.status==="awaiting_backtest"?"Awaiting first backtest":"Model unavailable today";return}
  const H=G.horizons||{},lp=G.last_print,sg=x=>(x>=0?"+":"")+x.toFixed(2)+"%",set=(c,t)=>document.querySelectorAll(c).forEach(e=>e.textContent=t),nm=t=>qname(qlab(t));
  if(H.prev){set(".qprev",nm(H.prev.target)+" quarter");set(".qpl",nm(H.prev.target));$("#h1").textContent=sg(H.prev.point)}

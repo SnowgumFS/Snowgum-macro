@@ -178,10 +178,11 @@ def diagnostics(g, targets, comp, gdp, exclude=OPTS["exclude"]):
 
 def live(g, targets, panel, specs, target, today, back=0, opts=OPTS, agg=None, coef=None):
     """Live estimate for one target quarter on today's ragged edge.
-    Returns (GDP point, {component: effect on GDP vs the aggregate, in points}, {component: source}).
+    Returns (GDP point, {component: effect on GDP vs the aggregate, in points}, {component: source}, {component: detail}).
+    detail = {"implied": contribution implied by the aggregate, "hard": what the component's own hard data say (None if not out)}.
     Without an aggregate (agg None) falls back to the plain sum of component bridges / own trends."""
     sh = shares(targets, g, [q for q in g.dropna().index if not nowcast._in(q, opts.get("exclude"))]) if agg is not None else None
-    eff, src, parts = {}, {}, {}
+    eff, src, parts, det = {}, {}, {}, {}
     for label, (_, names) in SPEC.items():
         y = targets[label]
         p, s = _sub(panel, specs, names)
@@ -191,12 +192,13 @@ def live(g, targets, panel, specs, target, today, back=0, opts=OPTS, agg=None, c
             a, b = sh[label]; implied = a + b * float(agg)
             news = (float(r["point"]) - implied) if hard else 0.0
             eff[label] = (coef or {}).get(label, 0.0) * news
+            det[label] = {"implied": implied, "hard": float(r["point"]) if hard else None}
             src[label] = "hard data" if hard else "implied by aggregate"
             continue
         if r is None or not _bridged(r["weights"]):
             r = nowcast.live_nowcast(y, {}, {}, target, today, back=back, **BASE(opts))
-        if r is None: return None, {}, {}
+        if r is None: return None, {}, {}, {}
         parts[label], src[label] = float(r["point"]), "hard data" if hard else "own trend"
     if agg is not None:
-        return float(agg) + float(sum(eff.values())), eff, src
-    return float(sum(parts.values())), parts, src
+        return float(agg) + float(sum(eff.values())), eff, src, det
+    return float(sum(parts.values())), parts, src, det

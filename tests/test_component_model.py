@@ -33,7 +33,7 @@ def test_components_without_indicators_fall_back_to_their_own_trend():
 def test_live_sums_component_estimates():
     g, targets, panel, specs = synthetic()
     t = g.index[-1]; gp = g.iloc[:-1]; tg = {k: v.iloc[:-1] for k, v in targets.items()}
-    pt, parts, src = M.live(gp, tg, panel, specs, t, n._end(t) + pd.Timedelta(days=30))
+    pt, parts, src, det = M.live(gp, tg, panel, specs, t, n._end(t) + pd.Timedelta(days=30))
     assert set(parts) == set(M.SPEC) and pt == pytest.approx(sum(parts.values()))
     assert abs(pt - g.iloc[-1]) < 0.5
 
@@ -63,6 +63,8 @@ def test_components_variant_runs_through_the_weekly_backtest_and_the_daily_build
     assert b["scores"]["components"]["prev"]["ratio"] < 1
     out = G.build(gp, panel, specs, today, blob=b, vint=tmp_path, targets=tg)
     assert out["horizons"]["prev"]["model"] == "components" and out["horizons"]["prev"]["components"]
+    cv = out["component_view"]
+    assert cv["quarters"]["prev"]["rows"] and "household consumption" in cv["track_record"]
     out2 = G.build(gp, panel, specs, today, blob=b, vint=tmp_path, targets=None)       # targets unavailable: never picks components
     assert out2["horizons"]["prev"]["model"] != "components"
 
@@ -106,7 +108,8 @@ def test_live_with_no_data_yet_for_the_quarter_equals_the_aggregate():
     t = g.index[-1]; gp = g.iloc[:-1]; tg = {k: v.iloc[:-1] for k, v in targets.items()}
     early = {k: v[v.index < t.asfreq("M", "start")] for k, v in panel.items()}          # nothing published for quarter t yet
     coef = {"household consumption": 0.8, "change in inventories": 0.5}
-    pt, eff, src = M.live(gp, tg, early, specs, t, n._end(t) - pd.Timedelta(days=80), agg=0.55, coef=coef)
+    pt, eff, src, det = M.live(gp, tg, early, specs, t, n._end(t) - pd.Timedelta(days=80), agg=0.55, coef=coef)
     assert pt == pytest.approx(0.55) and set(src.values()) == {"implied by aggregate"}
-    pt2, eff2, src2 = M.live(gp, tg, panel, specs, t, n._end(t) + pd.Timedelta(days=30), agg=0.55, coef=coef)
+    pt2, eff2, src2, det2 = M.live(gp, tg, panel, specs, t, n._end(t) + pd.Timedelta(days=30), agg=0.55, coef=coef)
     assert "hard data" in src2.values() and pt2 == pytest.approx(0.55 + sum(eff2.values())) and pt2 != pytest.approx(0.55)
+    assert det2["household consumption"]["hard"] is not None and det2["government consumption"]["hard"] is None

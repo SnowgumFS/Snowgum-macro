@@ -130,8 +130,8 @@ def _live(g, panel, specs, t, today, back, opt, targets, coef=None):
         return nowcast.live_nowcast(g, panel, specs, t, today, back=back, **opt)
     from . import component_model
     a = nowcast.live_nowcast(g, panel, specs, t, today, back=back, **VARIANTS[component_model.AGG])
-    pt, parts, src = component_model.live(g, targets, panel, specs, t, today, back=back, agg=None if a is None else a["point"], coef=coef)
-    return None if pt is None else {"point": pt, "weights": parts, "sources": src, "off": (pd.Timestamp(today) - nowcast._end(t)).days, "back": back, "anchor": None}
+    pt, parts, src, det = component_model.live(g, targets, panel, specs, t, today, back=back, agg=None if a is None else a["point"], coef=coef)
+    return None if pt is None else {"point": pt, "weights": parts, "sources": src, "detail": det, "off": (pd.Timestamp(today) - nowcast._end(t)).days, "back": back, "anchor": None}
 
 def run_models(g, panel, specs, today, start=START, loo=("household_spending", "surveys"), profile_offsets=PROFILE_OFFSETS, variants=None, targets=None):
     res = {"today": str(pd.Timestamp(today).date()), "inputs": sorted(panel), "horizons": {}, "live": {}, "profile": {}}

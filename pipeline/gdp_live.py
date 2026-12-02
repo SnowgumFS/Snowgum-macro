@@ -71,6 +71,26 @@ def info_scale(blob, off, h):
 def run_live(g, panel, specs, today, model, h, t, back, targets=None, coef=None):
     return R._live(g, panel, specs, t, today, back, R.VARIANTS[model], targets, coef)
 
+def component_view(g, panel, specs, today, blob, tq, targets):
+    """What each quarter's hard data say about each part of spending, beside the value implied by the aggregate estimate, with each
+    component's own track record (its bridge's error against the implied value's error, previous-quarter backtest, pandemic excluded)
+    and how much of its news has historically passed through to total GDP. Shown whatever the headline model is."""
+    comp = blob.get("components") or {}
+    if not targets or not comp:
+        return None
+    diag = {r["component"]: r for r in comp.get("prev", {}).get("diagnostics", [])}
+    view = {"track_record": {c: {"rmse_hard": round(r["rmse_bridge"], 2), "rmse_implied": round(r["rmse_implied"], 2), "n": r["n"],
+                                   "better": r["rmse_bridge"] < r["rmse_implied"]} for c, r in diag.items()}, "quarters": {}}
+    for h, (t, back) in tq.items():
+        if h == "next": continue                                       # nothing is out for the next quarter yet
+        r = R._live(g, panel, specs, t, today, back, R.VARIANTS["components"], targets, comp.get(h, {}).get("coef"))
+        if not r: continue
+        coef = comp.get(h, {}).get("coef", {})
+        view["quarters"][h] = {"target": str(t), "rows": [{"component": c, "implied": round(d["implied"], 2),
+                               "hard": None if d["hard"] is None else round(d["hard"], 2), "pass_through": round(coef.get(c, 0.0), 2),
+                               "effect": round(r["weights"].get(c, 0.0), 2)} for c, d in r["detail"].items()]}
+    return view
+
 def build(g, panel, specs, today, blob=None, vint=VINTAGES, targets=None):
     blob = blob if blob is not None else json.loads(BACKTEST.read_text())
     tq = R.live_targets(g.index[-1], today)
@@ -106,6 +126,7 @@ def build(g, panel, specs, today, blob=None, vint=VINTAGES, targets=None):
     if "prev" not in tq:
         hp = headline(blob, "prev")
         out["last_print"] = last_preprint(g, hp[0], vint) if hp else None
+    out["component_view"] = component_view(g, panel, specs, today, blob, tq, targets)
     # chart data, in the shape the dashboard template already draws
     act = [[round(xq(q), 4), round(float(v), 2)] for q, v in g.items() if q >= pd.Period("1995Q1", "Q")]
     models, proj = {}, {}
