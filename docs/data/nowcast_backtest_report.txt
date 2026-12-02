@@ -1,212 +1,212 @@
 GDP NOWCAST: BACKTEST AND LIVE ESTIMATES, ITERATION 4 (for review; not shown on the public dashboard)
 run date 2026-12-02
 target: M2: Chain volume measures - Percentage changes | GPM: Gross domestic product | 20: Seasonally Adjusted | AUS: Australia | Q: Quarterly | PCT: Percent
-inputs used (19): bill_cash_spread, building_commenced, capex_actual, commodity_prices_aud, construction_work_done, credit_growth, dwelling_commencements, goods_exports, goods_imports, goods_imports_volume, hours_worked, household_spending, housing_lending, inventories, job_vacancies, nab_business_conditions_h3, unemployment_rate_change, westpac_consumer_sentiment_h3, yield_slope
+inputs used (23): bill_cash_spread, building_commenced, capex_actual, commodity_prices_aud, construction_work_done, credit_growth, credit_growth_yoy, dwelling_commencements, goods_exports, goods_exports_volume, goods_imports, goods_imports_volume, hours_worked, house_approvals_private_yoy, household_spending, housing_lending, inventories, job_vacancies, nab_business_conditions_h3, unemployment_rate_change, unemployment_rate_yoy, westpac_consumer_sentiment_h3, yield_slope
 Methods: COMBO = one-variable bridge regressions combined by inverse error; FACTOR = first principal component of each indicator group (activity, labour, investment, financial, surveys) regressed on growth; COMPONENTS = a separate skill-weighted bridge for each expenditure component (household consumption, dwellings, other private investment, inventories, exports, imports; government, public investment and the statistical discrepancy on their own trends), summed to GDP; PLS = ONE supervised diffusion index whose weights are each indicator's covariance with growth (built to track GDP); RIDGE_CV = all indicators in one regression with the penalty chosen by leave-one-out cross-validation inside the training window. Baselines: ANCHORED = growth relative to the mean of the last 12 published quarters; TREND = growth relative to an OLS linear trend fitted to the latest 60 usable quarters (the general downward drift in GDP growth). EX = pandemic quarters (2020Q1-2021Q4) left out of EVERY estimation step (coefficients, weights, factors, baseline); they are still scored. LEGACY = the earlier specification, pandemic in the training data. Indicators are clipped to +/- 3.5 training standard deviations in the trend models. Training uses only quarters ABS had published at the as-of date (a quarter-t-1 print is not used for a 'next' forecast). Expanding window, pseudo-real-time with publication lags (lags unverified), final-vintage data. DM p tests the model against each benchmark (ratio below 1 = smaller error). Year-on-year figures compound the three earlier published quarters with the nowcast.
 
 ===== BENCHMARK LADDER (pandemic quarters excluded from the score; ratio = this row's RMSE / the reference's RMSE on the same quarters, below 1 is better; DM p tests that difference, two-sided, small-sample corrected)
   PREV: previous quarter (as-of 62 days after quarter end, the day before the GDP release)
-    legacy_combo_anchored   n  99  RMSE 0.435  corr  0.10  RMSE 2012Q3+ 0.336  | vs trend_only 1.01 (p 0.81)  | vs nab_only 1.05 (p 0.30)
-    combo_anchored_ex       n  99  RMSE 0.417  corr  0.18  RMSE 2012Q3+ 0.286  | vs trend_only 0.97 (p 0.47)  | vs nab_only 0.99 (p 0.67)
-    combo_trend             n  99  RMSE 0.459  corr  0.16  RMSE 2012Q3+ 0.284  | vs trend_only 1.07 (p 0.09)  | vs nab_only 1.05 (p 0.28)
-    factor_trend            n  99  RMSE 0.508  corr  0.18  RMSE 2012Q3+ 0.338  | vs trend_only 1.18 (p 0.14)  | vs nab_only 1.26 (p 0.07)
-    pls_trend               n  99  RMSE 0.486  corr  0.27  RMSE 2012Q3+ 0.316  | vs trend_only 1.13 (p 0.34)  | vs nab_only 1.20 (p 0.24)
-    ridge_cv_trend          n  99  RMSE 0.453  corr  0.27  RMSE 2012Q3+ 0.296  | vs trend_only 1.05 (p 0.54)  | vs nab_only 1.08 (p 0.43)
+    legacy_combo_anchored   n  99  RMSE 0.435  corr  0.09  RMSE 2012Q3+ 0.338  | vs trend_only 1.01 (p 0.81)  | vs nab_only 1.06 (p 0.27)
+    combo_anchored_ex       n  99  RMSE 0.417  corr  0.18  RMSE 2012Q3+ 0.287  | vs trend_only 0.97 (p 0.45)  | vs nab_only 0.99 (p 0.76)
+    combo_trend             n  99  RMSE 0.454  corr  0.17  RMSE 2012Q3+ 0.280  | vs trend_only 1.06 (p 0.16)  | vs nab_only 1.05 (p 0.30)
+    factor_trend            n  99  RMSE 0.548  corr  0.10  RMSE 2012Q3+ 0.337  | vs trend_only 1.27 (p 0.09)  | vs nab_only 1.39 (p 0.07)
+    pls_trend               n  99  RMSE 0.496  corr  0.26  RMSE 2012Q3+ 0.317  | vs trend_only 1.15 (p 0.30)  | vs nab_only 1.26 (p 0.18)
+    ridge_cv_trend          n  99  RMSE 0.537  corr  0.22  RMSE 2012Q3+ 0.465  | vs trend_only 1.25 (p 0.06)  | vs nab_only 1.33 (p 0.07)
     trend_only              n  99  RMSE 0.430  corr  0.13  RMSE 2012Q3+ 0.281  | vs nab_only 0.99 (p 0.85)
     anchor_only             n  99  RMSE 0.434  corr  0.04  RMSE 2012Q3+ 0.299  | vs trend_only 1.01 (p 0.72)  | vs nab_only 1.01 (p 0.70)
     nab_only                n  78  RMSE 0.381  corr  0.15  RMSE 2012Q3+ 0.285  | vs trend_only 1.01 (p 0.85)
-    components              n  99  RMSE 0.426  corr  0.15  RMSE 2012Q3+ 0.297  | vs trend_only 0.99 (p 0.84)  | vs nab_only 1.02 (p 0.59)
+    components              n  99  RMSE 0.426  corr  0.15  RMSE 2012Q3+ 0.302  | vs trend_only 0.99 (p 0.86)  | vs nab_only 1.03 (p 0.50)
   NOW: current quarter (about 75 days in)
-    legacy_combo_anchored   n  99  RMSE 0.461  corr -0.06  RMSE 2012Q3+ 0.359  | vs trend_only 1.07 (p 0.12)  | vs nab_only 1.10 (p 0.12)
-    combo_anchored_ex       n  99  RMSE 0.439  corr  0.04  RMSE 2012Q3+ 0.298  | vs trend_only 1.02 (p 0.50)  | vs nab_only 1.01 (p 0.70)
-    combo_trend             n  99  RMSE 0.470  corr  0.09  RMSE 2012Q3+ 0.284  | vs trend_only 1.09 (p 0.00)  | vs nab_only 1.06 (p 0.14)
-    factor_trend            n  99  RMSE 0.519  corr -0.09  RMSE 2012Q3+ 0.359  | vs trend_only 1.21 (p 0.00)  | vs nab_only 1.18 (p 0.02)
-    pls_trend               n  99  RMSE 0.531  corr  0.07  RMSE 2012Q3+ 0.356  | vs trend_only 1.23 (p 0.00)  | vs nab_only 1.16 (p 0.02)
-    ridge_cv_trend          n  99  RMSE 0.452  corr  0.14  RMSE 2012Q3+ 0.292  | vs trend_only 1.05 (p 0.37)  | vs nab_only 1.01 (p 0.83)
+    legacy_combo_anchored   n  99  RMSE 0.457  corr -0.04  RMSE 2012Q3+ 0.360  | vs trend_only 1.06 (p 0.19)  | vs nab_only 1.10 (p 0.12)
+    combo_anchored_ex       n  99  RMSE 0.434  corr  0.07  RMSE 2012Q3+ 0.298  | vs trend_only 1.01 (p 0.77)  | vs nab_only 1.01 (p 0.72)
+    combo_trend             n  99  RMSE 0.460  corr  0.15  RMSE 2012Q3+ 0.278  | vs trend_only 1.07 (p 0.04)  | vs nab_only 1.04 (p 0.32)
+    factor_trend            n  99  RMSE 0.545  corr -0.06  RMSE 2012Q3+ 0.350  | vs trend_only 1.27 (p 0.01)  | vs nab_only 1.29 (p 0.01)
+    pls_trend               n  99  RMSE 0.504  corr  0.10  RMSE 2012Q3+ 0.331  | vs trend_only 1.17 (p 0.02)  | vs nab_only 1.13 (p 0.05)
+    ridge_cv_trend          n  99  RMSE 0.563  corr -0.11  RMSE 2012Q3+ 0.389  | vs trend_only 1.31 (p 0.07)  | vs nab_only 1.23 (p 0.05)
     trend_only              n  99  RMSE 0.430  corr  0.13  RMSE 2012Q3+ 0.281  | vs nab_only 0.99 (p 0.77)
     anchor_only             n  99  RMSE 0.434  corr  0.04  RMSE 2012Q3+ 0.299  | vs trend_only 1.01 (p 0.72)  | vs nab_only 1.01 (p 0.74)
     nab_only                n  78  RMSE 0.381  corr  0.14  RMSE 2012Q3+ 0.289  | vs trend_only 1.01 (p 0.77)
-    components              n  99  RMSE 0.454  corr -0.01  RMSE 2012Q3+ 0.316  | vs trend_only 1.06 (p 0.21)  | vs nab_only 1.07 (p 0.24)
+    components              n  99  RMSE 0.449  corr  0.01  RMSE 2012Q3+ 0.314  | vs trend_only 1.04 (p 0.32)  | vs nab_only 1.07 (p 0.22)
   NEXT: next quarter (about 75 days into the quarter before)
-    legacy_combo_anchored   n  99  RMSE 0.473  corr -0.11  RMSE 2012Q3+ 0.373  | vs trend_only 1.10 (p 0.06)  | vs nab_only 1.11 (p 0.10)
-    combo_anchored_ex       n  99  RMSE 0.445  corr  0.02  RMSE 2012Q3+ 0.295  | vs trend_only 1.03 (p 0.36)  | vs nab_only 1.00 (p 0.95)
-    combo_trend             n  98  RMSE 0.470  corr  0.06  RMSE 2012Q3+ 0.285  | vs trend_only 1.10 (p 0.00)  | vs nab_only 1.07 (p 0.06)
-    factor_trend            n  99  RMSE 0.479  corr  0.08  RMSE 2012Q3+ 0.308  | vs trend_only 1.11 (p 0.03)  | vs nab_only 1.11 (p 0.05)
-    pls_trend               n  99  RMSE 0.506  corr -0.01  RMSE 2012Q3+ 0.296  | vs trend_only 1.17 (p 0.01)  | vs nab_only 1.24 (p 0.01)
-    ridge_cv_trend          n  99  RMSE 0.445  corr  0.02  RMSE 2012Q3+ 0.283  | vs trend_only 1.03 (p 0.19)  | vs nab_only 1.05 (p 0.13)
+    legacy_combo_anchored   n  99  RMSE 0.471  corr -0.10  RMSE 2012Q3+ 0.374  | vs trend_only 1.09 (p 0.07)  | vs nab_only 1.11 (p 0.08)
+    combo_anchored_ex       n  99  RMSE 0.443  corr  0.03  RMSE 2012Q3+ 0.296  | vs trend_only 1.03 (p 0.42)  | vs nab_only 1.01 (p 0.78)
+    combo_trend             n  98  RMSE 0.469  corr  0.05  RMSE 2012Q3+ 0.283  | vs trend_only 1.10 (p 0.00)  | vs nab_only 1.07 (p 0.06)
+    factor_trend            n  99  RMSE 0.534  corr  0.03  RMSE 2012Q3+ 0.363  | vs trend_only 1.24 (p 0.00)  | vs nab_only 1.20 (p 0.00)
+    pls_trend               n  99  RMSE 0.560  corr -0.06  RMSE 2012Q3+ 0.333  | vs trend_only 1.30 (p 0.00)  | vs nab_only 1.31 (p 0.00)
+    ridge_cv_trend          n  99  RMSE 0.439  corr  0.09  RMSE 2012Q3+ 0.283  | vs trend_only 1.02 (p 0.16)  | vs nab_only 1.02 (p 0.37)
     trend_only              n  99  RMSE 0.431  corr  0.13  RMSE 2012Q3+ 0.282  | vs nab_only 0.99 (p 0.58)
     anchor_only             n  99  RMSE 0.434  corr  0.05  RMSE 2012Q3+ 0.296  | vs trend_only 1.01 (p 0.82)  | vs nab_only 0.99 (p 0.80)
     nab_only                n  76  RMSE 0.385  corr  0.01  RMSE 2012Q3+ 0.285  | vs trend_only 1.01 (p 0.58)
-    components              n  99  RMSE 0.445  corr  0.02  RMSE 2012Q3+ 0.295  | vs trend_only 1.03 (p 0.36)  | vs nab_only 1.00 (p 0.95)
-  MODELS THAT ARE WORSE THAN THE NAB-ONLY MODEL (more than 2% higher RMSE): prev/legacy_combo_anchored: 1.05 times the NAB-only error; prev/combo_trend: 1.05 times the NAB-only error; prev/factor_trend: 1.26 times the NAB-only error; prev/pls_trend: 1.20 times the NAB-only error; prev/ridge_cv_trend: 1.08 times the NAB-only error; prev/components: 1.02 times the NAB-only error; now/legacy_combo_anchored: 1.10 times the NAB-only error; now/combo_trend: 1.06 times the NAB-only error; now/factor_trend: 1.18 times the NAB-only error; now/pls_trend: 1.16 times the NAB-only error; now/components: 1.07 times the NAB-only error; next/legacy_combo_anchored: 1.11 times the NAB-only error; next/combo_trend: 1.07 times the NAB-only error; next/factor_trend: 1.11 times the NAB-only error; next/pls_trend: 1.24 times the NAB-only error; next/ridge_cv_trend: 1.05 times the NAB-only error
+    components              n  99  RMSE 0.443  corr  0.03  RMSE 2012Q3+ 0.296  | vs trend_only 1.03 (p 0.42)  | vs nab_only 1.01 (p 0.78)
+  MODELS THAT ARE WORSE THAN THE NAB-ONLY MODEL (more than 2% higher RMSE): prev/legacy_combo_anchored: 1.06 times the NAB-only error; prev/combo_trend: 1.05 times the NAB-only error; prev/factor_trend: 1.39 times the NAB-only error; prev/pls_trend: 1.26 times the NAB-only error; prev/ridge_cv_trend: 1.33 times the NAB-only error; prev/components: 1.03 times the NAB-only error; now/legacy_combo_anchored: 1.10 times the NAB-only error; now/combo_trend: 1.04 times the NAB-only error; now/factor_trend: 1.29 times the NAB-only error; now/pls_trend: 1.13 times the NAB-only error; now/ridge_cv_trend: 1.23 times the NAB-only error; now/components: 1.07 times the NAB-only error; next/legacy_combo_anchored: 1.11 times the NAB-only error; next/combo_trend: 1.07 times the NAB-only error; next/factor_trend: 1.20 times the NAB-only error; next/pls_trend: 1.31 times the NAB-only error
 
 ===== PREV / LEGACY_COMBO_ANCHORED: previous quarter (as-of 62 days after quarter end, the day before the GDP release)  (107 scored quarters)
-  all scored quarters: n 107, RMSE 1.01; vs long-run mean 1.04 (ratio 0.98, DM p 0.659); vs 12-quarter rolling mean 1.07 (ratio 0.94, DM p 0.024); corr 0.11, bias +0.03
-  excluding 2020Q1-2021Q4 (pandemic): n 99, RMSE 0.44; vs long-run mean 0.46 (ratio 0.95, DM p 0.356); vs 12-quarter rolling mean 0.46 (ratio 0.95, DM p 0.082); corr 0.10, bias +0.05
-  2012Q3 onward (household-spending era): n 57, RMSE 1.30; vs long-run mean 1.34 (ratio 0.97, DM p 0.631); vs 12-quarter rolling mean 1.38 (ratio 0.94, DM p 0.034); corr 0.10, bias +0.03
-  YEAR-ON-YEAR, all: n 107, RMSE 1.02 vs carrying the last published YoY forward 1.48; R2 0.62; bias +0.04
+  all scored quarters: n 107, RMSE 1.02; vs long-run mean 1.04 (ratio 0.99, DM p 0.789); vs 12-quarter rolling mean 1.07 (ratio 0.95, DM p 0.025); corr 0.06, bias +0.03
+  excluding 2020Q1-2021Q4 (pandemic): n 99, RMSE 0.44; vs long-run mean 0.46 (ratio 0.95, DM p 0.358); vs 12-quarter rolling mean 0.46 (ratio 0.95, DM p 0.076); corr 0.09, bias +0.05
+  2012Q3 onward (household-spending era): n 57, RMSE 1.32; vs long-run mean 1.34 (ratio 0.98, DM p 0.764); vs 12-quarter rolling mean 1.38 (ratio 0.95, DM p 0.039); corr 0.02, bias +0.03
+  YEAR-ON-YEAR, all: n 107, RMSE 1.03 vs carrying the last published YoY forward 1.48; R2 0.61; bias +0.03
   YEAR-ON-YEAR, ex-pandemic: n 96, RMSE 0.45 vs carrying the last published YoY forward 0.71; R2 0.77; bias +0.05
-  average weight: hours_worked 0.08, building_commenced 0.074, dwelling_commencements 0.07, goods_imports 0.07, goods_exports 0.068, unemployment_rate_change 0.068, inventories 0.068, job_vacancies 0.068, commodity_prices_aud 0.068, capex_actual 0.067, goods_imports_volume 0.067, construction_work_done 0.065, nab_business_conditions_h3 0.052, housing_lending 0.034, credit_growth 0.031, household_spending 0.015, westpac_consumer_sentiment_h3 0.015, bill_cash_spread 0.012, yield_slope 0.007
+  average weight: hours_worked 0.065, building_commenced 0.06, dwelling_commencements 0.057, goods_imports 0.056, house_approvals_private_yoy 0.056, unemployment_rate_yoy 0.056, goods_exports_volume 0.055, goods_exports 0.055, unemployment_rate_change 0.055, job_vacancies 0.055, inventories 0.055, commodity_prices_aud 0.055, capex_actual 0.054, goods_imports_volume 0.054, construction_work_done 0.053, nab_business_conditions_h3 0.042, housing_lending 0.028, credit_growth 0.025, credit_growth_yoy 0.023, household_spending 0.013, westpac_consumer_sentiment_h3 0.012, bill_cash_spread 0.01, yield_slope 0.006
 
 ===== NOW / LEGACY_COMBO_ANCHORED: current quarter (about 75 days in)  (107 scored quarters)
-  all scored quarters: n 107, RMSE 1.06; vs long-run mean 1.04 (ratio 1.03, DM p 0.620); vs 12-quarter rolling mean 1.07 (ratio 0.99, DM p 0.531); corr -0.13, bias +0.03
-  excluding 2020Q1-2021Q4 (pandemic): n 99, RMSE 0.46; vs long-run mean 0.46 (ratio 1.01, DM p 0.845); vs 12-quarter rolling mean 0.46 (ratio 1.01, DM p 0.612); corr -0.06, bias +0.06
-  2012Q3 onward (household-spending era): n 57, RMSE 1.37; vs long-run mean 1.34 (ratio 1.02, DM p 0.739); vs 12-quarter rolling mean 1.38 (ratio 0.99, DM p 0.435); corr -0.21, bias +0.03
+  all scored quarters: n 107, RMSE 1.07; vs long-run mean 1.04 (ratio 1.03, DM p 0.578); vs 12-quarter rolling mean 1.07 (ratio 0.99, DM p 0.560); corr -0.14, bias +0.03
+  excluding 2020Q1-2021Q4 (pandemic): n 99, RMSE 0.46; vs long-run mean 0.46 (ratio 1.00, DM p 0.986); vs 12-quarter rolling mean 0.46 (ratio 1.00, DM p 0.846); corr -0.04, bias +0.06
+  2012Q3 onward (household-spending era): n 57, RMSE 1.37; vs long-run mean 1.34 (ratio 1.02, DM p 0.668); vs 12-quarter rolling mean 1.38 (ratio 0.99, DM p 0.543); corr -0.24, bias +0.03
   YEAR-ON-YEAR, all: n 107, RMSE 1.07 vs carrying the last published YoY forward 1.48; R2 0.58; bias +0.04
-  YEAR-ON-YEAR, ex-pandemic: n 96, RMSE 0.48 vs carrying the last published YoY forward 0.71; R2 0.74; bias +0.06
-  average weight: inventories 0.074, goods_imports 0.072, hours_worked 0.071, capex_actual 0.071, goods_imports_volume 0.07, commodity_prices_aud 0.07, construction_work_done 0.069, goods_exports 0.068, unemployment_rate_change 0.068, building_commenced 0.066, dwelling_commencements 0.063, job_vacancies 0.057, nab_business_conditions_h3 0.053, housing_lending 0.035, credit_growth 0.033, household_spending 0.023, westpac_consumer_sentiment_h3 0.016, bill_cash_spread 0.013, yield_slope 0.007
+  YEAR-ON-YEAR, ex-pandemic: n 96, RMSE 0.47 vs carrying the last published YoY forward 0.71; R2 0.75; bias +0.06
+  average weight: inventories 0.059, goods_imports 0.058, unemployment_rate_yoy 0.058, hours_worked 0.057, capex_actual 0.057, goods_imports_volume 0.057, commodity_prices_aud 0.056, house_approvals_private_yoy 0.056, goods_exports_volume 0.056, construction_work_done 0.055, goods_exports 0.055, unemployment_rate_change 0.055, building_commenced 0.053, dwelling_commencements 0.051, job_vacancies 0.046, nab_business_conditions_h3 0.043, housing_lending 0.028, credit_growth 0.027, credit_growth_yoy 0.024, household_spending 0.019, westpac_consumer_sentiment_h3 0.013, bill_cash_spread 0.011, yield_slope 0.006
 
 ===== NEXT / LEGACY_COMBO_ANCHORED: next quarter (about 75 days into the quarter before)  (107 scored quarters)
-  all scored quarters: n 107, RMSE 1.08; vs long-run mean 1.04 (ratio 1.04, DM p 0.352); vs 12-quarter rolling mean 1.07 (ratio 1.01, DM p 0.139); corr -0.18, bias +0.04
-  excluding 2020Q1-2021Q4 (pandemic): n 99, RMSE 0.47; vs long-run mean 0.46 (ratio 1.03, DM p 0.529); vs 12-quarter rolling mean 0.46 (ratio 1.02, DM p 0.020); corr -0.11, bias +0.06
-  2012Q3 onward (household-spending era): n 57, RMSE 1.38; vs long-run mean 1.34 (ratio 1.03, DM p 0.498); vs 12-quarter rolling mean 1.37 (ratio 1.01, DM p 0.344); corr -0.27, bias +0.03
-  YEAR-ON-YEAR, all: n 106, RMSE 1.56 vs carrying the last published YoY forward 1.97; R2 0.11; bias +0.07
-  YEAR-ON-YEAR, ex-pandemic: n 95, RMSE 0.76 vs carrying the last published YoY forward 1.02; R2 0.35; bias +0.13
-  average weight: goods_imports_volume 0.076, goods_imports 0.076, inventories 0.076, goods_exports 0.075, hours_worked 0.075, capex_actual 0.075, construction_work_done 0.073, unemployment_rate_change 0.072, commodity_prices_aud 0.07, job_vacancies 0.062, nab_business_conditions_h3 0.053, building_commenced 0.051, dwelling_commencements 0.048, housing_lending 0.034, credit_growth 0.032, westpac_consumer_sentiment_h3 0.016, household_spending 0.016, bill_cash_spread 0.014, yield_slope 0.006
+  all scored quarters: n 107, RMSE 1.08; vs long-run mean 1.04 (ratio 1.04, DM p 0.363); vs 12-quarter rolling mean 1.07 (ratio 1.01, DM p 0.150); corr -0.17, bias +0.04
+  excluding 2020Q1-2021Q4 (pandemic): n 99, RMSE 0.47; vs long-run mean 0.46 (ratio 1.03, DM p 0.563); vs 12-quarter rolling mean 0.46 (ratio 1.02, DM p 0.061); corr -0.10, bias +0.06
+  2012Q3 onward (household-spending era): n 57, RMSE 1.38; vs long-run mean 1.34 (ratio 1.03, DM p 0.501); vs 12-quarter rolling mean 1.37 (ratio 1.01, DM p 0.332); corr -0.27, bias +0.03
+  YEAR-ON-YEAR, all: n 106, RMSE 1.55 vs carrying the last published YoY forward 1.97; R2 0.11; bias +0.07
+  YEAR-ON-YEAR, ex-pandemic: n 95, RMSE 0.75 vs carrying the last published YoY forward 1.02; R2 0.36; bias +0.13
+  average weight: goods_imports_volume 0.061, goods_imports 0.061, inventories 0.061, unemployment_rate_yoy 0.061, goods_exports 0.061, hours_worked 0.06, capex_actual 0.06, construction_work_done 0.059, unemployment_rate_change 0.058, commodity_prices_aud 0.056, goods_exports_volume 0.056, house_approvals_private_yoy 0.053, job_vacancies 0.05, nab_business_conditions_h3 0.042, building_commenced 0.042, dwelling_commencements 0.039, housing_lending 0.027, credit_growth 0.026, credit_growth_yoy 0.024, westpac_consumer_sentiment_h3 0.013, household_spending 0.013, bill_cash_spread 0.011, yield_slope 0.005
 
 ===== PREV / COMBO_ANCHORED_EX: previous quarter (as-of 62 days after quarter end, the day before the GDP release)  (107 scored quarters)
-  all scored quarters: n 107, RMSE 0.99; vs long-run mean 1.04 (ratio 0.95, DM p 0.227); vs 12-quarter rolling mean 1.02 (ratio 0.96, DM p 0.073); corr 0.26, bias +0.02
-  excluding 2020Q1-2021Q4 (pandemic): n 99, RMSE 0.42; vs long-run mean 0.46 (ratio 0.91, DM p 0.080); vs 12-quarter rolling mean 0.43 (ratio 0.96, DM p 0.188); corr 0.18, bias +0.03
-  2012Q3 onward (household-spending era): n 57, RMSE 1.26; vs long-run mean 1.34 (ratio 0.94, DM p 0.203); vs 12-quarter rolling mean 1.31 (ratio 0.96, DM p 0.107); corr 0.48, bias +0.02
-  YEAR-ON-YEAR, all: n 107, RMSE 0.99 vs carrying the last published YoY forward 1.48; R2 0.64; bias +0.03
+  all scored quarters: n 107, RMSE 0.99; vs long-run mean 1.04 (ratio 0.96, DM p 0.252); vs 12-quarter rolling mean 1.02 (ratio 0.97, DM p 0.075); corr 0.22, bias +0.02
+  excluding 2020Q1-2021Q4 (pandemic): n 99, RMSE 0.42; vs long-run mean 0.46 (ratio 0.91, DM p 0.079); vs 12-quarter rolling mean 0.43 (ratio 0.96, DM p 0.175); corr 0.18, bias +0.03
+  2012Q3 onward (household-spending era): n 57, RMSE 1.27; vs long-run mean 1.34 (ratio 0.95, DM p 0.227); vs 12-quarter rolling mean 1.31 (ratio 0.97, DM p 0.119); corr 0.41, bias +0.02
+  YEAR-ON-YEAR, all: n 107, RMSE 1.00 vs carrying the last published YoY forward 1.48; R2 0.63; bias +0.03
   YEAR-ON-YEAR, ex-pandemic: n 96, RMSE 0.43 vs carrying the last published YoY forward 0.71; R2 0.79; bias +0.03
-  average weight: building_commenced 0.076, hours_worked 0.074, goods_imports 0.071, goods_exports 0.071, dwelling_commencements 0.07, goods_imports_volume 0.068, capex_actual 0.068, commodity_prices_aud 0.067, inventories 0.066, construction_work_done 0.065, unemployment_rate_change 0.064, job_vacancies 0.062, nab_business_conditions_h3 0.053, housing_lending 0.036, credit_growth 0.033, westpac_consumer_sentiment_h3 0.017, household_spending 0.015, bill_cash_spread 0.015, yield_slope 0.008
+  average weight: building_commenced 0.061, hours_worked 0.059, goods_exports_volume 0.058, unemployment_rate_yoy 0.057, goods_imports 0.057, goods_exports 0.057, dwelling_commencements 0.056, goods_imports_volume 0.055, house_approvals_private_yoy 0.055, capex_actual 0.054, commodity_prices_aud 0.054, inventories 0.053, construction_work_done 0.053, unemployment_rate_change 0.052, job_vacancies 0.05, nab_business_conditions_h3 0.043, housing_lending 0.029, credit_growth 0.027, credit_growth_yoy 0.025, westpac_consumer_sentiment_h3 0.014, household_spending 0.013, bill_cash_spread 0.012, yield_slope 0.007
 
 ===== NOW / COMBO_ANCHORED_EX: current quarter (about 75 days in)  (107 scored quarters)
-  all scored quarters: n 107, RMSE 1.02; vs long-run mean 1.04 (ratio 0.98, DM p 0.575); vs 12-quarter rolling mean 1.02 (ratio 0.99, DM p 0.539); corr 0.08, bias +0.03
-  excluding 2020Q1-2021Q4 (pandemic): n 99, RMSE 0.44; vs long-run mean 0.46 (ratio 0.96, DM p 0.384); vs 12-quarter rolling mean 0.43 (ratio 1.01, DM p 0.420); corr 0.04, bias +0.03
-  2012Q3 onward (household-spending era): n 57, RMSE 1.30; vs long-run mean 1.34 (ratio 0.97, DM p 0.409); vs 12-quarter rolling mean 1.31 (ratio 0.99, DM p 0.419); corr 0.16, bias +0.02
-  YEAR-ON-YEAR, all: n 107, RMSE 1.02 vs carrying the last published YoY forward 1.48; R2 0.61; bias +0.03
+  all scored quarters: n 107, RMSE 1.02; vs long-run mean 1.04 (ratio 0.98, DM p 0.564); vs 12-quarter rolling mean 1.02 (ratio 0.99, DM p 0.491); corr 0.07, bias +0.03
+  excluding 2020Q1-2021Q4 (pandemic): n 99, RMSE 0.43; vs long-run mean 0.46 (ratio 0.95, DM p 0.263); vs 12-quarter rolling mean 0.43 (ratio 1.00, DM p 0.987); corr 0.07, bias +0.03
+  2012Q3 onward (household-spending era): n 57, RMSE 1.30; vs long-run mean 1.34 (ratio 0.97, DM p 0.424); vs 12-quarter rolling mean 1.31 (ratio 0.99, DM p 0.464); corr 0.11, bias +0.02
+  YEAR-ON-YEAR, all: n 107, RMSE 1.02 vs carrying the last published YoY forward 1.48; R2 0.61; bias +0.04
   YEAR-ON-YEAR, ex-pandemic: n 96, RMSE 0.45 vs carrying the last published YoY forward 0.71; R2 0.77; bias +0.04
-  average weight: inventories 0.074, goods_imports 0.073, capex_actual 0.072, goods_imports_volume 0.071, goods_exports 0.07, unemployment_rate_change 0.07, commodity_prices_aud 0.07, hours_worked 0.069, construction_work_done 0.067, building_commenced 0.065, dwelling_commencements 0.06, job_vacancies 0.06, nab_business_conditions_h3 0.054, housing_lending 0.036, credit_growth 0.034, westpac_consumer_sentiment_h3 0.017, household_spending 0.015, bill_cash_spread 0.015, yield_slope 0.008
+  average weight: inventories 0.059, unemployment_rate_yoy 0.059, goods_imports 0.058, goods_exports_volume 0.058, capex_actual 0.058, goods_imports_volume 0.057, goods_exports 0.057, unemployment_rate_change 0.056, commodity_prices_aud 0.056, hours_worked 0.056, house_approvals_private_yoy 0.053, construction_work_done 0.053, building_commenced 0.052, dwelling_commencements 0.048, job_vacancies 0.048, nab_business_conditions_h3 0.043, housing_lending 0.029, credit_growth 0.028, credit_growth_yoy 0.025, westpac_consumer_sentiment_h3 0.014, household_spending 0.013, bill_cash_spread 0.012, yield_slope 0.007
 
 ===== NEXT / COMBO_ANCHORED_EX: next quarter (about 75 days into the quarter before)  (107 scored quarters)
-  all scored quarters: n 107, RMSE 1.03; vs long-run mean 1.04 (ratio 0.99, DM p 0.798); vs 12-quarter rolling mean 1.03 (ratio 1.00, DM p 0.177); corr 0.00, bias +0.04
-  excluding 2020Q1-2021Q4 (pandemic): n 99, RMSE 0.44; vs long-run mean 0.46 (ratio 0.97, DM p 0.531); vs 12-quarter rolling mean 0.43 (ratio 1.02, DM p 0.019); corr 0.02, bias +0.04
-  2012Q3 onward (household-spending era): n 57, RMSE 1.31; vs long-run mean 1.34 (ratio 0.98, DM p 0.472); vs 12-quarter rolling mean 1.31 (ratio 1.00, DM p 0.806); corr -0.01, bias +0.03
+  all scored quarters: n 107, RMSE 1.03; vs long-run mean 1.04 (ratio 0.99, DM p 0.754); vs 12-quarter rolling mean 1.03 (ratio 1.00, DM p 0.281); corr 0.01, bias +0.04
+  excluding 2020Q1-2021Q4 (pandemic): n 99, RMSE 0.44; vs long-run mean 0.46 (ratio 0.97, DM p 0.485); vs 12-quarter rolling mean 0.43 (ratio 1.02, DM p 0.064); corr 0.03, bias +0.04
+  2012Q3 onward (household-spending era): n 57, RMSE 1.31; vs long-run mean 1.34 (ratio 0.98, DM p 0.453); vs 12-quarter rolling mean 1.31 (ratio 1.00, DM p 0.946); corr 0.00, bias +0.03
   YEAR-ON-YEAR, all: n 106, RMSE 1.42 vs carrying the last published YoY forward 1.97; R2 0.26; bias +0.07
-  YEAR-ON-YEAR, ex-pandemic: n 95, RMSE 0.69 vs carrying the last published YoY forward 1.02; R2 0.45; bias +0.08
-  average weight: inventories 0.077, goods_imports_volume 0.077, goods_imports 0.077, hours_worked 0.076, goods_exports 0.075, capex_actual 0.075, construction_work_done 0.073, unemployment_rate_change 0.072, commodity_prices_aud 0.069, job_vacancies 0.063, nab_business_conditions_h3 0.053, building_commenced 0.051, dwelling_commencements 0.047, housing_lending 0.036, credit_growth 0.032, westpac_consumer_sentiment_h3 0.016, bill_cash_spread 0.014, household_spending 0.013, yield_slope 0.005
+  YEAR-ON-YEAR, ex-pandemic: n 95, RMSE 0.69 vs carrying the last published YoY forward 1.02; R2 0.47; bias +0.09
+  average weight: inventories 0.062, goods_imports_volume 0.062, goods_imports 0.062, hours_worked 0.061, unemployment_rate_yoy 0.061, goods_exports 0.06, capex_actual 0.06, construction_work_done 0.059, unemployment_rate_change 0.058, goods_exports_volume 0.056, commodity_prices_aud 0.056, job_vacancies 0.051, house_approvals_private_yoy 0.049, nab_business_conditions_h3 0.042, building_commenced 0.042, dwelling_commencements 0.038, housing_lending 0.029, credit_growth 0.026, credit_growth_yoy 0.025, westpac_consumer_sentiment_h3 0.013, bill_cash_spread 0.011, household_spending 0.011, yield_slope 0.004
 
 ===== PREV / COMBO_TREND: previous quarter (as-of 62 days after quarter end, the day before the GDP release)  (107 scored quarters)
-  all scored quarters: n 107, RMSE 1.00; vs long-run mean 1.04 (ratio 0.97, DM p 0.424); vs 12-quarter rolling mean 1.02 (ratio 0.98, DM p 0.316); corr 0.17, bias +0.01
-  excluding 2020Q1-2021Q4 (pandemic): n 99, RMSE 0.46; vs long-run mean 0.46 (ratio 1.00, DM p 0.986); vs 12-quarter rolling mean 0.43 (ratio 1.06, DM p 0.288); corr 0.16, bias +0.01
-  2012Q3 onward (household-spending era): n 57, RMSE 1.26; vs long-run mean 1.34 (ratio 0.94, DM p 0.186); vs 12-quarter rolling mean 1.31 (ratio 0.96, DM p 0.066); corr 0.56, bias -0.05
-  YEAR-ON-YEAR, all: n 107, RMSE 1.01 vs carrying the last published YoY forward 1.48; R2 0.62; bias +0.01
-  YEAR-ON-YEAR, ex-pandemic: n 96, RMSE 0.47 vs carrying the last published YoY forward 0.71; R2 0.75; bias +0.02
-  WITHOUT household_spending, excluding pandemic: RMSE 0.46 (ratio vs long-run mean 1.00), vs rolling mean 1.06
-  WITHOUT household_spending, 2012Q3 onward: RMSE 1.26 (ratio vs long-run mean 0.94), vs rolling mean 0.96
-  WITHOUT surveys, excluding pandemic: RMSE 0.46 (ratio vs long-run mean 1.01), vs rolling mean 1.07
-  WITHOUT surveys, 2012Q3 onward: RMSE 1.26 (ratio vs long-run mean 0.94), vs rolling mean 0.96
-  average weight: nab_business_conditions_h3 0.089, hours_worked 0.086, capex_actual 0.082, commodity_prices_aud 0.077, inventories 0.073, job_vacancies 0.073, construction_work_done 0.06, housing_lending 0.053, building_commenced 0.052, credit_growth 0.051, unemployment_rate_change 0.051, goods_imports_volume 0.048, goods_exports 0.048, dwelling_commencements 0.039, bill_cash_spread 0.033, yield_slope 0.026, household_spending 0.021, goods_imports 0.021, westpac_consumer_sentiment_h3 0.018
+  all scored quarters: n 107, RMSE 1.01; vs long-run mean 1.04 (ratio 0.97, DM p 0.490); vs 12-quarter rolling mean 1.02 (ratio 0.99, DM p 0.411); corr 0.15, bias +0.00
+  excluding 2020Q1-2021Q4 (pandemic): n 99, RMSE 0.45; vs long-run mean 0.46 (ratio 0.99, DM p 0.902); vs 12-quarter rolling mean 0.43 (ratio 1.05, DM p 0.382); corr 0.17, bias +0.01
+  2012Q3 onward (household-spending era): n 57, RMSE 1.27; vs long-run mean 1.34 (ratio 0.95, DM p 0.236); vs 12-quarter rolling mean 1.31 (ratio 0.97, DM p 0.099); corr 0.50, bias -0.05
+  YEAR-ON-YEAR, all: n 107, RMSE 1.02 vs carrying the last published YoY forward 1.48; R2 0.62; bias +0.01
+  YEAR-ON-YEAR, ex-pandemic: n 96, RMSE 0.47 vs carrying the last published YoY forward 0.71; R2 0.75; bias +0.01
+  WITHOUT household_spending, excluding pandemic: RMSE 0.45 (ratio vs long-run mean 0.99), vs rolling mean 1.05
+  WITHOUT household_spending, 2012Q3 onward: RMSE 1.27 (ratio vs long-run mean 0.95), vs rolling mean 0.97
+  WITHOUT surveys, excluding pandemic: RMSE 0.46 (ratio vs long-run mean 1.00), vs rolling mean 1.06
+  WITHOUT surveys, 2012Q3 onward: RMSE 1.27 (ratio vs long-run mean 0.95), vs rolling mean 0.97
+  average weight: goods_exports_volume 0.094, nab_business_conditions_h3 0.069, capex_actual 0.069, hours_worked 0.066, commodity_prices_aud 0.063, inventories 0.057, job_vacancies 0.056, unemployment_rate_yoy 0.055, construction_work_done 0.048, housing_lending 0.042, building_commenced 0.04, unemployment_rate_change 0.039, credit_growth 0.039, goods_exports 0.039, goods_imports_volume 0.038, house_approvals_private_yoy 0.034, dwelling_commencements 0.031, credit_growth_yoy 0.029, bill_cash_spread 0.025, yield_slope 0.02, goods_imports 0.017, household_spending 0.017, westpac_consumer_sentiment_h3 0.013
 
 ===== NOW / COMBO_TREND: current quarter (about 75 days in)  (107 scored quarters)
-  all scored quarters: n 107, RMSE 1.04; vs long-run mean 1.04 (ratio 1.00, DM p 0.889); vs 12-quarter rolling mean 1.02 (ratio 1.02, DM p 0.096); corr 0.03, bias +0.01
-  excluding 2020Q1-2021Q4 (pandemic): n 99, RMSE 0.47; vs long-run mean 0.46 (ratio 1.03, DM p 0.697); vs 12-quarter rolling mean 0.43 (ratio 1.08, DM p 0.084); corr 0.09, bias +0.02
-  2012Q3 onward (household-spending era): n 57, RMSE 1.31; vs long-run mean 1.34 (ratio 0.98, DM p 0.508); vs 12-quarter rolling mean 1.31 (ratio 1.00, DM p 0.945); corr -0.01, bias -0.03
+  all scored quarters: n 107, RMSE 1.04; vs long-run mean 1.04 (ratio 1.00, DM p 0.941); vs 12-quarter rolling mean 1.02 (ratio 1.01, DM p 0.137); corr 0.05, bias +0.02
+  excluding 2020Q1-2021Q4 (pandemic): n 99, RMSE 0.46; vs long-run mean 0.46 (ratio 1.00, DM p 0.958); vs 12-quarter rolling mean 0.43 (ratio 1.06, DM p 0.229); corr 0.15, bias +0.02
+  2012Q3 onward (household-spending era): n 57, RMSE 1.31; vs long-run mean 1.34 (ratio 0.98, DM p 0.526); vs 12-quarter rolling mean 1.31 (ratio 1.00, DM p 0.830); corr -0.04, bias -0.03
   YEAR-ON-YEAR, all: n 107, RMSE 1.05 vs carrying the last published YoY forward 1.48; R2 0.60; bias +0.02
-  YEAR-ON-YEAR, ex-pandemic: n 96, RMSE 0.48 vs carrying the last published YoY forward 0.71; R2 0.73; bias +0.03
-  WITHOUT household_spending, excluding pandemic: RMSE 0.47 (ratio vs long-run mean 1.02), vs rolling mean 1.08
-  WITHOUT household_spending, 2012Q3 onward: RMSE 1.31 (ratio vs long-run mean 0.98), vs rolling mean 1.00
-  WITHOUT surveys, excluding pandemic: RMSE 0.48 (ratio vs long-run mean 1.04), vs rolling mean 1.09
+  YEAR-ON-YEAR, ex-pandemic: n 96, RMSE 0.47 vs carrying the last published YoY forward 0.71; R2 0.74; bias +0.03
+  WITHOUT household_spending, excluding pandemic: RMSE 0.46 (ratio vs long-run mean 1.00), vs rolling mean 1.06
+  WITHOUT household_spending, 2012Q3 onward: RMSE 1.32 (ratio vs long-run mean 0.98), vs rolling mean 1.00
+  WITHOUT surveys, excluding pandemic: RMSE 0.46 (ratio vs long-run mean 1.01), vs rolling mean 1.07
   WITHOUT surveys, 2012Q3 onward: RMSE 1.31 (ratio vs long-run mean 0.98), vs rolling mean 1.00
-  average weight: inventories 0.119, capex_actual 0.095, nab_business_conditions_h3 0.091, commodity_prices_aud 0.084, unemployment_rate_change 0.08, construction_work_done 0.067, goods_imports_volume 0.057, job_vacancies 0.053, housing_lending 0.052, credit_growth 0.05, hours_worked 0.05, bill_cash_spread 0.041, yield_slope 0.035, goods_exports 0.034, goods_imports 0.021, westpac_consumer_sentiment_h3 0.019, building_commenced 0.019, household_spending 0.013, dwelling_commencements 0.011, baseline 0.009
+  average weight: goods_exports_volume 0.108, inventories 0.089, capex_actual 0.07, nab_business_conditions_h3 0.068, unemployment_rate_yoy 0.066, commodity_prices_aud 0.063, unemployment_rate_change 0.059, house_approvals_private_yoy 0.051, construction_work_done 0.05, goods_imports_volume 0.043, housing_lending 0.041, job_vacancies 0.04, hours_worked 0.039, credit_growth 0.039, credit_growth_yoy 0.03, bill_cash_spread 0.029, goods_exports 0.026, yield_slope 0.025, goods_imports 0.017, building_commenced 0.015, westpac_consumer_sentiment_h3 0.014, household_spending 0.01, dwelling_commencements 0.008
 
 ===== NEXT / COMBO_TREND: next quarter (about 75 days into the quarter before)  (106 scored quarters)
-  all scored quarters: n 106, RMSE 1.05; vs long-run mean 1.04 (ratio 1.01, DM p 0.816); vs 12-quarter rolling mean 1.03 (ratio 1.02, DM p 0.023); corr 0.02, bias +0.02
-  excluding 2020Q1-2021Q4 (pandemic): n 98, RMSE 0.47; vs long-run mean 0.45 (ratio 1.03, DM p 0.585); vs 12-quarter rolling mean 0.43 (ratio 1.10, DM p 0.023); corr 0.06, bias +0.03
-  2012Q3 onward (household-spending era): n 57, RMSE 1.31; vs long-run mean 1.34 (ratio 0.98, DM p 0.513); vs 12-quarter rolling mean 1.31 (ratio 1.00, DM p 0.855); corr -0.05, bias -0.04
+  all scored quarters: n 106, RMSE 1.05; vs long-run mean 1.04 (ratio 1.01, DM p 0.831); vs 12-quarter rolling mean 1.03 (ratio 1.02, DM p 0.026); corr 0.01, bias +0.02
+  excluding 2020Q1-2021Q4 (pandemic): n 98, RMSE 0.47; vs long-run mean 0.45 (ratio 1.03, DM p 0.605); vs 12-quarter rolling mean 0.43 (ratio 1.10, DM p 0.024); corr 0.05, bias +0.02
+  2012Q3 onward (household-spending era): n 57, RMSE 1.31; vs long-run mean 1.34 (ratio 0.98, DM p 0.511); vs 12-quarter rolling mean 1.31 (ratio 1.00, DM p 0.910); corr -0.05, bias -0.04
   YEAR-ON-YEAR, all: n 105, RMSE 1.47 vs carrying the last published YoY forward 1.98; R2 0.20; bias +0.03
   YEAR-ON-YEAR, ex-pandemic: n 94, RMSE 0.77 vs carrying the last published YoY forward 1.03; R2 0.29; bias +0.05
   WITHOUT household_spending, excluding pandemic: RMSE 0.47 (ratio vs long-run mean 1.03), vs rolling mean 1.10
   WITHOUT household_spending, 2012Q3 onward: RMSE 1.31 (ratio vs long-run mean 0.98), vs rolling mean 1.00
   WITHOUT surveys, excluding pandemic: RMSE 0.47 (ratio vs long-run mean 1.04), vs rolling mean 1.11
   WITHOUT surveys, 2012Q3 onward: RMSE 1.31 (ratio vs long-run mean 0.98), vs rolling mean 1.00
-  average weight: inventories 0.099, construction_work_done 0.099, goods_imports_volume 0.094, capex_actual 0.084, nab_business_conditions_h3 0.078, commodity_prices_aud 0.07, housing_lending 0.058, unemployment_rate_change 0.054, hours_worked 0.053, job_vacancies 0.05, yield_slope 0.045, building_commenced 0.039, bill_cash_spread 0.036, credit_growth 0.034, dwelling_commencements 0.031, goods_imports 0.029, goods_exports 0.024, westpac_consumer_sentiment_h3 0.012, household_spending 0.009
+  average weight: unemployment_rate_yoy 0.083, construction_work_done 0.08, inventories 0.079, goods_imports_volume 0.076, goods_exports_volume 0.074, capex_actual 0.067, nab_business_conditions_h3 0.062, commodity_prices_aud 0.057, housing_lending 0.048, unemployment_rate_change 0.043, hours_worked 0.042, job_vacancies 0.039, building_commenced 0.036, bill_cash_spread 0.031, yield_slope 0.03, dwelling_commencements 0.028, credit_growth 0.027, credit_growth_yoy 0.025, goods_imports 0.023, goods_exports 0.019, house_approvals_private_yoy 0.013, westpac_consumer_sentiment_h3 0.01, household_spending 0.008
 
 ===== PREV / FACTOR_TREND: previous quarter (as-of 62 days after quarter end, the day before the GDP release)  (107 scored quarters)
-  all scored quarters: n 107, RMSE 0.90; vs long-run mean 1.04 (ratio 0.87, DM p 0.197); vs 12-quarter rolling mean 1.02 (ratio 0.88, DM p 0.171); corr 0.47, bias +0.01
-  excluding 2020Q1-2021Q4 (pandemic): n 99, RMSE 0.51; vs long-run mean 0.46 (ratio 1.11, DM p 0.368); vs 12-quarter rolling mean 0.43 (ratio 1.17, DM p 0.155); corr 0.18, bias +0.00
-  2012Q3 onward (household-spending era): n 57, RMSE 1.08; vs long-run mean 1.34 (ratio 0.81, DM p 0.097); vs 12-quarter rolling mean 1.31 (ratio 0.82, DM p 0.085); corr 0.72, bias +0.05
-  YEAR-ON-YEAR, all: n 107, RMSE 0.91 vs carrying the last published YoY forward 1.48; R2 0.70; bias +0.02
-  YEAR-ON-YEAR, ex-pandemic: n 96, RMSE 0.52 vs carrying the last published YoY forward 0.71; R2 0.69; bias +0.00
+  all scored quarters: n 107, RMSE 1.02; vs long-run mean 1.04 (ratio 0.98, DM p 0.805); vs 12-quarter rolling mean 1.02 (ratio 0.99, DM p 0.922); corr 0.19, bias -0.02
+  excluding 2020Q1-2021Q4 (pandemic): n 99, RMSE 0.55; vs long-run mean 0.46 (ratio 1.20, DM p 0.213); vs 12-quarter rolling mean 0.43 (ratio 1.26, DM p 0.102); corr 0.10, bias -0.02
+  2012Q3 onward (household-spending era): n 57, RMSE 1.24; vs long-run mean 1.34 (ratio 0.92, DM p 0.264); vs 12-quarter rolling mean 1.31 (ratio 0.94, DM p 0.244); corr 0.37, bias -0.00
+  YEAR-ON-YEAR, all: n 107, RMSE 1.03 vs carrying the last published YoY forward 1.48; R2 0.61; bias -0.02
+  YEAR-ON-YEAR, ex-pandemic: n 96, RMSE 0.57 vs carrying the last published YoY forward 0.71; R2 0.64; bias -0.02
   average weight: activity 0.206, labour 0.206, investment 0.206, financial 0.206, surveys 0.176
 
 ===== NOW / FACTOR_TREND: current quarter (about 75 days in)  (107 scored quarters)
-  all scored quarters: n 107, RMSE 1.08; vs long-run mean 1.04 (ratio 1.04, DM p 0.313); vs 12-quarter rolling mean 1.02 (ratio 1.05, DM p 0.043); corr -0.07, bias +0.04
-  excluding 2020Q1-2021Q4 (pandemic): n 99, RMSE 0.52; vs long-run mean 0.46 (ratio 1.13, DM p 0.083); vs 12-quarter rolling mean 0.43 (ratio 1.20, DM p 0.006); corr -0.09, bias +0.05
-  2012Q3 onward (household-spending era): n 57, RMSE 1.35; vs long-run mean 1.34 (ratio 1.01, DM p 0.884); vs 12-quarter rolling mean 1.31 (ratio 1.03, DM p 0.283); corr -0.09, bias +0.07
-  YEAR-ON-YEAR, all: n 107, RMSE 1.08 vs carrying the last published YoY forward 1.48; R2 0.57; bias +0.05
-  YEAR-ON-YEAR, ex-pandemic: n 96, RMSE 0.54 vs carrying the last published YoY forward 0.71; R2 0.67; bias +0.06
+  all scored quarters: n 107, RMSE 1.08; vs long-run mean 1.04 (ratio 1.05, DM p 0.226); vs 12-quarter rolling mean 1.02 (ratio 1.06, DM p 0.048); corr -0.03, bias -0.01
+  excluding 2020Q1-2021Q4 (pandemic): n 99, RMSE 0.55; vs long-run mean 0.46 (ratio 1.19, DM p 0.079); vs 12-quarter rolling mean 0.43 (ratio 1.26, DM p 0.015); corr -0.06, bias +0.02
+  2012Q3 onward (household-spending era): n 57, RMSE 1.34; vs long-run mean 1.34 (ratio 1.00, DM p 0.973); vs 12-quarter rolling mean 1.31 (ratio 1.02, DM p 0.415); corr -0.05, bias +0.00
+  YEAR-ON-YEAR, all: n 107, RMSE 1.09 vs carrying the last published YoY forward 1.48; R2 0.56; bias -0.00
+  YEAR-ON-YEAR, ex-pandemic: n 96, RMSE 0.56 vs carrying the last published YoY forward 0.71; R2 0.64; bias +0.03
   average weight: activity 0.206, labour 0.206, investment 0.206, financial 0.206, surveys 0.176
 
 ===== NEXT / FACTOR_TREND: next quarter (about 75 days into the quarter before)  (107 scored quarters)
-  all scored quarters: n 107, RMSE 1.04; vs long-run mean 1.04 (ratio 1.00, DM p 0.883); vs 12-quarter rolling mean 1.03 (ratio 1.02, DM p 0.249); corr 0.04, bias +0.05
-  excluding 2020Q1-2021Q4 (pandemic): n 99, RMSE 0.48; vs long-run mean 0.46 (ratio 1.04, DM p 0.418); vs 12-quarter rolling mean 0.43 (ratio 1.10, DM p 0.043); corr 0.08, bias +0.04
-  2012Q3 onward (household-spending era): n 57, RMSE 1.31; vs long-run mean 1.34 (ratio 0.98, DM p 0.450); vs 12-quarter rolling mean 1.31 (ratio 1.00, DM p 0.923); corr 0.06, bias +0.03
-  YEAR-ON-YEAR, all: n 106, RMSE 1.45 vs carrying the last published YoY forward 1.97; R2 0.23; bias +0.09
-  YEAR-ON-YEAR, ex-pandemic: n 95, RMSE 0.80 vs carrying the last published YoY forward 1.02; R2 0.27; bias +0.11
+  all scored quarters: n 107, RMSE 1.07; vs long-run mean 1.04 (ratio 1.03, DM p 0.416); vs 12-quarter rolling mean 1.03 (ratio 1.04, DM p 0.070); corr 0.03, bias +0.09
+  excluding 2020Q1-2021Q4 (pandemic): n 99, RMSE 0.53; vs long-run mean 0.46 (ratio 1.16, DM p 0.014); vs 12-quarter rolling mean 0.43 (ratio 1.23, DM p 0.000); corr 0.03, bias +0.09
+  2012Q3 onward (household-spending era): n 57, RMSE 1.32; vs long-run mean 1.34 (ratio 0.99, DM p 0.741); vs 12-quarter rolling mean 1.31 (ratio 1.01, DM p 0.708); corr 0.04, bias +0.04
+  YEAR-ON-YEAR, all: n 106, RMSE 1.49 vs carrying the last published YoY forward 1.97; R2 0.18; bias +0.08
+  YEAR-ON-YEAR, ex-pandemic: n 95, RMSE 0.86 vs carrying the last published YoY forward 1.02; R2 0.16; bias +0.12
   average weight: activity 0.209, labour 0.209, investment 0.209, financial 0.209, surveys 0.163
 
 ===== PREV / PLS_TREND: previous quarter (as-of 62 days after quarter end, the day before the GDP release)  (107 scored quarters)
-  all scored quarters: n 107, RMSE 0.90; vs long-run mean 1.04 (ratio 0.87, DM p 0.178); vs 12-quarter rolling mean 1.02 (ratio 0.88, DM p 0.146); corr 0.46, bias +0.06
-  excluding 2020Q1-2021Q4 (pandemic): n 99, RMSE 0.49; vs long-run mean 0.46 (ratio 1.06, DM p 0.645); vs 12-quarter rolling mean 0.43 (ratio 1.12, DM p 0.377); corr 0.27, bias +0.07
-  2012Q3 onward (household-spending era): n 57, RMSE 1.10; vs long-run mean 1.34 (ratio 0.82, DM p 0.092); vs 12-quarter rolling mean 1.31 (ratio 0.84, DM p 0.073); corr 0.71, bias +0.04
-  YEAR-ON-YEAR, all: n 107, RMSE 0.91 vs carrying the last published YoY forward 1.48; R2 0.69; bias +0.07
-  YEAR-ON-YEAR, ex-pandemic: n 96, RMSE 0.50 vs carrying the last published YoY forward 0.71; R2 0.72; bias +0.07
-  WITHOUT household_spending, excluding pandemic: RMSE 0.49 (ratio vs long-run mean 1.06), vs rolling mean 1.12
-  WITHOUT household_spending, 2012Q3 onward: RMSE 1.09 (ratio vs long-run mean 0.81), vs rolling mean 0.83
+  all scored quarters: n 107, RMSE 0.93; vs long-run mean 1.04 (ratio 0.89, DM p 0.221); vs 12-quarter rolling mean 1.02 (ratio 0.90, DM p 0.187); corr 0.41, bias +0.04
+  excluding 2020Q1-2021Q4 (pandemic): n 99, RMSE 0.50; vs long-run mean 0.46 (ratio 1.08, DM p 0.562); vs 12-quarter rolling mean 0.43 (ratio 1.14, DM p 0.334); corr 0.26, bias +0.05
+  2012Q3 onward (household-spending era): n 57, RMSE 1.13; vs long-run mean 1.34 (ratio 0.84, DM p 0.096); vs 12-quarter rolling mean 1.31 (ratio 0.86, DM p 0.074); corr 0.67, bias +0.02
+  YEAR-ON-YEAR, all: n 107, RMSE 0.93 vs carrying the last published YoY forward 1.48; R2 0.68; bias +0.05
+  YEAR-ON-YEAR, ex-pandemic: n 96, RMSE 0.51 vs carrying the last published YoY forward 0.71; R2 0.71; bias +0.05
+  WITHOUT household_spending, excluding pandemic: RMSE 0.50 (ratio vs long-run mean 1.08), vs rolling mean 1.14
+  WITHOUT household_spending, 2012Q3 onward: RMSE 1.12 (ratio vs long-run mean 0.84), vs rolling mean 0.85
   WITHOUT surveys, excluding pandemic: RMSE 0.50 (ratio vs long-run mean 1.08), vs rolling mean 1.14
-  WITHOUT surveys, 2012Q3 onward: RMSE 1.11 (ratio vs long-run mean 0.83), vs rolling mean 0.84
-  average weight: goods_exports 0.106, construction_work_done 0.098, hours_worked 0.084, building_commenced 0.08, goods_imports 0.067, commodity_prices_aud 0.067, dwelling_commencements 0.061, job_vacancies 0.057, unemployment_rate_change 0.055, inventories 0.053, capex_actual 0.05, goods_imports_volume 0.048, nab_business_conditions_h3 0.041, housing_lending 0.039, credit_growth 0.028, household_spending 0.024, yield_slope 0.018, westpac_consumer_sentiment_h3 0.016, bill_cash_spread 0.007
+  WITHOUT surveys, 2012Q3 onward: RMSE 1.14 (ratio vs long-run mean 0.85), vs rolling mean 0.87
+  average weight: goods_exports 0.085, goods_exports_volume 0.084, construction_work_done 0.077, hours_worked 0.069, building_commenced 0.066, commodity_prices_aud 0.058, house_approvals_private_yoy 0.057, inventories 0.051, job_vacancies 0.05, dwelling_commencements 0.047, goods_imports 0.046, unemployment_rate_yoy 0.045, capex_actual 0.043, unemployment_rate_change 0.039, goods_imports_volume 0.037, nab_business_conditions_h3 0.029, housing_lending 0.029, credit_growth 0.021, household_spending 0.019, yield_slope 0.014, credit_growth_yoy 0.014, westpac_consumer_sentiment_h3 0.013, bill_cash_spread 0.006
 
 ===== NOW / PLS_TREND: current quarter (about 75 days in)  (107 scored quarters)
-  all scored quarters: n 107, RMSE 1.07; vs long-run mean 1.04 (ratio 1.03, DM p 0.165); vs 12-quarter rolling mean 1.02 (ratio 1.05, DM p 0.009); corr 0.01, bias +0.08
-  excluding 2020Q1-2021Q4 (pandemic): n 99, RMSE 0.53; vs long-run mean 0.46 (ratio 1.16, DM p 0.066); vs 12-quarter rolling mean 0.43 (ratio 1.22, DM p 0.007); corr 0.07, bias +0.09
-  2012Q3 onward (household-spending era): n 57, RMSE 1.33; vs long-run mean 1.34 (ratio 0.99, DM p 0.807); vs 12-quarter rolling mean 1.31 (ratio 1.02, DM p 0.168); corr -0.03, bias +0.04
-  YEAR-ON-YEAR, all: n 107, RMSE 1.08 vs carrying the last published YoY forward 1.48; R2 0.57; bias +0.09
-  YEAR-ON-YEAR, ex-pandemic: n 96, RMSE 0.55 vs carrying the last published YoY forward 0.71; R2 0.66; bias +0.10
-  WITHOUT household_spending, excluding pandemic: RMSE 0.53 (ratio vs long-run mean 1.16), vs rolling mean 1.23
+  all scored quarters: n 107, RMSE 1.07; vs long-run mean 1.04 (ratio 1.03, DM p 0.109); vs 12-quarter rolling mean 1.02 (ratio 1.04, DM p 0.058); corr -0.00, bias +0.06
+  excluding 2020Q1-2021Q4 (pandemic): n 99, RMSE 0.50; vs long-run mean 0.46 (ratio 1.10, DM p 0.225); vs 12-quarter rolling mean 0.43 (ratio 1.16, DM p 0.037); corr 0.10, bias +0.06
+  2012Q3 onward (household-spending era): n 57, RMSE 1.34; vs long-run mean 1.34 (ratio 1.00, DM p 0.951); vs 12-quarter rolling mean 1.31 (ratio 1.02, DM p 0.324); corr -0.10, bias +0.02
+  YEAR-ON-YEAR, all: n 107, RMSE 1.07 vs carrying the last published YoY forward 1.48; R2 0.57; bias +0.06
+  YEAR-ON-YEAR, ex-pandemic: n 96, RMSE 0.52 vs carrying the last published YoY forward 0.71; R2 0.69; bias +0.06
+  WITHOUT household_spending, excluding pandemic: RMSE 0.51 (ratio vs long-run mean 1.11), vs rolling mean 1.17
   WITHOUT household_spending, 2012Q3 onward: RMSE 1.35 (ratio vs long-run mean 1.01), vs rolling mean 1.03
-  WITHOUT surveys, excluding pandemic: RMSE 0.54 (ratio vs long-run mean 1.18), vs rolling mean 1.25
-  WITHOUT surveys, 2012Q3 onward: RMSE 1.34 (ratio vs long-run mean 1.00), vs rolling mean 1.02
-  average weight: inventories 0.124, commodity_prices_aud 0.099, construction_work_done 0.086, goods_exports 0.074, unemployment_rate_change 0.071, building_commenced 0.065, job_vacancies 0.059, goods_imports 0.057, capex_actual 0.057, nab_business_conditions_h3 0.05, dwelling_commencements 0.049, housing_lending 0.046, hours_worked 0.042, goods_imports_volume 0.034, credit_growth 0.03, yield_slope 0.021, westpac_consumer_sentiment_h3 0.016, household_spending 0.012, bill_cash_spread 0.008
+  WITHOUT surveys, excluding pandemic: RMSE 0.52 (ratio vs long-run mean 1.13), vs rolling mean 1.19
+  WITHOUT surveys, 2012Q3 onward: RMSE 1.35 (ratio vs long-run mean 1.01), vs rolling mean 1.03
+  average weight: inventories 0.098, house_approvals_private_yoy 0.085, goods_exports_volume 0.079, commodity_prices_aud 0.077, unemployment_rate_yoy 0.068, construction_work_done 0.061, unemployment_rate_change 0.058, goods_exports 0.053, building_commenced 0.047, capex_actual 0.045, dwelling_commencements 0.044, hours_worked 0.04, job_vacancies 0.039, goods_imports 0.038, nab_business_conditions_h3 0.032, housing_lending 0.032, goods_imports_volume 0.024, credit_growth 0.02, yield_slope 0.017, credit_growth_yoy 0.013, westpac_consumer_sentiment_h3 0.012, household_spending 0.01, bill_cash_spread 0.007
 
 ===== NEXT / PLS_TREND: next quarter (about 75 days into the quarter before)  (107 scored quarters)
-  all scored quarters: n 107, RMSE 1.07; vs long-run mean 1.04 (ratio 1.03, DM p 0.345); vs 12-quarter rolling mean 1.03 (ratio 1.04, DM p 0.052); corr -0.04, bias +0.02
-  excluding 2020Q1-2021Q4 (pandemic): n 99, RMSE 0.51; vs long-run mean 0.46 (ratio 1.10, DM p 0.143); vs 12-quarter rolling mean 0.43 (ratio 1.17, DM p 0.021); corr -0.01, bias +0.02
-  2012Q3 onward (household-spending era): n 57, RMSE 1.33; vs long-run mean 1.34 (ratio 0.99, DM p 0.808); vs 12-quarter rolling mean 1.31 (ratio 1.01, DM p 0.509); corr -0.02, bias +0.01
-  YEAR-ON-YEAR, all: n 106, RMSE 1.45 vs carrying the last published YoY forward 1.97; R2 0.22; bias +0.10
-  YEAR-ON-YEAR, ex-pandemic: n 95, RMSE 0.81 vs carrying the last published YoY forward 1.02; R2 0.25; bias +0.11
-  WITHOUT household_spending, excluding pandemic: RMSE 0.51 (ratio vs long-run mean 1.11), vs rolling mean 1.17
-  WITHOUT household_spending, 2012Q3 onward: RMSE 1.33 (ratio vs long-run mean 0.99), vs rolling mean 1.01
-  WITHOUT surveys, excluding pandemic: RMSE 0.52 (ratio vs long-run mean 1.14), vs rolling mean 1.20
-  WITHOUT surveys, 2012Q3 onward: RMSE 1.33 (ratio vs long-run mean 1.00), vs rolling mean 1.02
-  average weight: inventories 0.104, goods_exports 0.093, capex_actual 0.087, housing_lending 0.073, goods_imports_volume 0.072, unemployment_rate_change 0.066, building_commenced 0.065, construction_work_done 0.064, job_vacancies 0.063, hours_worked 0.058, nab_business_conditions_h3 0.049, dwelling_commencements 0.043, commodity_prices_aud 0.041, goods_imports 0.036, credit_growth 0.032, bill_cash_spread 0.019, westpac_consumer_sentiment_h3 0.017, yield_slope 0.012, household_spending 0.007
+  all scored quarters: n 107, RMSE 1.10; vs long-run mean 1.04 (ratio 1.06, DM p 0.048); vs 12-quarter rolling mean 1.03 (ratio 1.07, DM p 0.002); corr -0.07, bias +0.03
+  excluding 2020Q1-2021Q4 (pandemic): n 99, RMSE 0.56; vs long-run mean 0.46 (ratio 1.22, DM p 0.028); vs 12-quarter rolling mean 0.43 (ratio 1.29, DM p 0.003); corr -0.06, bias +0.03
+  2012Q3 onward (household-spending era): n 57, RMSE 1.35; vs long-run mean 1.34 (ratio 1.00, DM p 0.866); vs 12-quarter rolling mean 1.31 (ratio 1.03, DM p 0.145); corr -0.07, bias -0.01
+  YEAR-ON-YEAR, all: n 106, RMSE 1.49 vs carrying the last published YoY forward 1.97; R2 0.19; bias +0.08
+  YEAR-ON-YEAR, ex-pandemic: n 95, RMSE 0.86 vs carrying the last published YoY forward 1.02; R2 0.17; bias +0.08
+  WITHOUT household_spending, excluding pandemic: RMSE 0.56 (ratio vs long-run mean 1.23), vs rolling mean 1.29
+  WITHOUT household_spending, 2012Q3 onward: RMSE 1.35 (ratio vs long-run mean 1.01), vs rolling mean 1.03
+  WITHOUT surveys, excluding pandemic: RMSE 0.55 (ratio vs long-run mean 1.19), vs rolling mean 1.26
+  WITHOUT surveys, 2012Q3 onward: RMSE 1.35 (ratio vs long-run mean 1.01), vs rolling mean 1.03
+  average weight: goods_exports 0.08, capex_actual 0.073, inventories 0.07, goods_imports_volume 0.064, construction_work_done 0.061, hours_worked 0.06, housing_lending 0.059, unemployment_rate_change 0.057, goods_exports_volume 0.055, building_commenced 0.051, commodity_prices_aud 0.049, dwelling_commencements 0.046, unemployment_rate_yoy 0.045, house_approvals_private_yoy 0.042, nab_business_conditions_h3 0.039, job_vacancies 0.038, goods_imports 0.03, credit_growth 0.023, bill_cash_spread 0.015, westpac_consumer_sentiment_h3 0.014, credit_growth_yoy 0.012, yield_slope 0.01, household_spending 0.006
 
 ===== PREV / RIDGE_CV_TREND: previous quarter (as-of 62 days after quarter end, the day before the GDP release)  (107 scored quarters)
-  all scored quarters: n 107, RMSE 0.94; vs long-run mean 1.04 (ratio 0.91, DM p 0.157); vs 12-quarter rolling mean 1.02 (ratio 0.92, DM p 0.103); corr 0.37, bias +0.04
-  excluding 2020Q1-2021Q4 (pandemic): n 99, RMSE 0.45; vs long-run mean 0.46 (ratio 0.99, DM p 0.893); vs 12-quarter rolling mean 0.43 (ratio 1.04, DM p 0.612); corr 0.27, bias +0.04
-  2012Q3 onward (household-spending era): n 57, RMSE 1.18; vs long-run mean 1.34 (ratio 0.88, DM p 0.090); vs 12-quarter rolling mean 1.31 (ratio 0.90, DM p 0.058); corr 0.57, bias +0.03
-  YEAR-ON-YEAR, all: n 107, RMSE 0.95 vs carrying the last published YoY forward 1.48; R2 0.67; bias +0.05
-  YEAR-ON-YEAR, ex-pandemic: n 96, RMSE 0.47 vs carrying the last published YoY forward 0.71; R2 0.75; bias +0.05
-  average weight: goods_exports 0.128, commodity_prices_aud 0.094, construction_work_done 0.088, hours_worked 0.085, building_commenced 0.082, inventories 0.06, job_vacancies 0.054, goods_imports 0.052, unemployment_rate_change 0.049, housing_lending 0.048, goods_imports_volume 0.046, capex_actual 0.046, nab_business_conditions_h3 0.042, dwelling_commencements 0.03, yield_slope 0.027, bill_cash_spread 0.026, credit_growth 0.019, westpac_consumer_sentiment_h3 0.014, household_spending 0.011
+  all scored quarters: n 107, RMSE 0.93; vs long-run mean 1.04 (ratio 0.90, DM p 0.323); vs 12-quarter rolling mean 1.02 (ratio 0.91, DM p 0.324); corr 0.45, bias -0.03
+  excluding 2020Q1-2021Q4 (pandemic): n 99, RMSE 0.54; vs long-run mean 0.46 (ratio 1.17, DM p 0.177); vs 12-quarter rolling mean 0.43 (ratio 1.24, DM p 0.069); corr 0.22, bias -0.04
+  2012Q3 onward (household-spending era): n 57, RMSE 1.15; vs long-run mean 1.34 (ratio 0.86, DM p 0.215); vs 12-quarter rolling mean 1.31 (ratio 0.87, DM p 0.231); corr 0.49, bias -0.01
+  YEAR-ON-YEAR, all: n 107, RMSE 0.95 vs carrying the last published YoY forward 1.48; R2 0.67; bias -0.03
+  YEAR-ON-YEAR, ex-pandemic: n 96, RMSE 0.53 vs carrying the last published YoY forward 0.71; R2 0.68; bias -0.02
+  average weight: goods_exports_volume 0.081, commodity_prices_aud 0.077, goods_exports 0.07, hours_worked 0.069, building_commenced 0.064, construction_work_done 0.059, inventories 0.058, house_approvals_private_yoy 0.055, goods_imports_volume 0.052, goods_imports 0.052, job_vacancies 0.05, unemployment_rate_yoy 0.048, nab_business_conditions_h3 0.039, housing_lending 0.035, unemployment_rate_change 0.035, capex_actual 0.032, bill_cash_spread 0.024, dwelling_commencements 0.024, yield_slope 0.023, credit_growth 0.015, westpac_consumer_sentiment_h3 0.014, credit_growth_yoy 0.012, household_spending 0.011
 
 ===== NOW / RIDGE_CV_TREND: current quarter (about 75 days in)  (107 scored quarters)
-  all scored quarters: n 107, RMSE 1.03; vs long-run mean 1.04 (ratio 1.00, DM p 0.893); vs 12-quarter rolling mean 1.02 (ratio 1.01, DM p 0.461); corr 0.05, bias +0.07
-  excluding 2020Q1-2021Q4 (pandemic): n 99, RMSE 0.45; vs long-run mean 0.46 (ratio 0.99, DM p 0.842); vs 12-quarter rolling mean 0.43 (ratio 1.04, DM p 0.497); corr 0.14, bias +0.08
-  2012Q3 onward (household-spending era): n 57, RMSE 1.31; vs long-run mean 1.34 (ratio 0.98, DM p 0.477); vs 12-quarter rolling mean 1.31 (ratio 1.00, DM p 0.957); corr 0.01, bias +0.03
-  YEAR-ON-YEAR, all: n 107, RMSE 1.04 vs carrying the last published YoY forward 1.48; R2 0.60; bias +0.08
-  YEAR-ON-YEAR, ex-pandemic: n 96, RMSE 0.47 vs carrying the last published YoY forward 0.71; R2 0.75; bias +0.09
-  average weight: inventories 0.134, commodity_prices_aud 0.103, construction_work_done 0.085, goods_exports 0.07, unemployment_rate_change 0.066, building_commenced 0.064, goods_imports 0.064, capex_actual 0.058, job_vacancies 0.055, nab_business_conditions_h3 0.05, housing_lending 0.045, dwelling_commencements 0.043, hours_worked 0.042, credit_growth 0.03, goods_imports_volume 0.029, yield_slope 0.024, westpac_consumer_sentiment_h3 0.015, household_spending 0.014, bill_cash_spread 0.009
+  all scored quarters: n 107, RMSE 1.08; vs long-run mean 1.04 (ratio 1.04, DM p 0.269); vs 12-quarter rolling mean 1.02 (ratio 1.06, DM p 0.062); corr -0.04, bias +0.05
+  excluding 2020Q1-2021Q4 (pandemic): n 99, RMSE 0.56; vs long-run mean 0.46 (ratio 1.23, DM p 0.153); vs 12-quarter rolling mean 0.43 (ratio 1.30, DM p 0.065); corr -0.11, bias +0.06
+  2012Q3 onward (household-spending era): n 57, RMSE 1.33; vs long-run mean 1.34 (ratio 1.00, DM p 0.888); vs 12-quarter rolling mean 1.31 (ratio 1.02, DM p 0.219); corr -0.01, bias +0.06
+  YEAR-ON-YEAR, all: n 107, RMSE 1.09 vs carrying the last published YoY forward 1.48; R2 0.56; bias +0.05
+  YEAR-ON-YEAR, ex-pandemic: n 96, RMSE 0.58 vs carrying the last published YoY forward 0.71; R2 0.62; bias +0.06
+  average weight: inventories 0.107, house_approvals_private_yoy 0.089, goods_exports_volume 0.081, commodity_prices_aud 0.079, unemployment_rate_yoy 0.061, building_commenced 0.056, construction_work_done 0.056, unemployment_rate_change 0.052, goods_exports 0.051, capex_actual 0.046, goods_imports 0.041, hours_worked 0.04, dwelling_commencements 0.037, job_vacancies 0.036, nab_business_conditions_h3 0.032, housing_lending 0.029, goods_imports_volume 0.024, yield_slope 0.021, credit_growth 0.019, westpac_consumer_sentiment_h3 0.013, household_spending 0.012, credit_growth_yoy 0.011, bill_cash_spread 0.007
 
 ===== NEXT / RIDGE_CV_TREND: next quarter (about 75 days into the quarter before)  (107 scored quarters)
-  all scored quarters: n 107, RMSE 1.03; vs long-run mean 1.04 (ratio 0.99, DM p 0.741); vs 12-quarter rolling mean 1.03 (ratio 1.00, DM p 0.483); corr 0.01, bias +0.06
-  excluding 2020Q1-2021Q4 (pandemic): n 99, RMSE 0.45; vs long-run mean 0.46 (ratio 0.97, DM p 0.477); vs 12-quarter rolling mean 0.43 (ratio 1.03, DM p 0.420); corr 0.02, bias +0.06
-  2012Q3 onward (household-spending era): n 57, RMSE 1.31; vs long-run mean 1.34 (ratio 0.98, DM p 0.314); vs 12-quarter rolling mean 1.31 (ratio 1.00, DM p 0.798); corr 0.02, bias +0.05
-  YEAR-ON-YEAR, all: n 106, RMSE 1.43 vs carrying the last published YoY forward 1.97; R2 0.25; bias +0.13
-  YEAR-ON-YEAR, ex-pandemic: n 95, RMSE 0.70 vs carrying the last published YoY forward 1.02; R2 0.45; bias +0.15
-  average weight: inventories 0.104, goods_exports 0.093, capex_actual 0.086, housing_lending 0.073, goods_imports_volume 0.069, job_vacancies 0.068, unemployment_rate_change 0.064, construction_work_done 0.062, hours_worked 0.061, building_commenced 0.059, nab_business_conditions_h3 0.052, commodity_prices_aud 0.042, goods_imports 0.04, dwelling_commencements 0.039, credit_growth 0.031, bill_cash_spread 0.019, westpac_consumer_sentiment_h3 0.017, yield_slope 0.012, household_spending 0.007
+  all scored quarters: n 107, RMSE 1.03; vs long-run mean 1.04 (ratio 0.99, DM p 0.650); vs 12-quarter rolling mean 1.03 (ratio 1.00, DM p 0.719); corr 0.03, bias +0.07
+  excluding 2020Q1-2021Q4 (pandemic): n 99, RMSE 0.44; vs long-run mean 0.46 (ratio 0.96, DM p 0.273); vs 12-quarter rolling mean 0.43 (ratio 1.01, DM p 0.711); corr 0.09, bias +0.07
+  2012Q3 onward (household-spending era): n 57, RMSE 1.31; vs long-run mean 1.34 (ratio 0.98, DM p 0.317); vs 12-quarter rolling mean 1.31 (ratio 1.00, DM p 0.814); corr 0.01, bias +0.04
+  YEAR-ON-YEAR, all: n 106, RMSE 1.49 vs carrying the last published YoY forward 1.97; R2 0.19; bias +0.12
+  YEAR-ON-YEAR, ex-pandemic: n 95, RMSE 0.82 vs carrying the last published YoY forward 1.02; R2 0.24; bias +0.14
+  average weight: goods_exports 0.081, capex_actual 0.072, inventories 0.07, goods_imports_volume 0.063, hours_worked 0.062, construction_work_done 0.06, housing_lending 0.06, unemployment_rate_change 0.056, goods_exports_volume 0.055, commodity_prices_aud 0.05, building_commenced 0.048, unemployment_rate_yoy 0.044, house_approvals_private_yoy 0.043, dwelling_commencements 0.043, job_vacancies 0.042, nab_business_conditions_h3 0.04, goods_imports 0.032, credit_growth 0.023, bill_cash_spread 0.015, westpac_consumer_sentiment_h3 0.014, credit_growth_yoy 0.011, yield_slope 0.01, household_spending 0.005
 
 ===== PREV / TREND_ONLY: previous quarter (as-of 62 days after quarter end, the day before the GDP release)  (107 scored quarters)
   all scored quarters: n 107, RMSE 1.02; vs long-run mean 1.04 (ratio 0.99, DM p 0.638); vs 12-quarter rolling mean 1.02 (ratio 1.00, DM p 0.876); corr 0.05, bias +0.05
@@ -281,27 +281,27 @@ Methods: COMBO = one-variable bridge regressions combined by inverse error; FACT
   average weight: nab_business_conditions_h3 1.0
 
 ===== PREV / COMPONENTS: previous quarter (as-of 62 days after quarter end, the day before the GDP release)  (107 scored quarters)
-  all scored quarters: n 107, RMSE 0.98; vs long-run mean 1.04 (ratio 0.95, DM p 0.203); vs 12-quarter rolling mean 1.02 (ratio 0.96, DM p 0.070); corr 0.27, bias +0.02
-  excluding 2020Q1-2021Q4 (pandemic): n 99, RMSE 0.43; vs long-run mean 0.46 (ratio 0.93, DM p 0.188); vs 12-quarter rolling mean 0.43 (ratio 0.98, DM p 0.579); corr 0.15, bias +0.02
-  2012Q3 onward (household-spending era): n 57, RMSE 1.25; vs long-run mean 1.34 (ratio 0.94, DM p 0.166); vs 12-quarter rolling mean 1.31 (ratio 0.96, DM p 0.082); corr 0.47, bias +0.01
+  all scored quarters: n 107, RMSE 0.98; vs long-run mean 1.04 (ratio 0.95, DM p 0.219); vs 12-quarter rolling mean 1.02 (ratio 0.96, DM p 0.080); corr 0.26, bias +0.02
+  excluding 2020Q1-2021Q4 (pandemic): n 99, RMSE 0.43; vs long-run mean 0.46 (ratio 0.93, DM p 0.203); vs 12-quarter rolling mean 0.43 (ratio 0.98, DM p 0.620); corr 0.15, bias +0.03
+  2012Q3 onward (household-spending era): n 57, RMSE 1.26; vs long-run mean 1.34 (ratio 0.94, DM p 0.184); vs 12-quarter rolling mean 1.31 (ratio 0.96, DM p 0.099); corr 0.41, bias +0.02
   YEAR-ON-YEAR, all: n 107, RMSE 0.99 vs carrying the last published YoY forward 1.48; R2 0.64; bias +0.03
   YEAR-ON-YEAR, ex-pandemic: n 96, RMSE 0.44 vs carrying the last published YoY forward 0.71; R2 0.78; bias +0.03
-  average weight: dwelling investment 0.232, change in inventories 0.077, other private investment 0.068, imports 0.052, household consumption 0.0, exports 0.0
+  average weight: dwelling investment 0.241, other private investment 0.117, change in inventories 0.09, imports 0.063, exports 0.051, household consumption 0.0
 
 ===== NOW / COMPONENTS: current quarter (about 75 days in)  (107 scored quarters)
-  all scored quarters: n 107, RMSE 1.02; vs long-run mean 1.04 (ratio 0.99, DM p 0.666); vs 12-quarter rolling mean 1.02 (ratio 1.00, DM p 0.867); corr 0.05, bias +0.04
-  excluding 2020Q1-2021Q4 (pandemic): n 99, RMSE 0.45; vs long-run mean 0.46 (ratio 0.99, DM p 0.875); vs 12-quarter rolling mean 0.43 (ratio 1.05, DM p 0.118); corr -0.01, bias +0.04
-  2012Q3 onward (household-spending era): n 57, RMSE 1.30; vs long-run mean 1.34 (ratio 0.97, DM p 0.394); vs 12-quarter rolling mean 1.31 (ratio 0.99, DM p 0.445); corr 0.12, bias +0.07
+  all scored quarters: n 107, RMSE 1.02; vs long-run mean 1.04 (ratio 0.99, DM p 0.659); vs 12-quarter rolling mean 1.02 (ratio 1.00, DM p 0.933); corr 0.04, bias +0.03
+  excluding 2020Q1-2021Q4 (pandemic): n 99, RMSE 0.45; vs long-run mean 0.46 (ratio 0.98, DM p 0.705); vs 12-quarter rolling mean 0.43 (ratio 1.03, DM p 0.247); corr 0.01, bias +0.03
+  2012Q3 onward (household-spending era): n 57, RMSE 1.31; vs long-run mean 1.34 (ratio 0.97, DM p 0.397); vs 12-quarter rolling mean 1.31 (ratio 0.99, DM p 0.499); corr 0.08, bias +0.06
   YEAR-ON-YEAR, all: n 107, RMSE 1.03 vs carrying the last published YoY forward 1.48; R2 0.61; bias +0.04
-  YEAR-ON-YEAR, ex-pandemic: n 96, RMSE 0.47 vs carrying the last published YoY forward 0.71; R2 0.75; bias +0.04
-  average weight: imports 0.321, other private investment 0.079, household consumption 0.001, exports 0.0
+  YEAR-ON-YEAR, ex-pandemic: n 96, RMSE 0.46 vs carrying the last published YoY forward 0.71; R2 0.76; bias +0.04
+  average weight: imports 0.263, dwelling investment 0.214, other private investment 0.082, household consumption 0.004, exports 0.0
 
 ===== NEXT / COMPONENTS: next quarter (about 75 days into the quarter before)  (107 scored quarters)
-  all scored quarters: n 107, RMSE 1.03; vs long-run mean 1.04 (ratio 0.99, DM p 0.798); vs 12-quarter rolling mean 1.03 (ratio 1.00, DM p 0.177); corr 0.00, bias +0.04
-  excluding 2020Q1-2021Q4 (pandemic): n 99, RMSE 0.44; vs long-run mean 0.46 (ratio 0.97, DM p 0.531); vs 12-quarter rolling mean 0.43 (ratio 1.02, DM p 0.019); corr 0.02, bias +0.04
-  2012Q3 onward (household-spending era): n 57, RMSE 1.31; vs long-run mean 1.34 (ratio 0.98, DM p 0.472); vs 12-quarter rolling mean 1.31 (ratio 1.00, DM p 0.806); corr -0.01, bias +0.03
+  all scored quarters: n 107, RMSE 1.03; vs long-run mean 1.04 (ratio 0.99, DM p 0.754); vs 12-quarter rolling mean 1.03 (ratio 1.00, DM p 0.281); corr 0.01, bias +0.04
+  excluding 2020Q1-2021Q4 (pandemic): n 99, RMSE 0.44; vs long-run mean 0.46 (ratio 0.97, DM p 0.485); vs 12-quarter rolling mean 0.43 (ratio 1.02, DM p 0.064); corr 0.03, bias +0.04
+  2012Q3 onward (household-spending era): n 57, RMSE 1.31; vs long-run mean 1.34 (ratio 0.98, DM p 0.453); vs 12-quarter rolling mean 1.31 (ratio 1.00, DM p 0.946); corr 0.00, bias +0.03
   YEAR-ON-YEAR, all: n 106, RMSE 1.43 vs carrying the last published YoY forward 1.97; R2 0.25; bias +0.08
-  YEAR-ON-YEAR, ex-pandemic: n 95, RMSE 0.71 vs carrying the last published YoY forward 1.02; R2 0.43; bias +0.09
+  YEAR-ON-YEAR, ex-pandemic: n 95, RMSE 0.70 vs carrying the last published YoY forward 1.02; R2 0.44; bias +0.09
 
 
 ===== COMPONENT MODEL DETAIL (pandemic quarters excluded): accuracy of each component's own estimate against its ABS contribution
@@ -310,23 +310,23 @@ Methods: COMBO = one-variable bridge regressions combined by inverse error; FACT
   how past news translated into GDP (components offset each other, so a component can be right on its own yet matter little for GDP).
   PREV  (implied components minus aggregate, largest gap: 0.008)
     household consumption      n  99  sd 0.32  RMSE bridge 0.36  implied 0.31  used 0.36  hard-data share 100%  pass-through to GDP now: 0.00
-    dwelling investment        n  99  sd 0.25  RMSE bridge 0.23  implied 0.25  used 0.23  hard-data share 79%  pass-through to GDP now: 0.19
-    other private investment   n  99  sd 0.56  RMSE bridge 0.49  implied 0.55  used 0.48  hard-data share 98%  pass-through to GDP now: 0.05
+    dwelling investment        n  99  sd 0.25  RMSE bridge 0.22  implied 0.25  used 0.22  hard-data share 87%  pass-through to GDP now: 0.19
+    other private investment   n  99  sd 0.56  RMSE bridge 0.49  implied 0.55  used 0.48  hard-data share 98%  pass-through to GDP now: 0.10
     public investment          n  99  sd 0.42  RMSE bridge 0.44  implied 0.42  used 0.42  hard-data share 0%  pass-through to GDP now: 0.00
     government consumption     n  99  sd 0.16  RMSE bridge 0.17  implied 0.16  used 0.16  hard-data share 0%  pass-through to GDP now: 0.00
-    change in inventories      n  99  sd 0.57  RMSE bridge 0.32  implied 0.57  used 0.32  hard-data share 100%  pass-through to GDP now: 0.07
-    exports                    n  99  sd 0.40  RMSE bridge 0.44  implied 0.41  used 0.43  hard-data share 84%  pass-through to GDP now: 0.00
+    change in inventories      n  99  sd 0.57  RMSE bridge 0.32  implied 0.57  used 0.32  hard-data share 100%  pass-through to GDP now: 0.08
+    exports                    n  99  sd 0.40  RMSE bridge 0.34  implied 0.40  used 0.34  hard-data share 94%  pass-through to GDP now: 0.06
     imports                    n  99  sd 0.63  RMSE bridge 0.53  implied 0.62  used 0.53  hard-data share 100%  pass-through to GDP now: 0.00
     statistical discrepancy    n  99  sd 0.43  RMSE bridge 0.44  implied 0.43  used 0.43  hard-data share 0%  pass-through to GDP now: 0.00
   NOW  (implied components minus aggregate, largest gap: 0.008)
     household consumption      n  99  sd 0.32  RMSE bridge 0.37  implied 0.31  used 0.36  hard-data share 99%  pass-through to GDP now: 0.00
-    dwelling investment        n  99  sd 0.25  RMSE bridge 0.28  implied 0.25  used 0.25  hard-data share 0%  pass-through to GDP now: 0.00
+    dwelling investment        n  99  sd 0.25  RMSE bridge 0.25  implied 0.25  used 0.25  hard-data share 88%  pass-through to GDP now: 0.23
     other private investment   n  99  sd 0.56  RMSE bridge 0.58  implied 0.56  used 0.58  hard-data share 88%  pass-through to GDP now: 0.06
     public investment          n  99  sd 0.42  RMSE bridge 0.44  implied 0.43  used 0.43  hard-data share 0%  pass-through to GDP now: 0.00
     government consumption     n  99  sd 0.16  RMSE bridge 0.17  implied 0.16  used 0.16  hard-data share 0%  pass-through to GDP now: 0.00
     change in inventories      n  99  sd 0.57  RMSE bridge 0.55  implied 0.57  used 0.57  hard-data share 0%  pass-through to GDP now: 0.00
-    exports                    n  99  sd 0.40  RMSE bridge 0.45  implied 0.41  used 0.45  hard-data share 92%  pass-through to GDP now: 0.00
-    imports                    n  99  sd 0.63  RMSE bridge 0.70  implied 0.63  used 0.70  hard-data share 96%  pass-through to GDP now: 0.09
+    exports                    n  99  sd 0.40  RMSE bridge 0.44  implied 0.41  used 0.44  hard-data share 100%  pass-through to GDP now: 0.00
+    imports                    n  99  sd 0.63  RMSE bridge 0.70  implied 0.62  used 0.70  hard-data share 96%  pass-through to GDP now: 0.06
     statistical discrepancy    n  99  sd 0.43  RMSE bridge 0.44  implied 0.43  used 0.43  hard-data share 0%  pass-through to GDP now: 0.00
   NEXT  (implied components minus aggregate, largest gap: 0.008)
     household consumption      n  99  sd 0.32  RMSE bridge 0.38  implied 0.32  used 0.32  hard-data share 0%  pass-through to GDP now: 0.00
@@ -335,56 +335,56 @@ Methods: COMBO = one-variable bridge regressions combined by inverse error; FACT
     public investment          n  99  sd 0.42  RMSE bridge 0.43  implied 0.43  used 0.43  hard-data share 0%  pass-through to GDP now: 0.00
     government consumption     n  99  sd 0.16  RMSE bridge 0.17  implied 0.16  used 0.16  hard-data share 0%  pass-through to GDP now: 0.00
     change in inventories      n  99  sd 0.57  RMSE bridge 0.59  implied 0.57  used 0.57  hard-data share 0%  pass-through to GDP now: 0.00
-    exports                    n  99  sd 0.40  RMSE bridge 0.45  implied 0.40  used 0.40  hard-data share 0%  pass-through to GDP now: 0.00
+    exports                    n  99  sd 0.40  RMSE bridge 0.44  implied 0.40  used 0.40  hard-data share 0%  pass-through to GDP now: 0.00
     imports                    n  99  sd 0.63  RMSE bridge 0.74  implied 0.63  used 0.63  hard-data share 0%  pass-through to GDP now: 0.00
     statistical discrepancy    n  99  sd 0.43  RMSE bridge 0.43  implied 0.43  used 0.43  hard-data share 0%  pass-through to GDP now: 0.00
 
 ===== ACCURACY BY DATE: error against days relative to the end of the target quarter (pandemic quarters excluded)
   combo_trend  (negative = before the quarter ends; GDP is published about 63 days after)
     days  quarters  RMSE  rolling-mean RMSE  ratio  corr
-     -105       99  0.48  0.43              1.10   0.08
-      -75       99  0.48  0.43              1.09   0.07
-      -45       99  0.47  0.43              1.09   0.08
-      -15       99  0.46  0.43              1.06   0.13
-        0       99  0.46  0.43              1.06   0.14
-       15       99  0.46  0.43              1.06   0.15
-       30       99  0.46  0.43              1.06   0.15
-       45       99  0.46  0.43              1.06   0.15
-       55       99  0.46  0.43              1.06   0.15
-       59       99  0.46  0.43              1.05   0.16
-       62       99  0.46  0.43              1.06   0.16
+     -105       99  0.47  0.43              1.09   0.07
+      -75       99  0.47  0.43              1.09   0.07
+      -45       99  0.47  0.43              1.08   0.08
+      -15       99  0.46  0.43              1.05   0.16
+        0       99  0.45  0.43              1.05   0.16
+       15       99  0.45  0.43              1.05   0.16
+       30       99  0.46  0.43              1.05   0.16
+       45       99  0.45  0.43              1.05   0.16
+       55       99  0.45  0.43              1.05   0.17
+       59       99  0.45  0.43              1.05   0.17
+       62       99  0.45  0.43              1.05   0.17
   pls_trend  (negative = before the quarter ends; GDP is published about 63 days after)
     days  quarters  RMSE  rolling-mean RMSE  ratio  corr
-     -105       99  0.52  0.43              1.21   -0.06
-      -75       99  0.53  0.43              1.23   -0.05
-      -45       99  0.48  0.43              1.12   0.14
-      -15       99  0.49  0.43              1.12   0.18
-        0       99  0.48  0.43              1.12   0.20
-       15       99  0.47  0.43              1.09   0.23
-       30       99  0.47  0.43              1.09   0.24
-       45       99  0.49  0.43              1.12   0.24
-       55       99  0.50  0.43              1.15   0.23
-       59       99  0.49  0.43              1.14   0.27
-       62       99  0.49  0.43              1.12   0.27
+     -105       99  0.55  0.43              1.27   -0.07
+      -75       99  0.55  0.43              1.27   -0.08
+      -45       99  0.48  0.43              1.11   0.14
+      -15       99  0.48  0.43              1.10   0.19
+        0       99  0.49  0.43              1.13   0.19
+       15       99  0.48  0.43              1.11   0.22
+       30       99  0.49  0.43              1.13   0.21
+       45       99  0.50  0.43              1.15   0.24
+       55       99  0.51  0.43              1.18   0.23
+       59       99  0.50  0.43              1.16   0.26
+       62       99  0.50  0.43              1.14   0.26
 
 ===== LIVE ESTIMATES (q/q %, 80% range from recent out-of-sample errors with pandemic quarters excluded; YoY compounds the published quarters)
-  legacy_combo_anchored now: 2026Q4  0.35% q/q  YoY 1.46%  (q/q range -0.08 to 0.83, from 32 errors; as-of -29 days vs quarter end; anchor 0.44)
-  legacy_combo_anchored next: 2027Q1  0.43% q/q  YoY 1.60%  (q/q range -0.10 to 0.86, from 32 errors; as-of -119 days vs quarter end; anchor 0.44)
-  combo_anchored_ex now: 2026Q4  0.42% q/q  YoY 1.52%  (q/q range 0.05 to 0.86, from 32 errors; as-of -29 days vs quarter end; anchor 0.44)
-  combo_anchored_ex next: 2027Q1  0.41% q/q  YoY 1.63%  (q/q range 0.04 to 0.84, from 32 errors; as-of -119 days vs quarter end; anchor 0.44)
-  combo_trend now: 2026Q4  0.41% q/q  YoY 1.52%  (q/q range 0.19 to 0.81, from 32 errors; as-of -29 days vs quarter end)
-  combo_trend next: 2027Q1  0.38% q/q  YoY 1.60%  (q/q range 0.11 to 0.87, from 32 errors; as-of -119 days vs quarter end)
-  factor_trend now: 2026Q4  0.42% q/q  YoY 1.53%  (q/q range -0.04 to 0.77, from 32 errors; as-of -29 days vs quarter end)
-  factor_trend next: 2027Q1  0.45% q/q  YoY 1.68%  (q/q range 0.00 to 0.74, from 32 errors; as-of -119 days vs quarter end)
-  pls_trend now: 2026Q4  0.52% q/q  YoY 1.63%  (q/q range 0.15 to 0.95, from 32 errors; as-of -29 days vs quarter end)
-  pls_trend next: 2027Q1  0.19% q/q  YoY 1.52%  (q/q range -0.15 to 0.57, from 32 errors; as-of -119 days vs quarter end)
-  ridge_cv_trend now: 2026Q4  0.54% q/q  YoY 1.64%  (q/q range 0.23 to 0.93, from 32 errors; as-of -29 days vs quarter end)
-  ridge_cv_trend next: 2027Q1  0.44% q/q  YoY 1.78%  (q/q range 0.09 to 0.82, from 32 errors; as-of -119 days vs quarter end)
+  legacy_combo_anchored now: 2026Q4  0.36% q/q  YoY 1.47%  (q/q range -0.07 to 0.82, from 32 errors; as-of -29 days vs quarter end; anchor 0.44)
+  legacy_combo_anchored next: 2027Q1  0.43% q/q  YoY 1.61%  (q/q range -0.08 to 0.87, from 32 errors; as-of -119 days vs quarter end; anchor 0.44)
+  combo_anchored_ex now: 2026Q4  0.41% q/q  YoY 1.52%  (q/q range 0.06 to 0.86, from 32 errors; as-of -29 days vs quarter end; anchor 0.44)
+  combo_anchored_ex next: 2027Q1  0.41% q/q  YoY 1.64%  (q/q range 0.04 to 0.85, from 32 errors; as-of -119 days vs quarter end; anchor 0.44)
+  combo_trend now: 2026Q4  0.39% q/q  YoY 1.50%  (q/q range 0.16 to 0.80, from 32 errors; as-of -29 days vs quarter end)
+  combo_trend next: 2027Q1  0.38% q/q  YoY 1.58%  (q/q range 0.11 to 0.88, from 32 errors; as-of -119 days vs quarter end)
+  factor_trend now: 2026Q4  0.47% q/q  YoY 1.58%  (q/q range 0.11 to 1.04, from 32 errors; as-of -29 days vs quarter end)
+  factor_trend next: 2027Q1  0.44% q/q  YoY 1.72%  (q/q range -0.16 to 0.86, from 32 errors; as-of -119 days vs quarter end)
+  pls_trend now: 2026Q4  0.48% q/q  YoY 1.59%  (q/q range 0.09 to 0.89, from 32 errors; as-of -29 days vs quarter end)
+  pls_trend next: 2027Q1  0.19% q/q  YoY 1.48%  (q/q range -0.20 to 0.51, from 32 errors; as-of -119 days vs quarter end)
+  ridge_cv_trend now: 2026Q4  0.49% q/q  YoY 1.60%  (q/q range 0.18 to 0.89, from 32 errors; as-of -29 days vs quarter end)
+  ridge_cv_trend next: 2027Q1  0.41% q/q  YoY 1.71%  (q/q range 0.07 to 0.81, from 32 errors; as-of -119 days vs quarter end)
   trend_only now: 2026Q4  0.45% q/q  YoY 1.56%  (q/q range 0.13 to 0.85, from 32 errors; as-of -29 days vs quarter end)
   trend_only next: 2027Q1  0.45% q/q  YoY 1.71%  (q/q range 0.14 to 0.88, from 32 errors; as-of -119 days vs quarter end)
   anchor_only now: 2026Q4  0.44% q/q  YoY 1.55%  (q/q range 0.07 to 0.86, from 32 errors; as-of -29 days vs quarter end; anchor 0.44)
   anchor_only next: 2027Q1  0.44% q/q  YoY 1.69%  (q/q range 0.08 to 0.85, from 32 errors; as-of -119 days vs quarter end; anchor 0.44)
   nab_only now: 2026Q4  0.40% q/q  YoY 1.51%  (q/q range 0.00 to 0.73, from 32 errors; as-of -29 days vs quarter end)
   nab_only next: 2027Q1  0.41% q/q  YoY 1.62%  (q/q range 0.07 to 0.81, from 32 errors; as-of -119 days vs quarter end)
-  components now: 2026Q4  0.42% q/q  YoY 1.53%  (q/q range 0.01 to 0.82, from 32 errors; as-of -29 days vs quarter end)
-  components next: 2027Q1  0.41% q/q  YoY 1.64%  (q/q range 0.04 to 0.84, from 32 errors; as-of -119 days vs quarter end)
+  components now: 2026Q4  0.44% q/q  YoY 1.55%  (q/q range 0.04 to 0.82, from 32 errors; as-of -29 days vs quarter end)
+  components next: 2027Q1  0.41% q/q  YoY 1.66%  (q/q range 0.04 to 0.85, from 32 errors; as-of -119 days vs quarter end)
