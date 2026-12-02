@@ -67,3 +67,9 @@ def test_build_records_a_daily_vintage_that_last_preprint_can_read(blob, tmp_pat
     (tmp_path / "2020-01-20.json").write_text(json.dumps(out["vintage"], default=float))
     x = G.last_preprint(gp, out["horizons"]["prev"]["model"], [tmp_path])
     assert x["quarter"] == "2019Q4" and x["estimate"] == out["horizons"]["prev"]["point"]
+
+def test_ranges_widen_earlier_in_the_quarter():
+    blob = {"profile": {"m": [[-105, 0.6], [-15, 0.5], [30, 0.45], [62, 0.4]]}}
+    assert G.info_scale(blob, 62, "prev") == pytest.approx(1.0)
+    assert G.info_scale(blob, 10, "prev") == pytest.approx(0.45 / 0.4)
+    assert G.info_scale({}, 10, "prev") == 1.0

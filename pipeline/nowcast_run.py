@@ -103,6 +103,7 @@ def backtest_blob(res, g):
             x, y = a.loc[common, "model"], a.loc[common, "actual"]
             out["scores"][v][h] = dict(n=int(len(common)), rmse=r1, rmse_trend=r0, ratio=r1 / r0 if r0 else None, dm_p=None if p != p else float(p),
                                        corr=float(np.corrcoef(x, y)[0, 1]) if x.std() > 0 else None)
+    out["profile"] = {v: [[int(o), float(r["rmse"])] for o, r in df.iterrows()] for v, df in res.get("profile", {}).items() if len(df)}
     return out
 
 def run_models(g, panel, specs, today, start=START, loo=("household_spending", "surveys"), profile_offsets=PROFILE_OFFSETS, variants=None):

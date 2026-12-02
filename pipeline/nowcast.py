@@ -291,15 +291,18 @@ def backtest(g, panel, specs, horizon, start=None, min_train=40, anchor=None, me
     return pd.DataFrame(rows, columns=["q", "actual", "model", "bench", "bench_roll", "n_ind", "weights"]).set_index("q")
 
 def live_nowcast(g, panel, specs, target, today, back=0, min_train=40, anchor=None, method="combo",
-                 exclude=None, trend=None, train_window=None, winsor=None, only=None):
-    """Forecast of a not-yet-published quarter using exactly what has been published as of `today`."""
+                 exclude=None, trend=None, train_window=None, winsor=None, only=None, ragged=True):
+    """Forecast of a not-yet-published quarter using exactly what has been published as of `today`.
+    ragged=True (the default for live use): features come from what the data actually contain today (see quarter_features_live),
+    so no release-date assumption is involved. ragged=False reproduces the backtest's calendar-based information set."""
     off = (pd.Timestamp(today) - _end(target)).days
-    X = quarter_features(panel, specs, (off, back))
+    X = quarter_features_live(panel, specs, target, back) if ragged else quarter_features(panel, specs, (off, back))
     if only:
         X = X[[c for c in only if c in X.columns]]
     min_obs = {k: v["min_quarters"] for k, v in specs.items() if "min_quarters" in v}
     min_oos = {k: v["min_oos"] for k, v in specs.items() if "min_oos" in v}
-    A = anchor_series(g, gdp_age(off, target), anchor, exclude) if anchor else None
+    age = (target.ordinal - g.index[-1].ordinal) if ragged else gdp_age(off, target)    # live: quarters since the last GDP actually published
+    A = anchor_series(g, age, anchor, exclude) if anchor else None
     groups = {k: v["group"] for k, v in specs.items() if "group" in v}
     r = nowcast_one(g, X, target, min_train, min_obs, min_oos, A, method, groups, exclude, trend, None, train_window, winsor)
     return None if r is None else {"point": float(r[0]), "weights": r[1], "off": off, "back": back,
@@ -370,6 +373,43 @@ def yoy_table(g, bt, bt_now=None, age=1):
             continue
         rows.append((t, act, compound(vals + [bt.at[t, "model"]]), pers))
     return pd.DataFrame(rows, columns=["q", "actual", "model", "bench"]).set_index("q")
+
+def _present(s, q, freq):
+    """Periods of quarter q actually present in series s (the data as fetched today, so 'present' means 'published')."""
+    if freq == "Q":
+        return [q] if q in s.index else []
+    return [m for m in pd.period_range(q.asfreq("M", "start"), periods=3, freq="M") if m in s.index]
+
+def quarter_features_live(panel, specs, target, back=0, max_shift=8):
+    """Live feature table built from the RAGGED EDGE of the data itself, not from assumed release dates.
+    For each indicator, look at what has actually been published for the target's reference quarter (target - back):
+    if, say, two of its three months are out, the feature for the target is the average of those two months, and every
+    historical training row is built the same way (the first two months of its own reference quarter). If nothing has been
+    published for that quarter yet, step back a quarter at a time until something has. So the live estimate uses
+    everything released up to today and the model is estimated on exactly the same information pattern, whatever the
+    release calendar did this quarter. Daily refreshes therefore pick up each release the day it lands."""
+    cols = {}
+    for name, s in panel.items():
+        freq = specs[name]["freq"]
+        ref = target - back
+        for shift in range(max_shift):
+            got = _present(s, ref - shift, freq)
+            if got: break
+        else:
+            continue
+        n = len(got)
+        vals = {}
+        first = s.index[0].asfreq("Q")
+        for t in pd.period_range(first, target, freq="Q"):
+            r = t - back - shift
+            if freq == "Q":
+                if r in s.index: vals[t] = float(s[r])
+            else:
+                ms = list(pd.period_range(r.asfreq("M", "start"), periods=3, freq="M"))[:n]
+                if t == target: ms = got                      # the live row: exactly what is out today
+                if all(m in s.index for m in ms): vals[t] = float(np.mean([s[m] for m in ms]))
+        cols[name] = pd.Series(vals, dtype=float)
+    return pd.DataFrame(cols)
 
 def profile(g, panel, specs, offsets, start=None, anchor=12, method="combo", exclude=None, fit_exclude=None, **kw):
     """Forecast accuracy against days relative to the end of the target quarter: how error shrinks as data arrive.

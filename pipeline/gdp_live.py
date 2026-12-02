@@ -5,7 +5,8 @@ Each day this module:
   1. picks the HEADLINE model per horizon by a fixed rule: the lowest out-of-sample RMSE, pandemic quarters excluded, among the
      candidate models (benchmarks excluded) in the latest backtest. The choice and its score against the trend benchmark are published,
      including whether the difference is statistically meaningful (Diebold-Mariano p < 0.10);
-  2. runs that model live for the calendar's previous (if unpublished), current and next quarters, using only data published by today;
+  2. runs that model live for the calendar's previous (if unpublished), current and next quarters, on the data's actual ragged edge:
+     every release published by today is used the day it lands, with no release-date assumption (nowcast.quarter_features_live);
   3. runs the trend benchmark alongside, so the reader can always see how far the model leans away from trend;
   4. attaches an 80% range from the model's own recent backtest errors;
   5. once the ABS has published a quarter, shows the print next to the last estimate made before it (from the vintage archive).
@@ -58,6 +59,15 @@ def last_preprint(g, model, vint=VINTAGES, release_lag=nowcast.GDP_LAG):
     return {"quarter": str(q), "published": round(float(g[q]), 2), "estimate": round(best[1], 2), "error": round(best[1] - float(g[q]), 2),
             "vintage": best[0], "model": best[2]}
 
+def info_scale(blob, off, h):
+    """How much wider (or narrower) the error is at today's distance from the quarter end than at the horizon's backtest date,
+    read off the accuracy-by-date profile (error against days relative to quarter end). 1.0 when no profile is available."""
+    prof = next((p for p in blob.get("profile", {}).values() if p), None)
+    if not prof: return 1.0
+    at = lambda d: min(prof, key=lambda r: abs(r[0] - d))[1]
+    base = at(nowcast.ASOF[h])
+    return float(at(off) / base) if base else 1.0
+
 def run_live(g, panel, specs, today, model, h, t, back):
     r = nowcast.live_nowcast(g, panel, specs, t, today, back=back, **R.VARIANTS[model])
     return None if r is None else r
@@ -77,7 +87,7 @@ def build(g, panel, specs, today, blob=None, vint=VINTAGES):
         r = run_live(g, panel, specs, today, v, h, t, back)
         tr = run_live(g, panel, specs, today, "trend_only", h, t, back)
         if r is None: continue
-        e = errors(blob, v, h)
+        e = errors(blob, v, h) * info_scale(blob, r["off"], h)     # errors from the backtest, rescaled to today's point in the quarter
         lo, hi = (float(r["point"] + e.quantile(0.1)), float(r["point"] + e.quantile(0.9))) if len(e) >= 12 else (None, None)
         beats = sc["ratio"] is not None and sc["ratio"] < 1 and sc["dm_p"] is not None and sc["dm_p"] < SIG
         out["horizons"][h] = {"target": str(t), "model": v, "point": round(r["point"], 2), "lo80": None if lo is None else round(lo, 2),

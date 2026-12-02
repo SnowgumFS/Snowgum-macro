@@ -92,22 +92,23 @@ def test_weights_are_returned_and_sum_to_one():
 def test_live_nowcast_matches_named_horizon_when_the_dates_coincide():
     g, panel, specs = make(); t = g.index[100]
     today = n._end(t) + pd.Timedelta(days=n.ASOF["prev"])     # exactly the 'prev' as-of date
-    live = n.live_nowcast(g, panel, specs, t, today)
+    live = n.live_nowcast(g, panel, specs, t, today, ragged=False)
     X = n.quarter_features(panel, specs, "prev")
     assert live["point"] == pytest.approx(n.nowcast_one(g, X, t)[0])
 
 def test_live_nowcast_for_an_unpublished_quarter_uses_only_data_published_by_today():
+    # Calendar mode (the backtest's information set): the panel deliberately holds data beyond 'today', and the lag rule must hide it.
     g, panel, specs = make(quarters=122)                      # indicators run to Jun 2020; GDP published to 2019Q4
     gp = g.iloc[:120]; t = g.index[120]                        # target 2020Q1
     today = n._end(gp.index[-1]) + pd.Timedelta(days=65)       # 5 Mar 2020: January is out (31 Jan + 30d lag), March is not
-    a = n.live_nowcast(gp, panel, specs, t, today)
+    a = n.live_nowcast(gp, panel, specs, t, today, ragged=False)
     panel2 = {k: v.copy() for k, v in panel.items()}
     for v in panel2.values(): v.loc[v.index >= pd.Period("2020-03", "M")] = 999.0
-    b = n.live_nowcast(gp, panel2, specs, t, today)
+    b = n.live_nowcast(gp, panel2, specs, t, today, ragged=False)
     assert a is not None and a["point"] == pytest.approx(b["point"])
     panel3 = {k: v.copy() for k, v in panel.items()}
     for v in panel3.values(): v.loc[v.index == pd.Period("2020-01", "M")] = 999.0     # January IS published by today, so it must matter
-    c = n.live_nowcast(gp, panel3, specs, t, today)
+    c = n.live_nowcast(gp, panel3, specs, t, today, ragged=False)
     assert c["point"] != pytest.approx(a["point"])
 
 
@@ -263,3 +264,24 @@ def test_with_no_informative_input_the_skill_blend_falls_back_to_the_baseline():
     bt = n.backtest(g, panel, specs, "prev", start=pd.Period("2010Q1", "Q"), method="combo_skill", trend={"window": 60})
     base = n.backtest(g, panel, specs, "prev", start=pd.Period("2010Q1", "Q"), method="baseline", trend={"window": 60})
     assert float(np.sqrt(((bt["actual"] - bt["model"]) ** 2).mean())) <= 1.1 * float(np.sqrt(((base["actual"] - base["model"]) ** 2).mean()))
+
+
+def test_live_features_follow_the_data_not_the_assumed_calendar():
+    """Ragged edge: the live row uses the months actually published; training rows use the same months of their own quarter."""
+    months = pd.period_range("2000-01", "2010-08", freq="M")            # data end in August: two months of 2010Q3 are out
+    s = pd.Series(np.arange(len(months), dtype=float), index=months)
+    q = pd.Series(np.arange(42, dtype=float), index=pd.period_range("2000Q1", periods=42, freq="Q"))   # quarterly, through 2010Q2
+    X = n.quarter_features_live({"m": s, "q": q}, {"m": {"freq": "M", "lag_days": 999}, "q": {"freq": "Q", "lag_days": 999}}, pd.Period("2010Q3", "Q"))
+    t = pd.Period("2010Q3", "Q")
+    assert X.at[t, "m"] == pytest.approx(s[[pd.Period("2010-07", "M"), pd.Period("2010-08", "M")]].mean())   # lag_days ignored
+    h = pd.Period("2005Q2", "Q")
+    assert X.at[h, "m"] == pytest.approx(s[[pd.Period("2005-04", "M"), pd.Period("2005-05", "M")]].mean())   # same two-month pattern
+    assert X.at[t, "q"] == q[pd.Period("2010Q2", "Q")] and X.at[h, "q"] == q[pd.Period("2005Q1", "Q")]        # stepped back one quarter
+
+def test_a_new_release_changes_the_live_estimate_the_day_it_lands():
+    g, panel, specs = make(quarters=122); gp = g.iloc[:119]; t = gp.index[-1] + 1
+    cut = {k: v[v.index <= t.asfreq("M", "start")] for k, v in panel.items()}      # only the first month of t is out
+    more = {k: v[v.index <= t.asfreq("M", "start") + 1] for k, v in panel.items()}  # a second month arrives
+    a = n.live_nowcast(gp, cut, specs, t, pd.Timestamp("2020-01-01"))["point"]
+    b = n.live_nowcast(gp, more, specs, t, pd.Timestamp("2020-01-01"))["point"]     # same day: only the data changed
+    assert a != b
