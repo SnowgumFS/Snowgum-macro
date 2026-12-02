@@ -87,16 +87,29 @@ def component_backtest(y, panel, specs, horizon, start=None, opts=OPTS):
     out.loc[m.index.intersection(out.index), ["model", "n_ind", "weights"]] = m.loc[m.index.intersection(out.index), ["model", "n_ind", "weights"]]
     return out
 
-SELECT_WINDOW, SELECT_MIN = 20, 8      # a component's bridge replaces its implied value only if it was more accurate over the last 20 scored quarters
+NEWS_RIDGE, NEWS_MIN, NEWS_MAX = 0.25, 20, 1.5  # ridge penalty (relative to the news variance, so unit-free), minimum past quarters, cap
+
+def news_coef(N, y, lam=NEWS_RIDGE, min_n=NEWS_MIN, cap=NEWS_MAX):
+    """Ridge regression (no intercept) of past GDP surprises on past component news, coefficients clipped to [0, cap].
+    Returns {} until there are min_n past quarters, in which case the model is the aggregate."""
+    ok = y.notna()
+    N, y = N[ok], y[ok]
+    cols = [c for c in N.columns if (N[c] != 0).sum() >= 8]
+    if len(y) < min_n or not cols: return {}
+    X = N[cols].values
+    XtX = X.T @ X
+    b = np.linalg.solve(XtX + lam * np.mean(np.diag(XtX)) * np.eye(len(cols)), X.T @ y.values)
+    return {c: float(np.clip(v, 0.0, cap)) for c, v in zip(cols, b)}
 
 def backtest(g, targets, panel, specs, horizon, start=None, opts=OPTS, agg=None):
     """Per-component pseudo-real-time backtests summed to GDP. Returns (GDP-level frame in the shape of nowcast.backtest, per-component
     frames). Every component trains only on quarters published at the as-of date (the same rule as the GDP models).
-    agg: the aggregate model's estimates for the same horizon (a Series by quarter). With it, each component has two candidate
-    estimates: its IMPLIED value (its usual share of the aggregate estimate, see `shares`) and its BRIDGE (its own hard indicators).
-    The bridge replaces the implied value for a quarter only when (a) the component's hard data for that quarter are out at this
-    horizon and (b) the bridge was more accurate than the implied value over the previous SELECT_WINDOW published quarters.
-    So hard data take over component by component, and only where they have earned it."""
+    agg: the aggregate model's estimates for the same horizon (a Series by quarter). Each component starts from its IMPLIED value
+    (its usual share of the aggregate, see `shares`); the implied values add back to the aggregate. When a component's hard data for
+    the quarter are out, its BRIDGE gives 'news' = bridge - implied, and the GDP estimate moves by b * news, where b is learned from
+    how past news actually translated into GDP (see news_coef). The first real backtest showed why: replacing components outright
+    made GDP worse (RMSE 0.75 vs 0.42) even though inventories, other private investment and dwellings were individually better,
+    because components offset each other (inventories against imports and the statistical discrepancy)."""
     comp = {}
     for label, (_, names) in SPEC.items():
         p, s = _sub(panel, specs, names)
@@ -116,27 +129,39 @@ def backtest(g, targets, panel, specs, horizon, start=None, opts=OPTS, agg=None)
             sh = shares(targets, g, [q for q in g.dropna().index if q <= t - k and not nowcast._in(q, ex)])
             for label in comp:
                 a, bb = sh[label]; comp[label].at[t, "implied"] = a + bb * float(agg[t])
-        for label, b in comp.items():
-            y = targets[label]
-            e_br = (y.reindex(b.index) - b["bridge"]) ** 2; e_im = (y.reindex(b.index) - b["implied"]) ** 2
-            for t in idx:
-                use = False
-                if hard[label] and _bridged(b.at[t, "weights"]):
-                    past = [q for q in idx if q <= t - k and not nowcast._in(q, ex)][-SELECT_WINDOW:]
-                    eb, ei = e_br.reindex(past).dropna(), e_im.reindex(past).dropna()
-                    common = eb.index.intersection(ei.index)
-                    use = len(common) >= SELECT_MIN and eb[common].mean() < ei[common].mean()
-                b.at[t, "model"] = b.at[t, "bridge"] if use else b.at[t, "implied"]
-                b.at[t, "source"] = "hard data" if use else "implied by aggregate"
+        # NEWS: what each component's hard data say beyond its implied value. GDP = aggregate + sum of b_k * news_k, with b estimated
+        # (ridge, pseudo-real time, pandemic out) by regressing past GDP surprises (actual - aggregate) on past news. This lets offsets
+        # between components (an inventory build met by imports, say) shrink a component's effect on GDP instead of passing it through.
+        N = pd.DataFrame({label: np.where([hard[label] and _bridged(w) for w in comp[label]["weights"].reindex(idx)],
+                                          comp[label]["bridge"].reindex(idx) - comp[label]["implied"].reindex(idx), 0.0)
+                          for label in comp if hard[label]}, index=idx).fillna(0.0)
+        surprise = g.reindex(idx) - agg.reindex(idx)
+        model = pd.Series(agg.reindex(idx).values, index=idx, dtype=float)
+        coef_path = {}
+        for t in idx:
+            past = [q for q in idx if q <= t - k and not nowcast._in(q, ex)]
+            b = news_coef(N.loc[past], surprise.loc[past]) if N.shape[1] else {}
+            coef_path[t] = b
+            eff = {c: b.get(c, 0.0) * float(N.at[t, c]) for c in N.columns}
+            model[t] = float(agg[t]) + sum(eff.values())
+            for label in comp:
+                comp[label].at[t, "effect"] = eff.get(label, 0.0)
+                comp[label].at[t, "source"] = "hard data" if label in N.columns and N.at[t, label] != 0 else "implied by aggregate"
+                comp[label].at[t, "model"] = comp[label].at[t, "implied"] + (N.at[t, label] if label in N.columns else 0.0)
+        gdp = pd.DataFrame({"actual": g.loc[idx].values, "model": model.values, "bench": np.nan, "bench_roll": np.nan,
+                            "n_ind": len(comp), "weights": [coef_path[t] for t in idx]}, index=pd.PeriodIndex(idx, freq="Q"))
+        gdp.index.name = "q"
+        return gdp, comp
     model = sum(comp[c].loc[idx, "model"].astype(float) for c in comp)
     gdp = pd.DataFrame({"actual": g.loc[idx].values, "model": model.values, "bench": np.nan, "bench_roll": np.nan,
                         "n_ind": len(comp), "weights": [{c: 1.0 for c in comp}] * len(idx)}, index=pd.PeriodIndex(idx, freq="Q"))
     gdp.index.name = "q"
     return gdp, comp
 
-def choices(comp, idx_last=None):
-    """The latest decision per component (what the live model should use when the component's hard data are out)."""
-    return {c: str(b["source"].dropna().iloc[-1]) if len(b["source"].dropna()) else "implied by aggregate" for c, b in comp.items()}
+def latest_coef(gdp):
+    """The pass-through coefficients the live model should use: the most recent ones from the backtest."""
+    w = [x for x in gdp["weights"] if isinstance(x, dict)]
+    return dict(w[-1]) if w else {}
 
 def diagnostics(g, targets, comp, gdp, exclude=OPTS["exclude"]):
     """Per-component accuracy, pandemic excluded: the bridge, the implied value and what was used. Also checks that the implied
@@ -151,22 +176,27 @@ def diagnostics(g, targets, comp, gdp, exclude=OPTS["exclude"]):
     imp = sum(comp[c]["implied"].reindex(q) for c in comp) if all("implied" in b for b in comp.values()) else None
     return rows, imp
 
-def live(g, targets, panel, specs, target, today, back=0, opts=OPTS, agg=None, choice=None):
-    """Live component estimates for one target quarter on today's ragged edge. Returns (GDP point, {component: point}, {component: source}).
-    agg: today's aggregate estimate for the target; components without hard data for the quarter take their implied value from it."""
-    parts, src = {}, {}
+def live(g, targets, panel, specs, target, today, back=0, opts=OPTS, agg=None, coef=None):
+    """Live estimate for one target quarter on today's ragged edge.
+    Returns (GDP point, {component: effect on GDP vs the aggregate, in points}, {component: source}).
+    Without an aggregate (agg None) falls back to the plain sum of component bridges / own trends."""
     sh = shares(targets, g, [q for q in g.dropna().index if not nowcast._in(q, opts.get("exclude"))]) if agg is not None else None
+    eff, src, parts = {}, {}, {}
     for label, (_, names) in SPEC.items():
         y = targets[label]
         p, s = _sub(panel, specs, names)
         r = nowcast.live_nowcast(y, p, s, target, today, back=back, **opts) if p else None
-        allowed = choice is None or choice.get(label) == "hard data"         # the backtest decides whether this component's bridge has earned it
-        if r is not None and allowed and _bridged(r["weights"]) and (agg is None or has_hard_data_live(p, s, names, target, back)):
-            parts[label], src[label] = float(r["point"]), "hard data"; continue
+        hard = r is not None and _bridged(r["weights"]) and has_hard_data_live(p, s, names, target, back)
         if agg is not None:
-            a, b = sh[label]; parts[label], src[label] = a + b * float(agg), "implied by aggregate"; continue
-        r = nowcast.live_nowcast(y, {}, {}, target, today, back=back, **BASE(opts))
-        if r is None:
-            return None, {}, {}
-        parts[label], src[label] = float(r["point"]), "own trend"
+            a, b = sh[label]; implied = a + b * float(agg)
+            news = (float(r["point"]) - implied) if hard else 0.0
+            eff[label] = (coef or {}).get(label, 0.0) * news
+            src[label] = "hard data" if hard else "implied by aggregate"
+            continue
+        if r is None or not _bridged(r["weights"]):
+            r = nowcast.live_nowcast(y, {}, {}, target, today, back=back, **BASE(opts))
+        if r is None: return None, {}, {}
+        parts[label], src[label] = float(r["point"]), "hard data" if hard else "own trend"
+    if agg is not None:
+        return float(agg) + float(sum(eff.values())), eff, src
     return float(sum(parts.values())), parts, src

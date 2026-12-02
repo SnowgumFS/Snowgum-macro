@@ -119,18 +119,18 @@ def _backtest(g, panel, specs, h, start, opt, targets, res):
     gap = None
     if imp is not None and agg is not None:
         d = (imp - agg[1]["model"].reindex(imp.index)).abs().dropna(); gap = float(d.max()) if len(d) else None
-    res.setdefault("components", {})[h] = {"choice": component_model.choices(comp), "diagnostics": rows, "implied_minus_aggregate_max": gap}
+    res.setdefault("components", {})[h] = {"coef": component_model.latest_coef(bt), "diagnostics": rows, "implied_minus_aggregate_max": gap}
     ref = res["horizons"].get("trend_only", {}).get(h)                 # GDP-level benchmarks, the same for every model
     if ref is not None:
         bt["bench"] = ref[1]["bench"].reindex(bt.index); bt["bench_roll"] = ref[1]["bench_roll"].reindex(bt.index)
     return bt.dropna(subset=["bench"])
 
-def _live(g, panel, specs, t, today, back, opt, targets, choice=None):
+def _live(g, panel, specs, t, today, back, opt, targets, coef=None):
     if not opt.get("components"):
         return nowcast.live_nowcast(g, panel, specs, t, today, back=back, **opt)
     from . import component_model
     a = nowcast.live_nowcast(g, panel, specs, t, today, back=back, **VARIANTS[component_model.AGG])
-    pt, parts, src = component_model.live(g, targets, panel, specs, t, today, back=back, agg=None if a is None else a["point"], choice=choice)
+    pt, parts, src = component_model.live(g, targets, panel, specs, t, today, back=back, agg=None if a is None else a["point"], coef=coef)
     return None if pt is None else {"point": pt, "weights": parts, "sources": src, "off": (pd.Timestamp(today) - nowcast._end(t)).days, "back": back, "anchor": None}
 
 def run_models(g, panel, specs, today, start=START, loo=("household_spending", "surveys"), profile_offsets=PROFILE_OFFSETS, variants=None, targets=None):
@@ -159,7 +159,7 @@ def run_models(g, panel, specs, today, start=START, loo=("household_spending", "
     for vname, opt in variants.items():
         res["live"][vname] = {}
         for h, (t, back) in tq.items():
-            r = _live(g, panel, specs, t, today, back, opt, targets, res.get("components", {}).get(h, {}).get("choice"))
+            r = _live(g, panel, specs, t, today, back, opt, targets, res.get("components", {}).get(h, {}).get("coef"))
             if r:
                 lo, hi, n = interval(res["horizons"][vname][h][1], r["point"])
                 res["live"][vname][h] = {"target": str(t), "point": round(r["point"], 3), "lo80": round(lo, 3), "hi80": round(hi, 3), "n_errors": n,
@@ -212,11 +212,12 @@ def component_text(res):
     if not C: return []
     L = ["", "===== COMPONENT MODEL DETAIL (pandemic quarters excluded): accuracy of each component's own estimate against its ABS contribution",
          "  bridge = the component's own hard-data bridge (or its own trend when the bridge shows no skill); implied = its usual share of the aggregate",
-         "  estimate; used = what the model used (bridge only when its hard data were out AND it beat the implied value over the previous 20 quarters)"]
+         "  estimate; used = implied plus the hard-data news when the data were out. GDP moves by pass-through x news, with pass-through learned from",
+         "  how past news translated into GDP (components offset each other, so a component can be right on its own yet matter little for GDP)."]
     for h, d in C.items():
         L.append(f"  {h.upper()}  (implied components minus aggregate, largest gap: {d['implied_minus_aggregate_max'] if d['implied_minus_aggregate_max'] is None else round(d['implied_minus_aggregate_max'], 3)})")
         for r in d["diagnostics"]:
-            L.append(f"    {r['component']:26s} n {r['n']:3d}  sd {r['sd']:.2f}  RMSE bridge {r['rmse_bridge']:.2f}  implied {r['rmse_implied']:.2f}  used {r['rmse_used']:.2f}  hard-data share {r['share_hard']:.0%}  latest choice: {d['choice'][r['component']]}")
+            L.append(f"    {r['component']:26s} n {r['n']:3d}  sd {r['sd']:.2f}  RMSE bridge {r['rmse_bridge']:.2f}  implied {r['rmse_implied']:.2f}  used {r['rmse_used']:.2f}  hard-data share {r['share_hard']:.0%}  pass-through to GDP now: {d['coef'].get(r['component'], 0.0):.2f}")
     return L
 
 def text(res, gdp_ident):

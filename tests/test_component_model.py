@@ -78,32 +78,35 @@ def test_without_hard_data_the_components_add_up_to_the_aggregate_estimate():
     bt, comp = M.backtest(g, targets, panel, specs, "next", start=pd.Period("2008Q1", "Q"), agg=agg)   # next quarter: no hard data for it
     assert np.allclose(bt["model"], 0.7) and all((c["source"] == "implied by aggregate").all() for c in comp.values())
 
-def test_a_bridge_that_is_worse_than_the_implied_value_is_not_used():
+def test_offsetting_components_get_small_pass_through():
+    """Inventories that are always offset by imports should barely move GDP, even if each is perfectly measured."""
     g, targets, panel, specs = synthetic()
-    rng = np.random.default_rng(5)
-    panel = dict(panel); panel["household_spending"] = pd.Series(rng.normal(0, 1, len(panel["household_spending"])), index=panel["household_spending"].index)
-    agg = g.copy()                                                         # a perfect aggregate: implied values are hard to beat
-    bt, comp = M.backtest(g, targets, panel, specs, "prev", start=pd.Period("2008Q1", "Q"), agg=agg)
-    assert (comp["household consumption"]["source"].loc[bt.index] == "implied by aggregate").mean() > 0.8
-    rows, imp = M.diagnostics(g, targets, comp, bt)
-    r = {x["component"]: x for x in rows}["household consumption"]
-    assert r["rmse_used"] <= r["rmse_bridge"] + 1e-9
+    targets = dict(targets)
+    inv = targets["change in inventories"]
+    targets["imports"] = -inv + 0.05 + (targets["imports"] - targets["imports"].mean()) * 0.01   # imports offset inventories one for one
+    g = sum(targets.values())
+    agg = g.rolling(4, min_periods=1).mean().shift(1).fillna(g.mean())
+    bt, comp = M.backtest(g, targets, {k: v for k, v in panel.items() if k == "inventories"}, {"inventories": specs["inventories"]},
+                          "prev", start=pd.Period("2008Q1", "Q"), agg=agg)
+    last = [w for w in bt["weights"] if w][-1]
+    assert last.get("change in inventories", 0.0) < 0.3                          # pass-through learned to be small
 
-def test_hard_data_replace_the_implied_values_one_component_at_a_time():
+def test_component_news_improves_gdp_when_components_do_not_offset():
     g, targets, panel, specs = synthetic()
-    agg = pd.Series(0.7, index=g.index)
+    agg = g.rolling(4, min_periods=1).mean().shift(1).fillna(g.mean())          # a weak aggregate: trailing mean
     bt, comp = M.backtest(g, targets, panel, specs, "prev", start=pd.Period("2008Q1", "Q"), agg=agg)
-    assert (comp["household consumption"]["source"].loc[bt.index] == "hard data").mean() > 0.8
-    assert (comp["government consumption"]["source"].loc[bt.index] == "implied by aggregate").all()
-    tr = n.backtest(g, {}, {}, "prev", start=pd.Period("2008Q1", "Q"), method="baseline", trend={"window": 60})
-    c = bt.index.intersection(tr.index)
-    assert np.sqrt(((bt.loc[c, "actual"] - bt.loc[c, "model"]) ** 2).mean()) < np.sqrt(((tr.loc[c, "actual"] - tr.loc[c, "model"]) ** 2).mean())
+    c = bt.index
+    e_m = np.sqrt(((bt["actual"] - bt["model"]) ** 2).mean()); e_a = np.sqrt(((g.reindex(c) - agg.reindex(c)) ** 2).mean())
+    assert e_m < 0.85 * e_a
+    assert (comp["household consumption"]["source"].loc[c] == "hard data").mean() > 0.8
+    assert (comp["government consumption"]["source"].loc[c] == "implied by aggregate").all()
 
 def test_live_with_no_data_yet_for_the_quarter_equals_the_aggregate():
     g, targets, panel, specs = synthetic()
     t = g.index[-1]; gp = g.iloc[:-1]; tg = {k: v.iloc[:-1] for k, v in targets.items()}
     early = {k: v[v.index < t.asfreq("M", "start")] for k, v in panel.items()}          # nothing published for quarter t yet
-    pt, parts, src = M.live(gp, tg, early, specs, t, n._end(t) - pd.Timedelta(days=80), agg=0.55)
+    coef = {"household consumption": 0.8, "change in inventories": 0.5}
+    pt, eff, src = M.live(gp, tg, early, specs, t, n._end(t) - pd.Timedelta(days=80), agg=0.55, coef=coef)
     assert pt == pytest.approx(0.55) and set(src.values()) == {"implied by aggregate"}
-    pt2, parts2, src2 = M.live(gp, tg, panel, specs, t, n._end(t) + pd.Timedelta(days=30), agg=0.55)
-    assert "hard data" in src2.values() and pt2 != pytest.approx(0.55)
+    pt2, eff2, src2 = M.live(gp, tg, panel, specs, t, n._end(t) + pd.Timedelta(days=30), agg=0.55, coef=coef)
+    assert "hard data" in src2.values() and pt2 == pytest.approx(0.55 + sum(eff2.values())) and pt2 != pytest.approx(0.55)
