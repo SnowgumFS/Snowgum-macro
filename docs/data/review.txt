@@ -1,4 +1,4 @@
-SNOWGUM MACRO REVIEW  (generated 2026-12-02T09:56+00:00 UTC)
+SNOWGUM MACRO REVIEW  (generated 2026-12-02T10:46+00:00 UTC)
 
 LATEST OFFICIAL FIGURES
 
@@ -13,11 +13,11 @@ cash_rate_target: 2026-11-24 4.85,  2026-11-25 4.85,  2026-11-26 4.85,  2026-11-
 
 TAYLOR RULE INPUTS AND RESULT
 
-inputs: cash=4.85, pi=3.8, u=4.86483265, nairu=4.75, rstar=1.0, pit=2.5, okun=2.0
-  taylor   : 5.34%   (cash rate 4.85%)
-  balanced : 5.22%   (cash rate 4.85%)
-  inertial : 4.91%   (cash rate 4.85%)
-  UNVERIFIED assumptions still in use: nairu, rstar, okun
+inputs: cash=4.85, pi=3.8, u=4.86483265, nairu=4.9, rstar=1.0, pit=2.5, okun=2.0
+  taylor   : 5.49%   (cash rate 4.85%)
+  balanced : 5.52%   (cash rate 4.85%)
+  inertial : 4.95%   (cash rate 4.85%)
+  UNVERIFIED assumptions still in use: rstar, okun
 
 SAHM RULE (monthly: 3-month average, its 12-month low, and the gap)
 
