@@ -18,12 +18,20 @@ GROUPS = ["Food and non-alcoholic beverages", "Alcohol and tobacco", "Clothing a
           "Furnishings, household equipment and services", "Health", "Transport", "Communication", "Recreation and culture",
           "Education", "Insurance and financial services"]
 HEADLINE = "All groups CPI"
+# ABS CPI index codes for the 11 groups and the headline, used when label matching fails (checked against the series identity returned)
+CODES = dict(zip(GROUPS, [f"200{n:02d}" for n in range(1, 12)])) | {HEADLINE: "10001"}
 KEYS = {"SA": "2..20.50.Q", "ORIG": "2..10.50.Q"}        # MEASURE.INDEX.TSEST.REGION.FREQ: % change from previous period, all indexes
 WEIGHT_WINDOW = 12
 
 def _pick(raw, name):
     s, ident = abs_api.select_series(raw, [f": {name} |"], [], "Q")
     return s, ident
+
+def _labels(raw):
+    import io
+    df = pd.read_csv(io.BytesIO(raw), dtype=str)
+    col = next((c for c in df.columns if c.upper().startswith("INDEX")), None)
+    return sorted(df[col].dropna().unique())[:60] if col else []
 
 def fetch():
     raws = {}
@@ -32,19 +40,28 @@ def fetch():
             raws[k] = abs_api.fetch_csv("CPI_Q", key, start="1976")[1]
         except Exception as e:
             print(f"CPI_Q {key} failed: {e}")
-    if not raws:
-        raise RuntimeError("no quarterly CPI group data")
-    series, idents, basis = {}, {}, {}
+    series, idents, basis, why = {}, {}, {}, {}
     for name in GROUPS + [HEADLINE]:
-        for k in ("SA", "ORIG"):
+        for k in ("SA", "ORIG"):                                   # 1. by label in the bulk download
             if k not in raws: continue
             try:
                 series[name], idents[name] = _pick(raws[k], name); basis[name] = k; break
-            except Exception:
-                continue
+            except Exception as e:
+                why[name] = str(e)[:200]
+        if name in series: continue
+        for k, ts in (("SA", "20"), ("ORIG", "10")):              # 2. by ABS index code, one series per request
+            try:
+                raw = abs_api.fetch_csv("CPI_Q", f"2.{CODES[name]}.{ts}.50.Q", start="1976")[1]
+                s_, ident = abs_api.select_series(raw, [CODES[name]], [], "Q")
+                if name.split(",")[0].split(" and ")[0].lower() not in ident.lower():
+                    raise RuntimeError(f"code {CODES[name]} is '{ident}', not {name}")
+                series[name], idents[name], basis[name] = s_, ident, k; break
+            except Exception as e:
+                why[name] = why.get(name, "") + f" | code {CODES[name]}/{ts}: {str(e)[:160]}"
     missing = [n for n in GROUPS + [HEADLINE] if n not in series]
     if missing:
-        raise RuntimeError(f"CPI groups not found: {missing}")
+        labels = _labels(raws["SA"]) if "SA" in raws else []
+        raise RuntimeError(f"CPI groups not found: {missing}. Reasons: {[why.get(n) for n in missing[:3]]}. INDEX labels seen: {labels}")
     return series, idents, basis
 
 def weights_at(Y, h, t, window=WEIGHT_WINDOW):
