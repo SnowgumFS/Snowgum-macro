@@ -2,7 +2,8 @@
 docs/INSTALL_SQUARESPACE.md). Run by the daily build and by any change to the template."""
 import pathlib
 
-TEMPLATE, LOGO, OUT = pathlib.Path("web/dashboard.template.html"), pathlib.Path("web/logo.datauri.txt"), pathlib.Path("docs/dashboard.html")
+ROOT = pathlib.Path(__file__).resolve().parent.parent
+TEMPLATE, LOGO, OUT = ROOT / "web/dashboard.template.html", ROOT / "web/logo.datauri.txt", pathlib.Path("docs/dashboard.html")
 
 def render(template=TEMPLATE, logo=LOGO, out=OUT):
     html = template.read_text()

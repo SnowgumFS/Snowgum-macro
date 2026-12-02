@@ -170,8 +170,11 @@ def run(cfg, ass):
     print("GDP nowcast:", out["gdp"].get("status"), out["gdp"].get("reason", ""))
     OUT.parent.mkdir(parents=True, exist_ok=True)
     OUT.write_text(json.dumps(out, separators=(",", ":"), default=float))
-    from . import render_page
-    render_page.render()
+    try:
+        from . import render_page
+        render_page.render()
+    except Exception as e:                       # the page is cosmetic next to the data: never block publication
+        print("dashboard page not rendered:", e)
     (OUT.parent / "review.txt").write_text(review_text(out, S, sh, inputs))
     PIN.write_text(json.dumps(pins, indent=1))
     for name, s in S.items():
