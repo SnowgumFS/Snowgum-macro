@@ -1,22 +1,26 @@
-SCORE OF PRE-PRINT NOWCASTS AGAINST THE ABS 2026Q3 PRINT (public inputs only; private-run scores are in the private repository)
-ABS print, 2 Dec 2026 11:30 AEDT: GDP +0.4% q/q (seasonally adjusted, chain volume), +1.9% year-on-year (2026Q2: +0.4% q/q, +2.1% y/y).
-Source: figures supplied by the owner from the ABS release on 2026-12-02; to be confirmed against the ABS API at the next daily refresh.
-The ABS publishes q/q to one decimal place, so an error under 0.05 is inside rounding. One quarter is one observation: this is a record, not evidence of skill.
+SCORE OF PRE-PRINT NOWCASTS AGAINST THE ABS 2026Q3 PRINT
+ABS print, 2 Dec 2026 11:30 AEDT: GDP +0.3% q/q, +1.9% y/y (seasonally adjusted, chain volume). Source: the ABS release text supplied by the owner (2026-12-02 11:54).
+CORRECTION: an earlier version of this file scored against +0.4% q/q, supplied from a different text at 11:52. The ABS-sourced text says 0.3. The 0.4 figure matches the
+ABS September quarter 2025 release, not 2026. The figure is to be confirmed against the ABS API (series ANA_AGG) at the next daily refresh; until then it is provisional.
+The ABS publishes q/q to one decimal, so an error under 0.05 is inside rounding. One quarter is one observation: this is a record, not evidence of skill.
 
-vintage (file, run date)                  model                  q/q   err    y/y   err   80% range contains the print
-2026-11-30 (iteration 3, no surveys)      combo_plain            0.60 +0.20   2.22 +0.32  yes
-                                          combo_anchored         0.29 -0.11   1.91 +0.01  yes
-                                          factor_anchored       -0.30 -0.70   1.30 -0.60  NO
-                                          ridge_anchored         0.02 -0.38   1.62 -0.28  NO
-2026-12-01 (iteration 4, run 2 Dec 08:25) legacy_combo_anchored  0.29 -0.11   1.90 +0.00  yes
-                                          combo_anchored_ex      0.35 -0.05   1.97 +0.07  yes
-                                          combo_trend            0.39 -0.01   2.01 +0.11  yes
-                                          factor_trend           0.34 -0.06   1.95 +0.05  yes
-                                          pls_trend              0.34 -0.06   1.95 +0.05  yes
-                                          ridge_cv_trend         0.33 -0.07   1.94 +0.04  yes
-                                          trend_only (benchmark) 0.47 +0.07   2.09 +0.19  yes
-                                          anchor_only (benchmark)0.41 +0.01   2.02 +0.12  yes
-                                          nab_only (benchmark)   0.45 +0.05   2.07 +0.17  yes
-Reading: every iteration-4 model landed within 0.11 of the print on q/q and inside its 80% range, and the benchmarks did too (trend_only +0.07,
-nab_only +0.05, anchor_only +0.01). The best blend (combo_trend, -0.01) and anchor_only (+0.01) are both inside rounding, so this quarter
-cannot separate them. Iteration 3's unsupervised factor and ridge models missed by 0.38 to 0.70, which is why they were replaced.
+2026-11-30 vintage (iteration 3, no surveys)
+   combo_plain              q/q  0.60 err +0.30   y/y 2.22 err +0.32   80% range [ 0.13, 0.77] contains the print
+   combo_anchored           q/q  0.29 err -0.01   y/y 1.91 err +0.01   80% range [-0.19, 0.70] contains the print
+   factor_anchored          q/q -0.30 err -0.60   y/y 1.30 err -0.60   80% range [-0.90, 0.33] contains the print
+   ridge_anchored           q/q  0.02 err -0.28   y/y 1.62 err -0.28   80% range [-0.56, 0.37] contains the print
+
+2026-12-01 vintage (iteration 4, run 2 Dec 08:25, public inputs)
+   legacy_combo_anchored    q/q  0.29 err -0.01   y/y 1.90 err +0.00   80% range [-0.17, 0.71] contains the print
+   combo_anchored_ex        q/q  0.35 err +0.05   y/y 1.97 err +0.07   80% range [ 0.02, 0.78] contains the print
+   combo_trend              q/q  0.39 err +0.09   y/y 2.01 err +0.11   80% range [ 0.15, 0.81] contains the print
+   factor_trend             q/q  0.34 err +0.04   y/y 1.95 err +0.05   80% range [-0.07, 0.72] contains the print
+   pls_trend                q/q  0.34 err +0.04   y/y 1.95 err +0.05   80% range [-0.07, 0.70] contains the print
+   ridge_cv_trend           q/q  0.33 err +0.03   y/y 1.94 err +0.04   80% range [-0.09, 0.72] contains the print
+   trend_only               q/q  0.47 err +0.17   y/y 2.09 err +0.19   80% range [ 0.14, 0.88] contains the print
+   anchor_only              q/q  0.41 err +0.11   y/y 2.02 err +0.12   80% range [ 0.08, 0.82] contains the print
+   nab_only                 q/q  0.45 err +0.15   y/y 2.07 err +0.17   80% range [ 0.04, 0.75] contains the print
+
+Reading: the target moved by 0.1 and the ranking reversed. At 0.4 the best blend and the anchor benchmark were closest; at 0.3 the supervised models (pls_trend, ridge_cv_trend, factor_trend) and
+the 12-quarter-mean legacy model are closest and the trend benchmarks are furthest (trend_only +0.17, nab_only +0.15). Every iteration-4 model was within 0.17 and inside its 80% range.
+Iteration 3's unsupervised factor model (-0.60) was the largest miss. A 0.1 rounding step in the target is enough to reorder the models, which is why one quarter proves nothing.
