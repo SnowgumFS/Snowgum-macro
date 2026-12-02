@@ -163,8 +163,10 @@ def run(cfg, ass):
                     "trigger_levels": trig},
            "latest": {n: {"period": str(s.index[-1])[:10], "value": round(float(s.iloc[-1]), 3)} for n, s in S.items()},
            "sources": prov, "checks": checks}
-    from . import gdp_live
+    from . import gdp_live, inflation_trend
     out["gdp"] = gdp_live.daily(g, today)
+    out["inflation_trend"] = inflation_trend.daily()
+    print("Core inflation trend:", out["inflation_trend"].get("status"), out["inflation_trend"].get("reason", ""))
     print("GDP nowcast:", out["gdp"].get("status"), out["gdp"].get("reason", ""))
     OUT.parent.mkdir(parents=True, exist_ok=True)
     OUT.write_text(json.dumps(out, separators=(",", ":"), default=float))

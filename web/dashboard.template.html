@@ -110,8 +110,14 @@ table.t{border-collapse:collapse;width:100%;font-size:13px}
 <p class="note">Taylor (1993): i = r* + π + 0.5(π − π*) + 0.5 × gap. Balanced approach: the same with a weight of 1.0 on the gap. Inertial: ρ × current cash rate + (1 − ρ) × balanced rule. The gap is the Okun coefficient × (NAIRU − unemployment), a labour-market proxy for the output gap. The target π* is 2.5%, the midpoint of the RBA’s 2–3% band. The default r* of 1.0% and Okun coefficient of 2.0 are placeholder assumptions to be replaced by cited estimates; change them above. This is a benchmark, not a forecast of RBA decisions.</p></section>
 
 <section class="card" id="p-mct" hidden><h2>Core inflation trend</h2>
-<p>Headline inflation is noisy. This indicator will separate the persistent part of inflation from one-off swings by combining the movements of many CPI components, in the way the New York Fed’s Multivariate Core Trend does for the US. The RBA publishes trimmed mean and weighted median, but no model-based trend.</p>
-<div class="grid3"><div class="mini"><b>Data</b>ABS CPI components, from the free ABS Data API.</div><div class="mini"><b>Feeds</b>The Taylor Rule, which can then use trend inflation instead of a single published measure.</div><div class="mini"><b>Status</b>Model not yet built. No trend estimate is shown until it passes testing.</div></div></section>
+<p>Headline inflation is noisy, and even the trimmed mean jumps from quarter to quarter. This indicator estimates the persistent part: the rate underlying inflation is settling at once one-off swings are stripped out. It is the measure a policymaker would want when asking whether inflation is truly returning to target.</p>
+<div class="grid3" id="mtiles"><div class="mini"><b>Status</b>Waiting for the live data feed.</div></div>
+<h3>Trend against the quarterly trimmed mean (annualised)</h3>
+<div class="sc"><svg id="mch" class="cv" viewBox="0 0 860 260" role="img" aria-label="Core inflation trend against the quarterly trimmed mean"></svg></div>
+<div class="lg"><span><i style="background:var(--g)"></i>Trend (real-time estimate)</span><span><i style="background:var(--bl)"></i>Trimmed mean, quarter annualised</span><span><i style="background:var(--au)"></i>Target band 2–3%</span></div>
+<h3>Track record</h3><p class="note" id="mtr">–</p>
+<h3>How it works</h3>
+<p class="note">A local-level (unobserved components) model of the ABS quarterly trimmed mean, seasonally adjusted and annualised: each quarter’s reading is a persistent trend plus one-off noise, and the balance between the two is estimated by maximum likelihood from the data available at each date. Every past trend value shown is what the model said at the time, with no hindsight. The trend is judged as a forecast of inflation over the next four quarters, against the latest year-ended trimmed mean and against the 2.5% target. This is the univariate core of the approach behind the New York Fed’s Multivariate Core Trend; a version that also uses the individual CPI components is planned. Source: ABS Consumer Price Index (monthly and quarterly), free ABS Data API.</p></section>
 
 <section class="card" id="p-sah" hidden><h2>Australian Sahm rule</h2>
 <p>The Sahm rule watches how fast unemployment is rising, not how high it is. It compares the latest three-month average unemployment rate with the lowest three-month average of the past 12 months. In the US a gap of 0.5 percentage points has marked the start of recessions since 1960, because once joblessness starts rising quickly it tends to keep rising.</p>
@@ -276,6 +282,20 @@ function applyComponents(V){if(!V||!V.quarters)return;const q=V.quarters.prev||V
  q.rows.map(r=>{const t=tr[r.component];return"<tr><td>"+(CN[r.component]||r.component)+"</td><td>"+sg(r.implied)+"</td><td>"+(r.hard==null?"not out yet":sg(r.hard))+"</td><td>"+(t?t.rmse_hard.toFixed(2)+" vs "+t.rmse_implied.toFixed(2)+(t.better?" ✓":""):"–")+"</td><td>"+(r.hard==null?"–":Math.round(r.pass_through*100)+"%")+"</td></tr>"}).join("");
  $("#cnote").textContent="Points of GDP growth, "+qname(qlab(q.target))+" quarter. ✓ = over the backtest (pandemic excluded), this component’s own hard data tracked it better than the share implied by the overall estimate. Components often offset each other within a quarter (for example inventories against imports), so only a small part of each one’s news has historically carried through to total GDP; the last column shows that share.";
  $("#cwrap").hidden=false}
+function applyMCT(M){if(!M||M.status!=="ok")return;
+ const f=x=>x==null?"–":x.toFixed(1)+"%",T=M.track_record||{},mo=M.momentum||{};
+ $("#mv").textContent=f(M.trend);$("#ms").textContent="Persistent underlying inflation, "+qname(qlab(M.quarter))+" quarter (80% range "+f(M.lo80)+" to "+f(M.hi80)+"). Trimmed mean over the year: "+f(M.year_ended)+".";
+ $("#mc").textContent=T.ratio_vs_last_year!=null&&T.ratio_vs_last_year<1&&T.p_vs_last_year<0.1?"Live · beats year-ended trimmed mean":"Live · model estimate";
+ $("#mtiles").innerHTML='<div class="mini"><b>Trend</b>'+f(M.trend)+" (80% range "+f(M.lo80)+" to "+f(M.hi80)+")</div>"+'<div class="mini"><b>Latest quarter, annualised</b>'+f(M.latest_quarter_annualised)+" (trimmed mean, "+qname(qlab(M.quarter))+")</div>"+'<div class="mini"><b>Latest months</b>'+(mo.m3!=null?"3-month annualised "+f(mo.m3)+", 6-month "+f(mo.m6)+" (to "+mo.month+")":"Monthly trimmed mean not available")+"</div>";
+ if(T.n>=12)$("#mtr").textContent="As a forecast of trimmed-mean inflation over the next four quarters ("+T.from+" to "+T.to+", "+T.n+" forecasts): average error "+T.rmse_trend.toFixed(2)+" points, against "+T.rmse_last_year.toFixed(2)+" for the latest year-ended rate ("+(T.ratio_vs_last_year<1?"better":"worse")+", p "+(T.p_vs_last_year!=null?T.p_vs_last_year.toFixed(2):"n/a")+") and "+T.rmse_target.toFixed(2)+" for assuming the 2.5% target (p "+(T.p_vs_target!=null?T.p_vs_target.toFixed(2):"n/a")+"). p below 0.10 means the difference is unlikely to be luck.";
+ const H=(M.history||[]).slice(-60);if(H.length<4)return;
+ const W=860,Hh=260,L=44,R=12,Tp=12,B=28,xs=i=>L+i*(W-L-R)/(H.length-1),vals=H.flatMap(h=>[h[1],h[2]]).concat([2,3]),lo=Math.floor(Math.min(...vals)),hi=Math.ceil(Math.max(...vals)),ys=v=>Tp+(hi-v)*(Hh-Tp-B)/(hi-lo||1);
+ let g='<rect x="'+L+'" y="'+ys(3)+'" width="'+(W-L-R)+'" height="'+(ys(2)-ys(3))+'" fill="var(--au)" opacity="0.18"/>';
+ for(let v=lo;v<=hi;v++)g+='<line x1="'+L+'" x2="'+(W-R)+'" y1="'+ys(v)+'" y2="'+ys(v)+'" stroke="var(--ln)"/><text x="'+(L-6)+'" y="'+(ys(v)+4)+'" font-size="11" text-anchor="end" fill="var(--mu)">'+v+'%</text>';
+ H.forEach((h,i)=>{if(i%8===0)g+='<text x="'+xs(i)+'" y="'+(Hh-8)+'" font-size="11" text-anchor="middle" fill="var(--mu)">'+qname(qlab(h[0]))+'</text>'});
+ g+='<polyline fill="none" stroke="var(--bl)" stroke-width="2" points="'+H.map((h,i)=>xs(i)+","+ys(h[2])).join(" ")+'"/>';
+ g+='<polyline fill="none" stroke="var(--g)" stroke-width="3" points="'+H.map((h,i)=>xs(i)+","+ys(h[1])).join(" ")+'"/>';
+ $("#mch").innerHTML=g}
 function applyGDP(G){if(!G)return;applyComponents(G.component_view);
  if(G.status!=="ok"){$("#gc").textContent=G.status==="awaiting_backtest"?"Awaiting first backtest":"Model unavailable today";return}
  const H=G.horizons||{},lp=G.last_print,sg=x=>(x>=0?"+":"")+x.toFixed(2)+"%",set=(c,t)=>document.querySelectorAll(c).forEach(e=>e.textContent=t),nm=t=>qname(qlab(t));
@@ -293,8 +313,8 @@ async function load(){if(!CFG.dataUrl)return;
   if(d.gdp&&d.gdp.backtest)BT=d.gdp.backtest;SH=d.sahm;if(d.sahm.watch)Object.assign(W2,d.sahm.watch);
   const gen=new Date(d.generated_at),age=(Date.now()-gen.getTime())/864e5,bad=(d.checks||[]).filter(c=>!c.ok).length;
   asof="Data as of "+gen.toLocaleDateString("en-AU",{day:"numeric",month:"short",year:"numeric"});
-  $("#st").innerHTML="<b>Live.</b> "+asof+". "+(d.checks||[]).filter(c=>c.ok).length+" of "+(d.checks||[]).length+" integrity checks passed"+(bad?" ("+bad+" flagged)":"")+". Source series are official ABS and RBA releases."+(age>3?" <b>Warning: this data is "+Math.floor(age)+" days old; the daily refresh may have failed.</b>":"")+(d.gdp&&d.gdp.status==="ok"?" GDP nowcast: live (backtest of "+d.gdp.backtest_date+(d.gdp.backtest_stale?", <b>stale: rerun the backtest</b>":"")+"). The core inflation model is not running yet.":" The GDP nowcast is not running yet ("+((d.gdp&&d.gdp.status)||"no data")+"), so no estimates are shown for it. The core inflation model is not running yet.");
-  applyLive(d);applyGDP(d.gdp)}
+  $("#st").innerHTML="<b>Live.</b> "+asof+". "+(d.checks||[]).filter(c=>c.ok).length+" of "+(d.checks||[]).length+" integrity checks passed"+(bad?" ("+bad+" flagged)":"")+". Source series are official ABS and RBA releases."+(age>3?" <b>Warning: this data is "+Math.floor(age)+" days old; the daily refresh may have failed.</b>":"")+(d.gdp&&d.gdp.status==="ok"?" GDP nowcast: live (backtest of "+d.gdp.backtest_date+(d.gdp.backtest_stale?", <b>stale: rerun the backtest</b>":"")+").":" The GDP nowcast is not running yet ("+((d.gdp&&d.gdp.status)||"no data")+"), so no estimates are shown for it.")+(d.inflation_trend&&d.inflation_trend.status==="ok"?" Core inflation trend: live.":" Core inflation trend: not available today.");
+  applyLive(d);applyGDP(d.gdp);applyMCT(d.inflation_trend)}
  catch(e){$("#st").innerHTML="<b>Preview mode.</b> The live data feed could not be loaded ("+String(e.message||e).slice(0,80)+"), so the Taylor Rule inputs are a dated snapshot (30 Nov 2026) from public reports. Nothing on the GDP and inflation cards is estimated. Charts marked “synthetic demo” use invented numbers purely to show how the controls work."}}
 load().finally(()=>{controls();render();initCharts()});
 </script></body></html>
