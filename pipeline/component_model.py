@@ -16,9 +16,9 @@ from . import abs_api, nowcast, components as C
 # label: (how to build the target from ANA_EXP contributions, indicators that measure it)
 # target recipe: list of (sign, DATA_ITEM, SECTOR); 'other private investment' is private GFCF less dwellings.
 SPEC = {
-    "household consumption":     ([(1, "FCE", "PHS")], ["household_spending_real", "household_spending", "hours_worked", "unemployment_rate_change", "westpac_consumer_sentiment_h3"]),
-    "dwelling investment":       ([(1, "GFC_DWL", "PSS")], ["dwelling_commencements", "building_commenced", "housing_lending", "construction_work_done"]),
-    "other private investment":  ([(1, "GFC", "PSS"), (-1, "GFC_DWL", "PSS")], ["capex_actual", "construction_work_done", "nab_business_conditions_h3", "credit_growth"]),
+    "household consumption":     ([(1, "FCE", "PHS")], ["household_spending_real", "household_spending", "hours_worked", "unemployment_rate_change", "unemployment_rate_yoy", "westpac_consumer_sentiment_h3"]),
+    "dwelling investment":       ([(1, "GFC_DWL", "PSS")], ["house_approvals_private_yoy", "dwelling_commencements", "building_commenced", "housing_lending", "construction_work_done"]),
+    "other private investment":  ([(1, "GFC", "PSS"), (-1, "GFC_DWL", "PSS")], ["capex_actual", "construction_work_done", "nab_business_conditions_h3", "credit_growth", "credit_growth_yoy"]),
     "public investment":         ([(1, "GFC", "GSS")], []),
     "government consumption":    ([(1, "FCE", "GGS")], []),
     "change in inventories":     ([(1, "IST", "SSS")], ["inventories"]),

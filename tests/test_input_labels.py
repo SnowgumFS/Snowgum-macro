@@ -85,3 +85,13 @@ def test_volume_inputs_are_configured_with_their_price_indexes():
     assert cfg["goods_exports_volume"]["deflate"]["dataflow_id"] == "ITPI_EXP" and cfg["goods_exports_volume"]["freq"] == "Q"
     assert cfg["goods_imports_volume"]["deflate"]["dataflow_id"] == "ITPI_IMP" and cfg["goods_imports_volume"]["transform"] == "dlog_neg"
     assert cfg["household_spending_real"]["deflate"]["dataflow_id"] == "CPI"
+
+
+def test_year_ended_transforms():
+    import pandas as pd, numpy as np
+    from pipeline import inputs
+    m = pd.Series(np.exp(np.arange(30) * 0.01), index=pd.period_range("2020-01", periods=30, freq="M"))
+    y = inputs.transform(m, "yoy")
+    assert y.index[0] == pd.Period("2021-01", "M") and np.allclose(y.values, 12.0)
+    u = pd.Series(np.arange(10, dtype=float), index=pd.period_range("2020Q1", periods=10, freq="Q"))
+    assert (inputs.transform(u, "diff_yoy") == 4.0).all()

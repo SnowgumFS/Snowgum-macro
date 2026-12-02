@@ -16,6 +16,12 @@ def transform(s, how):
         return (100 * np.log(x).diff()).dropna()
     if how == "diff":
         return s.diff().dropna()
+    n = {"M": 12, "Q": 4}.get(getattr(s.index, "freqstr", "M")[0], 12)
+    if how == "yoy":                     # year-ended growth: slow cyclical signal, and removes seasonality from unadjusted series
+        if (s.dropna() <= 0).any(): raise ValueError("yoy needs strictly positive values")
+        return (100 * (np.log(s) - np.log(s.shift(n)))).dropna()
+    if how == "diff_yoy":                # change over the year (e.g. in the unemployment rate)
+        return (s - s.shift(n)).dropna()
     if how == "level":
         return s.dropna()
     raise ValueError(f"unknown transform {how}")

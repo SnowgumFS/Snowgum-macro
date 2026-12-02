@@ -19,7 +19,7 @@ def test_config_is_well_formed_and_lags_are_positive():
     cfg = yaml.safe_load(open("config/nowcast_inputs.yaml"))
     for n, s in {**cfg["abs"], **cfg["rba"]}.items():
         # a lag is days after the END of the reference month; only a survey published inside its own month may be negative
-        assert s["transform"] in ("dlog", "dlog_neg", "diff", "level") and (s["lag_days"] > 0 or (s.get("group") == "surveys" and s["lag_days"] > -28)), n
+        assert s["transform"] in ("dlog", "dlog_neg", "diff", "level", "yoy", "diff_yoy") and (s["lag_days"] > 0 or (s.get("group") == "surveys" and s["lag_days"] > -28)), n
     for n, s in cfg["abs"].items():
         assert s["freq"] in ("M", "Q") and s["match"] and s["dataflow_id"], n
 

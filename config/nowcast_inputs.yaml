@@ -3,7 +3,9 @@
 # resolve to exactly one series. lag_days is the publication lag after the reference period ends; the values below are
 # conservative estimates (a longer lag only removes information) and are flagged lag_verified: false until checked
 # against the ABS release calendar and the archived vintages.
-# transform: dlog = 100 x change in natural log; diff = change; level = as published.
+# transform: dlog = 100 x change in natural log; diff = change; level = as published; yoy = 100 x log change over the year;
+#            diff_yoy = change over the year. Year-ended transforms carry the slow cyclical signal that matters for the quarters ahead
+#            (the Melbourne Institute nowcast uses year-ended unemployment and credit growth) and handle series published unadjusted.
 abs:
   household_spending:
     group: activity
@@ -91,6 +93,22 @@ abs:
     lag_days: 57               # verified: Dec 2025 quarter released 25 Feb 2026 (56 days); one day of margin
     lag_verified: true
     transform: dlog
+  unemployment_rate_yoy:
+    group: labour
+    dataflow_id: LF
+    match: ["M13: Unemployment rate |", "| 3: Persons |", "| 1599: Total (age) |", "| 20: Seasonally Adjusted |", "| AUS: Australia |"]
+    freq: M
+    lag_days: 25
+    transform: diff_yoy
+  house_approvals_private_yoy:
+    # Approvals of new private-sector houses (number), Australia. Published unadjusted only, so year-ended growth; houses rather than
+    # all dwellings because apartment approvals are lumpy (the Melbourne Institute nowcast makes the same choice).
+    group: activity
+    dataflow_id: BA_GCCSA
+    match: ["1: Number of dwelling units |", "| 1: Private Sector |", "| 1: New |", "| 110: Houses |", "| 10: Original |", "| AUS: Australia |"]
+    freq: M
+    lag_days: 35
+    transform: yoy
   housing_lending:
     group: activity
     dataflow_id: LEND_HOUSING
@@ -177,6 +195,14 @@ rba:
     op: single
     lag_days: 40
     transform: dlog
+    freq: M
+  credit_growth_yoy:
+    group: financial
+    url: https://www.rba.gov.au/statistics/tables/csv/d2-data.csv
+    series: [["DLCACFS", "Credit; Total excluding financial businesses; Seasonally adjusted"]]
+    op: single
+    lag_days: 40
+    transform: yoy
     freq: M
   # RBA Table H3 "Monthly Activity Indicators" (public RBA data; the RBA change log of 14 Oct 2025 lists GICNBC and GICWMICS as continuing series).
   # Both are republished private surveys (NAB; Westpac-Melbourne Institute), which are the earliest hard-ish read on a quarter. They are the
