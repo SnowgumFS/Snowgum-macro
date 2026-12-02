@@ -126,3 +126,12 @@ def test_report_prints_a_series_note_and_the_watch_flag():
     s2 = pd.Series(np.append(r, r.min() - 5), index=pd.period_range("2010Q1", periods=61, freq="Q"))
     txt2 = i.report([("x", "ident", raw, s2, spec, None)], pd.Timestamp("2026-01-01"))
     assert "WATCH" in txt2 and "LOWEST" in txt2 and "NOTE: budget tax change" in txt2
+
+
+def test_large_flows_are_narrowed_with_a_key():
+    cfg = yaml.safe_load(open("config/nowcast_inputs.yaml"))["abs"]
+    for n, sp in cfg.items():
+        if sp["dataflow_id"] in ("BA_GCCSA",):
+            assert sp.get("key", "all") != "all", n
+        if sp.get("deflate", {}).get("dataflow_id") == "CPI":
+            assert sp["deflate"].get("key", "all") != "all", n

@@ -55,7 +55,7 @@ abs:
     dataflow_id: HSI_M
     match: ["7: Household spending |", "| TOT: Total |", "| CUR: Current Price |", "| 20: Seasonally Adjusted |", "| AUS: Australia |", "| M: Monthly |"]
     freq: M
-    deflate: {dataflow_id: CPI, match: ["1: Index Numbers |", "| 10001: All groups CPI |", "| 20: Seasonally Adjusted |", "| 50: Australia |", "| M: Monthly"], freq: M,
+    deflate: {dataflow_id: CPI, key: "1.10001..50.M", match: ["1: Index Numbers |", "| 10001: All groups CPI |", "| 20: Seasonally Adjusted |", "| 50: Australia |", "| M: Monthly"], freq: M,
               fallback_matches: [["1: Index Numbers |", "| 10001: All groups CPI |", "| 10: Original |", "| 50: Australia |", "| M: Monthly"],
                                  ["1: Index Numbers |", "| 10001: All groups CPI |", "| 50: Australia |", "| M: Monthly"]]}
     lag_days: 42
@@ -108,6 +108,7 @@ abs:
     # all dwellings because apartment approvals are lumpy (the Melbourne Institute nowcast makes the same choice).
     group: activity
     dataflow_id: BA_GCCSA
+    key: "1.1.1.1.110.10.AUS.M"      # MEASURE.VALUE.SECTOR.WORK_TYPE.BUILDING_TYPE.TSEST.REGION.FREQ: dwelling units, total value range, private, new, houses, original, Australia, monthly
     match: ["1: Number of dwelling units |", "| 1: Private Sector |", "| 1: New |", "| 110: Houses |", "| 10: Original |", "| AUS: Australia |"]
     freq: M
     lag_days: 35

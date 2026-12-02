@@ -57,17 +57,20 @@ def load(cfg, today=None):
     panel, specs, rows, cache = {}, {}, [], {}
     for name, spec in cfg["abs"].items():
         try:
-            if spec["dataflow_id"] not in cache:
-                cache[spec["dataflow_id"]] = abs_api.fetch_csv(spec["dataflow_id"], "all", start="1970")[1]
+            # 'key' narrows the download with an SDMX key; very large flows (building approvals: 62,000 series) must use one
+            ck = (spec["dataflow_id"], spec.get("key", "all"))
+            if ck not in cache:
+                cache[ck] = abs_api.fetch_csv(spec["dataflow_id"], ck[1], start="1970")[1]
             d = spec.get("deflate")
-            raw, ident = abs_api.select_series(cache[spec["dataflow_id"]], spec["match"], spec.get("exclude", []), d.get("source_freq", spec["freq"]) if d else spec["freq"])
+            raw, ident = abs_api.select_series(cache[ck], spec["match"], spec.get("exclude", []), d.get("source_freq", spec["freq"]) if d else spec["freq"])
             if d:
-                if d["dataflow_id"] not in cache:
-                    cache[d["dataflow_id"]] = abs_api.fetch_csv(d["dataflow_id"], "all", start="1970")[1]
+                dk = (d["dataflow_id"], d.get("key", "all"))
+                if dk not in cache:
+                    cache[dk] = abs_api.fetch_csv(d["dataflow_id"], dk[1], start="1970")[1]
                 price = None; errs = []
                 for m in [d["match"]] + d.get("fallback_matches", []):     # alternatives are tried in order; each must match exactly one series
                     try:
-                        price, pid = abs_api.select_series(cache[d["dataflow_id"]], m, d.get("exclude", []), d["freq"]); break
+                        price, pid = abs_api.select_series(cache[dk], m, d.get("exclude", []), d["freq"]); break
                     except RuntimeError as e:
                         errs.append(str(e)[:1200])
                 if price is None:
