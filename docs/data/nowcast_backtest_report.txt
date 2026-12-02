@@ -2,7 +2,7 @@ GDP NOWCAST: BACKTEST AND LIVE ESTIMATES, ITERATION 4 (for review; not shown on 
 run date 2026-12-02
 target: M2: Chain volume measures - Percentage changes | GPM: Gross domestic product | 20: Seasonally Adjusted | AUS: Australia | Q: Quarterly | PCT: Percent
 inputs used (18): bill_cash_spread, building_commenced, capex_actual, commodity_prices_aud, construction_work_done, credit_growth, dwelling_commencements, goods_exports, goods_imports, hours_worked, household_spending, housing_lending, inventories, job_vacancies, nab_business_conditions_h3, unemployment_rate_change, westpac_consumer_sentiment_h3, yield_slope
-Methods: COMBO = one-variable bridge regressions combined by inverse error; FACTOR = first principal component of each indicator group (activity, labour, investment, financial, surveys) regressed on growth; PLS = ONE supervised diffusion index whose weights are each indicator's covariance with growth (built to track GDP); RIDGE_CV = all indicators in one regression with the penalty chosen by leave-one-out cross-validation inside the training window. Baselines: ANCHORED = growth relative to the mean of the last 12 published quarters; TREND = growth relative to an OLS linear trend fitted to the latest 60 usable quarters (the general downward drift in GDP growth). EX = pandemic quarters (2020Q1-2021Q4) left out of EVERY estimation step (coefficients, weights, factors, baseline); they are still scored. LEGACY = the earlier specification, pandemic in the training data. Indicators are clipped to +/- 3.5 training standard deviations in the trend models. Training uses only quarters ABS had published at the as-of date (a quarter-t-1 print is not used for a 'next' forecast). Expanding window, pseudo-real-time with publication lags (lags unverified), final-vintage data. DM p tests the model against each benchmark (ratio below 1 = smaller error). Year-on-year figures compound the three earlier published quarters with the nowcast.
+Methods: COMBO = one-variable bridge regressions combined by inverse error; FACTOR = first principal component of each indicator group (activity, labour, investment, financial, surveys) regressed on growth; COMPONENTS = a separate skill-weighted bridge for each expenditure component (household consumption, dwellings, other private investment, inventories, exports, imports; government, public investment and the statistical discrepancy on their own trends), summed to GDP; PLS = ONE supervised diffusion index whose weights are each indicator's covariance with growth (built to track GDP); RIDGE_CV = all indicators in one regression with the penalty chosen by leave-one-out cross-validation inside the training window. Baselines: ANCHORED = growth relative to the mean of the last 12 published quarters; TREND = growth relative to an OLS linear trend fitted to the latest 60 usable quarters (the general downward drift in GDP growth). EX = pandemic quarters (2020Q1-2021Q4) left out of EVERY estimation step (coefficients, weights, factors, baseline); they are still scored. LEGACY = the earlier specification, pandemic in the training data. Indicators are clipped to +/- 3.5 training standard deviations in the trend models. Training uses only quarters ABS had published at the as-of date (a quarter-t-1 print is not used for a 'next' forecast). Expanding window, pseudo-real-time with publication lags (lags unverified), final-vintage data. DM p tests the model against each benchmark (ratio below 1 = smaller error). Year-on-year figures compound the three earlier published quarters with the nowcast.
 
 ===== BENCHMARK LADDER (pandemic quarters excluded from the score; ratio = this row's RMSE / the reference's RMSE on the same quarters, below 1 is better; DM p tests that difference, two-sided, small-sample corrected)
   PREV: previous quarter (as-of 62 days after quarter end, the day before the GDP release)
@@ -15,6 +15,7 @@ Methods: COMBO = one-variable bridge regressions combined by inverse error; FACT
     trend_only              n  99  RMSE 0.430  corr  0.13  RMSE 2012Q3+ 0.281  | vs nab_only 0.99 (p 0.85)
     anchor_only             n  99  RMSE 0.434  corr  0.04  RMSE 2012Q3+ 0.299  | vs trend_only 1.01 (p 0.72)  | vs nab_only 1.01 (p 0.70)
     nab_only                n  78  RMSE 0.381  corr  0.15  RMSE 2012Q3+ 0.285  | vs trend_only 1.01 (p 0.85)
+    components              n  99  RMSE 0.755  corr  0.21  RMSE 2012Q3+ 0.712  | vs trend_only 1.76 (p 0.00)  | vs nab_only 1.93 (p 0.00)
   NOW: current quarter (about 75 days in)
     legacy_combo_anchored   n  99  RMSE 0.462  corr -0.06  RMSE 2012Q3+ 0.359  | vs trend_only 1.07 (p 0.12)  | vs nab_only 1.10 (p 0.12)
     combo_anchored_ex       n  99  RMSE 0.439  corr  0.04  RMSE 2012Q3+ 0.298  | vs trend_only 1.02 (p 0.51)  | vs nab_only 1.01 (p 0.70)
@@ -25,6 +26,7 @@ Methods: COMBO = one-variable bridge regressions combined by inverse error; FACT
     trend_only              n  99  RMSE 0.430  corr  0.13  RMSE 2012Q3+ 0.281  | vs nab_only 0.99 (p 0.77)
     anchor_only             n  99  RMSE 0.434  corr  0.04  RMSE 2012Q3+ 0.299  | vs trend_only 1.01 (p 0.72)  | vs nab_only 1.01 (p 0.74)
     nab_only                n  78  RMSE 0.381  corr  0.14  RMSE 2012Q3+ 0.289  | vs trend_only 1.01 (p 0.77)
+    components              n  99  RMSE 0.569  corr  0.01  RMSE 2012Q3+ 0.373  | vs trend_only 1.32 (p 0.00)  | vs nab_only 1.39 (p 0.00)
   NEXT: next quarter (about 75 days into the quarter before)
     legacy_combo_anchored   n  99  RMSE 0.473  corr -0.11  RMSE 2012Q3+ 0.373  | vs trend_only 1.10 (p 0.06)  | vs nab_only 1.11 (p 0.09)
     combo_anchored_ex       n  99  RMSE 0.445  corr  0.02  RMSE 2012Q3+ 0.295  | vs trend_only 1.03 (p 0.36)  | vs nab_only 1.00 (p 0.90)
@@ -35,7 +37,8 @@ Methods: COMBO = one-variable bridge regressions combined by inverse error; FACT
     trend_only              n  99  RMSE 0.431  corr  0.13  RMSE 2012Q3+ 0.282  | vs nab_only 0.99 (p 0.58)
     anchor_only             n  99  RMSE 0.434  corr  0.05  RMSE 2012Q3+ 0.296  | vs trend_only 1.01 (p 0.82)  | vs nab_only 0.99 (p 0.80)
     nab_only                n  76  RMSE 0.385  corr  0.01  RMSE 2012Q3+ 0.285  | vs trend_only 1.01 (p 0.58)
-  MODELS THAT ARE WORSE THAN THE NAB-ONLY MODEL (more than 2% higher RMSE): prev/legacy_combo_anchored: 1.05 times the NAB-only error; prev/combo_trend: 1.05 times the NAB-only error; prev/factor_trend: 1.26 times the NAB-only error; prev/pls_trend: 1.20 times the NAB-only error; prev/ridge_cv_trend: 1.09 times the NAB-only error; now/legacy_combo_anchored: 1.10 times the NAB-only error; now/combo_trend: 1.06 times the NAB-only error; now/factor_trend: 1.20 times the NAB-only error; now/pls_trend: 1.16 times the NAB-only error; next/legacy_combo_anchored: 1.11 times the NAB-only error; next/combo_trend: 1.07 times the NAB-only error; next/factor_trend: 1.09 times the NAB-only error; next/pls_trend: 1.21 times the NAB-only error; next/ridge_cv_trend: 1.05 times the NAB-only error
+    components              n  99  RMSE 0.463  corr  0.01  RMSE 2012Q3+ 0.303  | vs trend_only 1.07 (p 0.09)  | vs nab_only 1.03 (p 0.36)
+  MODELS THAT ARE WORSE THAN THE NAB-ONLY MODEL (more than 2% higher RMSE): prev/legacy_combo_anchored: 1.05 times the NAB-only error; prev/combo_trend: 1.05 times the NAB-only error; prev/factor_trend: 1.26 times the NAB-only error; prev/pls_trend: 1.20 times the NAB-only error; prev/ridge_cv_trend: 1.09 times the NAB-only error; prev/components: 1.93 times the NAB-only error; now/legacy_combo_anchored: 1.10 times the NAB-only error; now/combo_trend: 1.06 times the NAB-only error; now/factor_trend: 1.20 times the NAB-only error; now/pls_trend: 1.16 times the NAB-only error; now/components: 1.39 times the NAB-only error; next/legacy_combo_anchored: 1.11 times the NAB-only error; next/combo_trend: 1.07 times the NAB-only error; next/factor_trend: 1.09 times the NAB-only error; next/pls_trend: 1.21 times the NAB-only error; next/ridge_cv_trend: 1.05 times the NAB-only error; next/components: 1.03 times the NAB-only error
 
 ===== PREV / LEGACY_COMBO_ANCHORED: previous quarter (as-of 62 days after quarter end, the day before the GDP release)  (107 scored quarters)
   all scored quarters: n 107, RMSE 1.01; vs long-run mean 1.04 (ratio 0.98, DM p 0.650); vs 12-quarter rolling mean 1.07 (ratio 0.94, DM p 0.027); corr 0.11, bias +0.03
@@ -277,6 +280,30 @@ Methods: COMBO = one-variable bridge regressions combined by inverse error; FACT
   YEAR-ON-YEAR, ex-pandemic: n 73, RMSE 0.57 vs carrying the last published YoY forward 0.88; R2 0.52; bias +0.07
   average weight: nab_business_conditions_h3 1.0
 
+===== PREV / COMPONENTS: previous quarter (as-of 62 days after quarter end, the day before the GDP release)  (107 scored quarters)
+  all scored quarters: n 107, RMSE 1.06; vs long-run mean 1.04 (ratio 1.02, DM p 0.774); vs 12-quarter rolling mean 1.02 (ratio 1.03, DM p 0.632); corr 0.31, bias +0.13
+  excluding 2020Q1-2021Q4 (pandemic): n 99, RMSE 0.75; vs long-run mean 0.46 (ratio 1.65, DM p 0.000); vs 12-quarter rolling mean 0.43 (ratio 1.74, DM p 0.000); corr 0.21, bias +0.13
+  2012Q3 onward (household-spending era): n 57, RMSE 1.25; vs long-run mean 1.34 (ratio 0.93, DM p 0.443); vs 12-quarter rolling mean 1.31 (ratio 0.95, DM p 0.547); corr 0.37, bias +0.18
+  YEAR-ON-YEAR, all: n 107, RMSE 1.07 vs carrying the last published YoY forward 1.48; R2 0.57; bias +0.14
+  YEAR-ON-YEAR, ex-pandemic: n 96, RMSE 0.75 vs carrying the last published YoY forward 0.71; R2 0.36; bias +0.11
+  average weight: household consumption 1.0, dwelling investment 1.0, other private investment 1.0, public investment 1.0, government consumption 1.0, change in inventories 1.0, exports 1.0, imports 1.0, statistical discrepancy 1.0
+
+===== NOW / COMPONENTS: current quarter (about 75 days in)  (107 scored quarters)
+  all scored quarters: n 107, RMSE 1.02; vs long-run mean 1.04 (ratio 0.99, DM p 0.875); vs 12-quarter rolling mean 1.02 (ratio 1.00, DM p 0.982); corr 0.18, bias -0.07
+  excluding 2020Q1-2021Q4 (pandemic): n 99, RMSE 0.57; vs long-run mean 0.46 (ratio 1.24, DM p 0.023); vs 12-quarter rolling mean 0.43 (ratio 1.31, DM p 0.002); corr 0.01, bias -0.08
+  2012Q3 onward (household-spending era): n 57, RMSE 1.23; vs long-run mean 1.34 (ratio 0.92, DM p 0.396); vs 12-quarter rolling mean 1.31 (ratio 0.94, DM p 0.414); corr 0.35, bias -0.04
+  YEAR-ON-YEAR, all: n 107, RMSE 1.03 vs carrying the last published YoY forward 1.48; R2 0.61; bias -0.07
+  YEAR-ON-YEAR, ex-pandemic: n 96, RMSE 0.59 vs carrying the last published YoY forward 0.71; R2 0.60; bias -0.08
+  average weight: household consumption 1.0, dwelling investment 1.0, other private investment 1.0, public investment 1.0, government consumption 1.0, change in inventories 1.0, exports 1.0, imports 1.0, statistical discrepancy 1.0
+
+===== NEXT / COMPONENTS: next quarter (about 75 days into the quarter before)  (107 scored quarters)
+  all scored quarters: n 107, RMSE 1.04; vs long-run mean 1.04 (ratio 1.00, DM p 0.969); vs 12-quarter rolling mean 1.03 (ratio 1.01, DM p 0.110); corr 0.00, bias +0.02
+  excluding 2020Q1-2021Q4 (pandemic): n 99, RMSE 0.46; vs long-run mean 0.46 (ratio 1.01, DM p 0.877); vs 12-quarter rolling mean 0.43 (ratio 1.07, DM p 0.003); corr 0.01, bias +0.03
+  2012Q3 onward (household-spending era): n 57, RMSE 1.32; vs long-run mean 1.34 (ratio 0.98, DM p 0.585); vs 12-quarter rolling mean 1.31 (ratio 1.00, DM p 0.742); corr -0.01, bias -0.01
+  YEAR-ON-YEAR, all: n 106, RMSE 1.44 vs carrying the last published YoY forward 1.97; R2 0.24; bias -0.06
+  YEAR-ON-YEAR, ex-pandemic: n 95, RMSE 0.81 vs carrying the last published YoY forward 1.02; R2 0.25; bias -0.05
+  average weight: household consumption 1.0, dwelling investment 1.0, other private investment 1.0, public investment 1.0, government consumption 1.0, change in inventories 1.0, exports 1.0, imports 1.0, statistical discrepancy 1.0
+
 ===== ACCURACY BY DATE: error against days relative to the end of the target quarter (pandemic quarters excluded)
   combo_trend  (negative = before the quarter ends; GDP is published about 63 days after)
     days  quarters  RMSE  rolling-mean RMSE  ratio  corr
@@ -324,3 +351,5 @@ Methods: COMBO = one-variable bridge regressions combined by inverse error; FACT
   anchor_only next: 2027Q1  0.44% q/q  YoY 1.69%  (q/q range 0.08 to 0.85, from 32 errors; as-of -119 days vs quarter end; anchor 0.44)
   nab_only now: 2026Q4  0.40% q/q  YoY 1.51%  (q/q range 0.00 to 0.73, from 32 errors; as-of -29 days vs quarter end)
   nab_only next: 2027Q1  0.41% q/q  YoY 1.62%  (q/q range 0.07 to 0.81, from 32 errors; as-of -119 days vs quarter end)
+  components now: 2026Q4  -0.01% q/q  YoY 1.09%  (q/q range -0.41 to 0.30, from 32 errors; as-of -29 days vs quarter end)
+  components next: 2027Q1  0.33% q/q  YoY 1.12%  (q/q range -0.00 to 0.81, from 32 errors; as-of -119 days vs quarter end)
