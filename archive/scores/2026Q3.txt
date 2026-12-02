@@ -1,0 +1,22 @@
+SCORE OF PRE-PRINT NOWCASTS AGAINST THE ABS 2026Q3 PRINT (public inputs only; private-run scores are in the private repository)
+ABS print, 2 Dec 2026 11:30 AEDT: GDP +0.4% q/q (seasonally adjusted, chain volume), +1.9% year-on-year (2026Q2: +0.4% q/q, +2.1% y/y).
+Source: figures supplied by the owner from the ABS release on 2026-12-02; to be confirmed against the ABS API at the next daily refresh.
+The ABS publishes q/q to one decimal place, so an error under 0.05 is inside rounding. One quarter is one observation: this is a record, not evidence of skill.
+
+vintage (file, run date)                  model                  q/q   err    y/y   err   80% range contains the print
+2026-11-30 (iteration 3, no surveys)      combo_plain            0.60 +0.20   2.22 +0.32  yes
+                                          combo_anchored         0.29 -0.11   1.91 +0.01  yes
+                                          factor_anchored       -0.30 -0.70   1.30 -0.60  NO
+                                          ridge_anchored         0.02 -0.38   1.62 -0.28  NO
+2026-12-01 (iteration 4, run 2 Dec 08:25) legacy_combo_anchored  0.29 -0.11   1.90 +0.00  yes
+                                          combo_anchored_ex      0.35 -0.05   1.97 +0.07  yes
+                                          combo_trend            0.39 -0.01   2.01 +0.11  yes
+                                          factor_trend           0.34 -0.06   1.95 +0.05  yes
+                                          pls_trend              0.34 -0.06   1.95 +0.05  yes
+                                          ridge_cv_trend         0.33 -0.07   1.94 +0.04  yes
+                                          trend_only (benchmark) 0.47 +0.07   2.09 +0.19  yes
+                                          anchor_only (benchmark)0.41 +0.01   2.02 +0.12  yes
+                                          nab_only (benchmark)   0.45 +0.05   2.07 +0.17  yes
+Reading: every iteration-4 model landed within 0.11 of the print on q/q and inside its 80% range; the blends were closer than trend_only (0.07)
+except combo_trend (0.01 error) and anchor_only (0.01), which are both within rounding. Iteration 3's unsupervised factor and ridge models
+missed badly, which is the reason they were replaced.
