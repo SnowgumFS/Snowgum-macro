@@ -20,51 +20,65 @@ GROUPS = ["Food and non-alcoholic beverages", "Alcohol and tobacco", "Clothing a
 HEADLINE = "All groups CPI"
 # ABS CPI index codes for the 11 groups and the headline, used when label matching fails (checked against the series identity returned)
 CODES = dict(zip(GROUPS, [f"200{n:02d}" for n in range(1, 12)])) | {HEADLINE: "10001"}
-KEYS = {"SA": "2..20.50.Q", "ORIG": "2..10.50.Q"}        # MEASURE.INDEX.TSEST.REGION.FREQ: % change from previous period, all indexes
+# The quarterly CPI flow seasonally adjusts only the headline, trimmed mean and weighted median (first live run, 3 Dec 2026), so the
+# groups are taken as ORIGINAL series and their seasonality is removed in real time (see deseasonalise). Weights come from the
+# original headline, which is an exact weighted sum of the original groups.
+KEYS = ["2...50.Q", "2....Q"]          # MEASURE.INDEX.TSEST.REGION.FREQ: % change from previous period, every index and adjustment type
 WEIGHT_WINDOW = 12
+SEASONAL_YEARS = 5
 
 def _pick(raw, name):
-    s, ident = abs_api.select_series(raw, [f": {name} |"], [], "Q")
-    return s, ident
+    """The original (unadjusted) series for a CPI index, matched on its exact label."""
+    errs = []
+    for extra in (["Original"], ["Weighted average of eight capital cities", "Original"], []):
+        try:
+            return abs_api.select_series(raw, [f": {name} |"] + extra, [], "Q")
+        except Exception as e:
+            errs.append(str(e)[:150])
+    raise RuntimeError(" / ".join(errs))
 
-def _labels(raw):
+def _labels(raw, dim="INDEX"):
     import io
     df = pd.read_csv(io.BytesIO(raw), dtype=str)
-    col = next((c for c in df.columns if c.upper().startswith("INDEX")), None)
+    col = next((c for c in df.columns if c.upper().startswith(dim)), None)
     if col is None:
-        return [f"no INDEX column; columns: {list(df.columns)[:12]}"]
-    return sorted(df[col].dropna().unique())[:80]
+        return [f"no {dim} column; columns: {list(df.columns)[:12]}"]
+    return sorted(df[col].dropna().unique())[:120]
+
+def deseasonalise(y, years=SEASONAL_YEARS):
+    """Real-time seasonal adjustment of a quarterly % change: subtract, for each quarter, the average amount by which the same quarter
+    of the year exceeded its centred four-quarter average over the previous `years` years. Uses only quarters at least two quarters old."""
+    y = y.dropna()
+    c = (y.rolling(4, center=True).mean() + y.rolling(4, center=True).mean().shift(-1)) / 2      # centred 2x4 average
+    dev = y - c
+    out = {}
+    for t in y.index:
+        past = [t - 4 * k for k in range(1, years + 1)]
+        vals = [dev.get(p) for p in past if p in dev.index and dev.get(p) == dev.get(p)]
+        if len(vals) >= 3: out[t] = y[t] - float(np.mean(vals))
+    return pd.Series(out, dtype=float)
 
 def fetch():
-    raws = {}
-    for k, key in KEYS.items():
+    raw, errs = None, []
+    for key in KEYS:
         try:
-            raws[k] = abs_api.fetch_csv("CPI_Q", key, start="1976")[1]
+            raw = abs_api.fetch_csv("CPI_Q", key, start="1976")[1]; break
         except Exception as e:
-            print(f"CPI_Q {key} failed: {e}")
+            errs.append(f"{key}: {str(e)[:160]}")
+    if raw is None:
+        raise RuntimeError("quarterly CPI groups not downloadable: " + " | ".join(errs))
     series, idents, basis, why = {}, {}, {}, {}
     for name in GROUPS + [HEADLINE]:
-        for k in ("SA", "ORIG"):                                   # 1. by label in the bulk download
-            if k not in raws: continue
-            try:
-                series[name], idents[name] = _pick(raws[k], name); basis[name] = k; break
-            except Exception as e:
-                why[name] = str(e)[:200]
-        if name in series: continue
-        for k, ts in (("SA", "20"), ("ORIG", "10")):              # 2. by ABS index code, one series per request
-            try:
-                raw = abs_api.fetch_csv("CPI_Q", f"2.{CODES[name]}.{ts}.50.Q", start="1976")[1]
-                s_, ident = abs_api.select_series(raw, [CODES[name]], [], "Q")
-                if name.split(",")[0].split(" and ")[0].lower() not in ident.lower():
-                    raise RuntimeError(f"code {CODES[name]} is '{ident}', not {name}")
-                series[name], idents[name], basis[name] = s_, ident, k; break
-            except Exception as e:
-                why[name] = why.get(name, "") + f" | code {CODES[name]}/{ts}: {str(e)[:160]}"
+        try:
+            s_, idents[name] = _pick(raw, name)
+            series[name] = s_; basis[name] = "ORIG"
+        except Exception as e:
+            why[name] = str(e)[:300]
     missing = [n for n in GROUPS + [HEADLINE] if n not in series]
     if missing:
-        labels = _labels(raws["SA"]) if "SA" in raws else []
-        msg = f"CPI groups not found ({len(missing)}): {missing}. INDEX labels in the SA download: {labels}. First reason: {why.get(missing[0])}"
-        print(msg)                                                 # full text in the workflow log
+        msg = (f"CPI groups not found ({len(missing)}): {missing}. INDEX labels: {_labels(raw)}. TSEST labels: {_labels(raw, 'TSEST')}. "
+               f"REGION labels: {_labels(raw, 'REGION')}. First reason: {why.get(missing[0])}")
+        print(msg)
         raise RuntimeError(msg)
     return series, idents, basis
 
@@ -79,9 +93,10 @@ def weights_at(Y, h, t, window=WEIGHT_WINDOW):
     return pd.Series(w / w.sum(), index=Y.columns), fit
 
 def build(series, basis=None, min_obs=U.MIN_OBS):
-    Y = pd.DataFrame({g: series[g] for g in GROUPS}).dropna()
+    Y = pd.DataFrame({g: series[g] for g in GROUPS}).dropna()        # original: used to recover the weights exactly
     h = series[HEADLINE].reindex(Y.index)
-    ann = U.annualise(Y, 4)
+    Ysa = pd.DataFrame({g: deseasonalise(Y[g]) if (basis or {}).get(g) == "ORIG" else Y[g] for g in GROUPS}).dropna()
+    ann = U.annualise(Ysa, 4)
     trends = {g: U.real_time_trend(ann[g], min_obs=min_obs)["trend"] for g in GROUPS}
     T = pd.DataFrame(trends).dropna()
     rows, contrib_last, w_last, fits = [], None, None, []
@@ -101,7 +116,7 @@ def build(series, basis=None, min_obs=U.MIN_OBS):
            "sectors": [{"group": g, "weight": round(float(w_last[g]), 3), "trend": round(float(T.iloc[-1][g]), 2),
                         "contribution": round(float(contrib_last[g]), 2), "basis": (basis or {}).get(g)} for g in GROUPS],
            "weight_fit_rmse": round(float(np.median(fits)), 3),
-           "method": "Sector-by-sector trends for the 11 CPI groups (local-level, real time), combined with the CPI's effective weights "
+           "method": "Sector-by-sector trends for the 11 CPI groups (local-level, real time; group seasonality removed in real time from five years of past quarters), combined with the CPI's effective weights "
                      "recovered by non-negative least squares on the previous 12 quarters. After the NY Fed Multivariate Core Trend, "
                      "without its common factor and stochastic volatility."}
     # track record on headline CPI, for both this trend and the univariate one is attached by the caller

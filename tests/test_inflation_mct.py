@@ -49,3 +49,21 @@ def test_daily_attaches_a_comparison_or_an_error_without_failing(monkeypatch):
     assert m["compare"]["headline"]["multivariate"]["n"] == m["compare"]["headline"]["univariate"]["n"]
     monkeypatch.setattr(M, "fetch", lambda: (_ for _ in ()).throw(RuntimeError("down")))
     assert U.multivariate(tm, out)["status"] == "error"
+
+def test_real_time_seasonal_adjustment_removes_a_fixed_quarterly_pattern():
+    idx = pd.period_range("2000Q1", periods=60, freq="Q"); rng = np.random.default_rng(3)
+    pattern = np.array([1.5, -0.5, -0.5, -0.5])
+    y = pd.Series(0.7 + pattern[(idx.quarter - 1)] + rng.normal(0, 0.05, 60), index=idx)
+    sa = M.deseasonalise(y)
+    assert sa.iloc[-20:].std() < 0.15 and abs(sa.iloc[-20:].mean() - 0.7) < 0.1
+    y2 = y.copy(); y2.iloc[-1] = 9.0
+    assert np.allclose(M.deseasonalise(y2).iloc[:-1], sa.iloc[:-1])          # real time: the last value changes nothing before it
+
+def test_pick_prefers_the_original_series():
+    rows = []
+    for ts in ("10: Original", "20: Seasonally Adjusted"):
+        rows.append({"MEASURE: M": "2: Percentage change from previous period", "INDEX: I": "20004: Housing", "TSEST: T": ts,
+                     "REGION: R": "50: Weighted average of eight capital cities", "FREQ: F": "Q: Quarterly", "TIME_PERIOD: t": "2026-Q3", "OBS_VALUE: v": 1.0})
+    raw = pd.DataFrame(rows).to_csv(index=False).encode()
+    s, ident = M._pick(raw, "Housing")
+    assert "Original" in ident
