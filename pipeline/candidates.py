@@ -54,7 +54,7 @@ def main(path="docs/data/candidates.txt"):
 # Pre-specified candidate pool (chosen for economic relevance to GDP, BEFORE any backtest is looked at).
 POOL = ["HSI_M", "RT", "ITGS", "BOP_GOODS", "BA_GCCSA", "BUILDING_ACTIVITY", "CWD", "JV", "LF_HOURS", "LABOUR_ACCT_Q",
         "CAPEX", "QBIS", "ANA_SFD", "LEND_HOUSING", "LEND_BUSINESS", "LEND_PERSONAL", "RPPI", "CPI_M", "WPI",
-        "ITPI_EXP", "ITPI_IMP", "PPI_FD", "ANA_EXP"]
+        "ITPI_EXP", "ITPI_IMP", "PPI_FD", "ANA_EXP", "BOP"]
 KEEP = ("seasonally adjusted", "trend")
 
 def scan_flow(flow, start="2024"):
