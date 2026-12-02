@@ -53,7 +53,14 @@ def load(cfg, today=None):
         try:
             if spec["dataflow_id"] not in cache:
                 cache[spec["dataflow_id"]] = abs_api.fetch_csv(spec["dataflow_id"], "all", start="1970")[1]
-            raw, ident = abs_api.select_series(cache[spec["dataflow_id"]], spec["match"], spec.get("exclude", []), spec["freq"])
+            d = spec.get("deflate")
+            raw, ident = abs_api.select_series(cache[spec["dataflow_id"]], spec["match"], spec.get("exclude", []), d.get("source_freq", spec["freq"]) if d else spec["freq"])
+            if d:
+                if d["dataflow_id"] not in cache:
+                    cache[d["dataflow_id"]] = abs_api.fetch_csv(d["dataflow_id"], "all", start="1970")[1]
+                price, pid = abs_api.select_series(cache[d["dataflow_id"]], d["match"], d.get("exclude", []), d["freq"])
+                raw = deflate(raw, price, d.get("source_freq", spec["freq"]), d["freq"])
+                ident = f"{ident} DEFLATED BY {pid}"
             s = raw
             panel[name] = transform(s, spec["transform"]); specs[name] = spec
             rows.append((name, ident, s, panel[name], spec, None))
@@ -70,6 +77,18 @@ def load(cfg, today=None):
         except Exception as e:
             rows.append((name, None, None, None, spec, str(e)[:2500]))
     return panel, specs, rows, today
+
+def deflate(nominal, price, nominal_freq, price_freq):
+    """Volume proxy: a nominal series divided by a price index (index/100). A monthly nominal series deflated by a QUARTERLY index is
+    first summed to whole quarters (a quarter appears only when all three months are published), so the result is quarterly."""
+    if nominal_freq == "M" and price_freq == "Q":
+        q = nominal.groupby(nominal.index.asfreq("Q"))
+        nominal = q.sum()[q.count() == 3]
+    p = price.reindex(nominal.index)
+    out = (nominal / (p / 100.0)).dropna()
+    if out.empty:
+        raise RuntimeError("deflated series is empty: nominal and price index do not overlap")
+    return out
 
 MAX_AGE = {"M": 100, "Q": 160}      # days since the end of the latest period; beyond this a series is not live
 

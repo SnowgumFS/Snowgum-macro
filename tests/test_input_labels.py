@@ -68,3 +68,20 @@ def test_validate_only_inputs_are_reported_but_never_reach_a_model(monkeypatch):
     panel, specs, rows, _ = inputs.load(cfg, pd.Timestamp("2026-12-01"))
     assert "held" not in panel and "held" not in specs and "live" in panel
     assert [r[0] for r in rows] == ["held", "live"]
+
+def test_deflate_sums_complete_quarters_and_divides_by_the_price_index():
+    import pandas as pd
+    from pipeline import inputs
+    m = pd.Series([10.0, 10, 10, 20, 20, 20, 30], index=pd.period_range("2024-01", periods=7, freq="M"))
+    p = pd.Series([100.0, 200.0, 300.0], index=pd.period_range("2024Q1", periods=3, freq="Q"))
+    out = inputs.deflate(m, p, "M", "Q")
+    assert list(out.index.astype(str)) == ["2024Q1", "2024Q2"]          # 2024Q3 has one month only: not yet a quarter
+    assert out.iloc[0] == 30.0 and out.iloc[1] == 30.0                  # 60 / 2.0
+    mm = inputs.deflate(m, pd.Series(200.0, index=m.index), "M", "M")
+    assert (mm == m / 2).all()
+
+def test_volume_inputs_are_configured_with_their_price_indexes():
+    cfg = yaml.safe_load(open("config/nowcast_inputs.yaml"))["abs"]
+    assert cfg["goods_exports_volume"]["deflate"]["dataflow_id"] == "ITPI_EXP" and cfg["goods_exports_volume"]["freq"] == "Q"
+    assert cfg["goods_imports_volume"]["deflate"]["dataflow_id"] == "ITPI_IMP" and cfg["goods_imports_volume"]["transform"] == "dlog_neg"
+    assert cfg["household_spending_real"]["deflate"]["dataflow_id"] == "CPI"

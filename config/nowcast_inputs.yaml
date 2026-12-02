@@ -25,6 +25,36 @@ abs:
     freq: M
     lag_days: 40
     transform: dlog
+  goods_exports_volume:
+    # Export VOLUMES: monthly goods credits (nominal, seasonally adjusted) summed to quarters and divided by the ABS export price index
+    # (all groups). Australian export values swing with commodity prices; the national-accounts export component is a volume, so the
+    # nominal series is a poor guide to it. The price index comes out about five weeks after quarter end, before GDP.
+    group: activity
+    dataflow_id: ITGS
+    match: ["1000: Goods Credit; Total goods |", "| 20: Seasonally Adjusted |", "| AUS: Australia |"]
+    freq: Q
+    deflate: {dataflow_id: ITPI_EXP, match: ["1: Index Number |", "| 3111001: All groups |"], freq: Q, source_freq: M}
+    lag_days: 40
+    transform: dlog
+  goods_imports_volume:
+    # Import volumes: monthly goods debits summed to quarters, divided by the ABS import price index (all groups).
+    group: activity
+    dataflow_id: ITGS
+    match: ["2000: Goods Debit; Total goods |", "| 20: Seasonally Adjusted |", "| AUS: Australia |"]
+    freq: Q
+    deflate: {dataflow_id: ITPI_IMP, match: ["1: Index Number |", "| 6011001: All groups |"], freq: Q, source_freq: M}
+    lag_days: 40
+    transform: dlog_neg
+  household_spending_real:
+    # Household spending deflated by the monthly CPI (all groups): a volume proxy, since the ABS publishes monthly household
+    # spending in current prices only (its chain-volume measures are quarterly, from 2019). History starts with the indicator.
+    group: activity
+    dataflow_id: HSI_M
+    match: ["7: Household spending |", "| TOT: Total |", "| CUR: Current Price |", "| 20: Seasonally Adjusted |", "| AUS: Australia |", "| M: Monthly |"]
+    freq: M
+    deflate: {dataflow_id: CPI, match: ["1: Index Numbers |", "| 10001: All groups CPI |", "| 20: Seasonally Adjusted |", "| 50: Australia |", "| M: Monthly"], freq: M}
+    lag_days: 42
+    transform: dlog
   goods_imports:
     group: activity
     dataflow_id: ITGS
