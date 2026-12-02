@@ -82,7 +82,7 @@ ABS dataflows available: 1228
    ANA_IND_GVA = Australian National Accounts - Production of Gross Domestic Product (GDP (P))
    ANA_SFD = Australian National Accounts - State Final Demand
    BOP = Balance of Payments
-   BOP_FACTOR = Balance of Payments and International Investment Position: Combined seasonal adjustment factors
+   BOP_FACTOR = Balance of Payments: Combined seasonal adjustment factors
    BOP_GOODS = Balance of Payments: Goods Exports and Imports
    BOP_STATE = Balance of Payments by State
    COVID_HI = Household Impacts of COVID-19 Survey, Household Income

@@ -241,7 +241,7 @@ SERIES INSIDE THE SHORTLISTED ABS FLOWS (discovery only; nothing here is used by
      M1: Current Prices | 3050: Goods Debit; Parts for ADP equipment | 20: Seasonally Adjusted | AUS: Australia | M: Monthly | AUD: Australian Dollars
      M1: Current Prices | 2900: Goods Debit; Primary industrial supplies n.e.s. | 30: Trend | AUS: Australia | M: Monthly | AUD: Australian Dollars
 
--- flow BOP_GOODS: 4300 rows, 430 series
+-- flow BOP_GOODS: 4730 rows, 430 series
    dimensions:
      MEASURE: Measure (2): 2: Chain Volume Measures; 3: Implicit Price Indexes
      DATA_ITEM: Data Item (215): 00: Live animals (excl. fish (not marine mammals) crustaceans, molluscs and aquatic invertebrates of SITC Division 03); 02: Dairy products and birds eggs; 03: Fish (excl. marine mammals) crustaceans, molluscs and aquatic invertebrates, and preparations thereof (excl. extracts and juices of fish, crustaceans, molluscs or other aquatic invertebrates, prepared or preserved of SITC 01710); 05: Vegetables and fruit; 07: Coffee, tea, cocoa, spices, and manufactures thereof; 08: Feeding stuff for animals (excl. unmilled cereals); 09: Miscellaneous edible products and preparations; 1000: Total goods credits; 1050: Total general merchandise; 1100: Total rural goods; 1150: Meat and meat preparation; 1200: Cereal grains and cereal preparations; 1250: Wool and sheepskins; 12: Tobacco and tobacco manufactures ...
@@ -251,7 +251,7 @@ SERIES INSIDE THE SHORTLISTED ABS FLOWS (discovery only; nothing here is used by
      UNIT_MEASURE: Unit of Measure (2): AUD: Australian Dollars; IN: Index Numbers
    headline-looking series (Australia, seasonally adjusted or trend): 0
 
--- flow BA_GCCSA: 2045736 rows, 61992 series
+-- flow BA_GCCSA: 2107728 rows, 61992 series
    dimensions:
      MEASURE: Measure (3): 1: Number of dwelling units; 2: Value of building jobs; 3: Number of building jobs valued $50,000 or more
      VALUE: Value Range (7): 1: Total; 2: Value of $50 million and over; 3: Value of $20 million to less than $50 million; 4: Value of $5 million to less than $20 million; 5: Value of $1 million to less than $5 million; 6: Value of $250,000 to less than $1 million; 7: Value of $50,000 to less than $250,000
@@ -725,7 +725,7 @@ SERIES INSIDE THE SHORTLISTED ABS FLOWS (discovery only; nothing here is used by
      M1: Sales | CVM: Chain Volume Measures | E: Construction | TOT: TOTAL | 20: Seasonally Adjusted | AUS: Australia | Q: Quarterly | AUD: Australian Dollars
      M4: Inventories quarterly percentage change | CVM: Chain Volume Measures | N: Administrative and Support Services | TOT: TOTAL | 20: Seasonally Adjusted | AUS: Australia | Q: Quarterly | PCT: Percent
 
--- flow ANA_SFD: 32872 rows, 3360 series
+-- flow ANA_SFD: 36960 rows, 3360 series
    dimensions:
      MEASURE: Measure (5): C: Current prices; PCT_RC: Current prices - Revisions to Percentage Changes; PCT_RCH: Chain Volume Measures - Revisions to Percentage Changes; PCT_VCH: Chain volume measures - Percentage changes; VCH: Chain volume measures
      DATA_ITEM: Data Item (59): COE: Total compensation of employees; FCE: Final consumption expenditure; FCEH: Final consumption expenditure; FCE_ALTH: Final consumption expenditure - Alcoholic beverages; FCE_AMSH: Final consumption expenditure - Accommodation services; FCE_BPAH: Final consumption expenditure - Newspapers, books and stationery; FCE_CFFH: Final consumption expenditure - Clothing and footwear; FCE_CGTH: Final consumption expenditure - Cigarettes and tobacco; FCE_CSP: Final consumption expenditure - Sporting, recreational and cultural entertainment services; FCE_CTRH: Final consumption expenditure - Catering services; FCE_EDUH: Final consumption expenditure - Education services; FCE_FARH: Final consumption expenditure - Transport services; FCE_FHEH: Final consumption expenditure - Furnishings and household equipment; FCE_FHG: Final consumption expenditure - Furniture, floor coverings and household goods ...
@@ -1017,7 +1017,7 @@ SERIES INSIDE THE SHORTLISTED ABS FLOWS (discovery only; nothing here is used by
      UNIT_MEASURE: Unit of Measure (4): IN: Index Numbers; IP: Index Points; NA: Not Applicable; PCT: Percent
    headline-looking series (Australia, seasonally adjusted or trend): 0
 
--- flow ANA_EXP: 5658 rows, 570 series
+-- flow ANA_EXP: 6270 rows, 570 series
    dimensions:
      MEASURE: Measure (10): C: Current prices; DCH: Implicit price deflators; FCH: Chain price indexes; PCT_DCH: Implicit price deflators - Percentage changes; PCT_FCH: Chain price indexes - Percentage Changes; PCT_RC: Current prices - Revisions to Percentage Changes; PCT_RCH: Chain Volume Measures - Revisions to Percentage Changes; PCT_VCH: Chain volume measures - Percentage changes; TCH: Contributions to Growth  - Chain volume measures; VCH: Chain volume measures
      DATA_ITEM: Data Item (34): DFD: Domestic final demand; FCE: Final consumption expenditure; FCE_DEF: Final consumption expenditure - Defence; FCE_NDEF: Final consumption expenditure - Non-defence; GFC: Gross fixed capital formation; GFC_AAD: Gross fixed capital formation - Dwellings - Alterations and additions; GFC_ART: Gross fixed capital formation - Intellectual property products - Artistic originals; GFC_CBR: Gross fixed capital formation - Cultivated biological resources; GFC_CSW: Gross fixed capital formation - Intellectual property products - Computer software; GFC_DEF: Gross fixed capital formation - Defence; GFC_DWL: Gross fixed capital formation - Dwellings - Total; GFC_EQP: Gross fixed capital formation - Machinery and equipment - Total; GFC_IPP: Gross fixed capital formation - Intellectual property products; GFC_MEX: Gross fixed capital formation - Intellectual property products - Mineral and petroleum exploration ...
@@ -1097,3 +1097,82 @@ SERIES INSIDE THE SHORTLISTED ABS FLOWS (discovery only; nothing here is used by
      VCH: Chain volume measures | FCE_NDEF: Final consumption expenditure - Non-defence | GGC: General government - National | 20: Seasonally Adjusted | AUS: Australia | Q: Quarterly | AUD: Australian Dollars
      VCH: Chain volume measures | GFC: Gross fixed capital formation | GGS_SL: General government - State and local | 30: Trend | AUS: Australia | Q: Quarterly | AUD: Australian Dollars
      VCH: Chain volume measures | GFC_RAD: Gross fixed capital formation - Intellectual property products - Research and development | PSS: Private | 30: Trend | AUS: Australia | Q: Quarterly | AUD: Australian Dollars
+
+-- flow BOP: 7850 rows, 742 series
+   dimensions:
+     MEASURE: Measure (5): 1: Current Prices; 2: Chain Volume Measures; 3: Implicit Price Indexes; 4: Terms of Trade; 5: Chain Laspeyres Price Indexes
+     DATA_ITEM: Data Item (333): 1000: Goods credits; 100: Current account; 1050: Goods credits, General merchandise; 1100: Goods credits, Rural goods; 110: Goods and services credits; 1150: Goods credits, Rural goods, Meat and meat preparations; 1200: Goods credits, Rural goods, Cereal grains and cereal preparations; 120: Goods and services debits; 1250: Goods credits, Rural goods, Wool and sheepskins; 1300: Goods credits, Rural goods, Other rural; 130: Goods and services; 1350: Goods credits, Non-rural goods; 1400: Goods credits, Non-rural goods, Metal ores and minerals; 1450: Goods credits, Non-rural goods, Coal, coke and briquettes ...
+     TSEST: Adjustment Type (3): 10: Original; 20: Seasonally Adjusted; 30: Trend
+     FREQ: Frequency (2): A: Annual; Q: Quarterly
+     UNIT_MEASURE: Unit of Measure (2): AUD: Australian Dollars; IN: Index Numbers
+   headline-looking series (Australia, seasonally adjusted or trend): 221
+     1: Current Prices | 100: Current account | 20: Seasonally Adjusted | Q: Quarterly | AUD: Australian Dollars
+     1: Current Prices | 1050: Goods credits, General merchandise | 20: Seasonally Adjusted | Q: Quarterly | AUD: Australian Dollars
+     2: Chain Volume Measures | 110: Goods and services credits | 20: Seasonally Adjusted | Q: Quarterly | AUD: Australian Dollars
+     2: Chain Volume Measures | 1650: Goods credits, Non-rural goods, Transport equipment | 20: Seasonally Adjusted | Q: Quarterly | AUD: Australian Dollars
+     1: Current Prices | 1780: Goods credits, Non-rural goods, Other non-rural, Other | 20: Seasonally Adjusted | Q: Quarterly | AUD: Australian Dollars
+     2: Chain Volume Measures | 2300: Goods debits, Consumption goods, Textiles, clothing and footwear | 20: Seasonally Adjusted | Q: Quarterly | AUD: Australian Dollars
+     2: Chain Volume Measures | 2850: Goods debits, Intermediate and other merchandise goods, Food and beverages, mainly for industry | 20: Seasonally Adjusted | Q: Quarterly | AUD: Australian Dollars
+     1: Current Prices | 3100: Goods debits, Intermediate and other merchandise goods, Other parts for capital goods | 20: Seasonally Adjusted | Q: Quarterly | AUD: Australian Dollars
+     2: Chain Volume Measures | 4100: Services credits, Maintenance and repair services n.i.e. | 20: Seasonally Adjusted | Q: Quarterly | AUD: Australian Dollars
+     2: Chain Volume Measures | 4550: Services credits, Other services | 20: Seasonally Adjusted | Q: Quarterly | AUD: Australian Dollars
+     1: Current Prices | 6300: Services debits, Other transport | 20: Seasonally Adjusted | Q: Quarterly | AUD: Australian Dollars
+     2: Chain Volume Measures | 6350: Services debits, Postal and courier services | 20: Seasonally Adjusted | Q: Quarterly | AUD: Australian Dollars
+     1: Current Prices | 8100: Secondary income | 20: Seasonally Adjusted | Q: Quarterly | AUD: Australian Dollars
+     1: Current Prices | 170: Goods | 30: Trend | Q: Quarterly | AUD: Australian Dollars
+     1: Current Prices | 5450: Memorandum items - Tourism related services credits | 30: Trend | Q: Quarterly | AUD: Australian Dollars
+     1: Current Prices | 6250: Services debits, Freight transport | 30: Trend | Q: Quarterly | AUD: Australian Dollars
+     2: Chain Volume Measures | 1100: Goods credits, Rural goods | 20: Seasonally Adjusted | Q: Quarterly | AUD: Australian Dollars
+     1: Current Prices | 1600: Goods credits, Non-rural goods, Machinery | 20: Seasonally Adjusted | Q: Quarterly | AUD: Australian Dollars
+     2: Chain Volume Measures | 1800: Goods credits, Non-rural goods, Goods procured in ports by carriers | 20: Seasonally Adjusted | Q: Quarterly | AUD: Australian Dollars
+     1: Current Prices | 2250: Goods debits, Consumption goods, Non-industrial transport equipment | 20: Seasonally Adjusted | Q: Quarterly | AUD: Australian Dollars
+     1: Current Prices | 2800: Goods debits, Intermediate and other merchandise goods | 20: Seasonally Adjusted | Q: Quarterly | AUD: Australian Dollars
+     2: Chain Volume Measures | 3150: Goods debits, Intermediate and other merchandise goods, Organic and inorganic chemicals | 20: Seasonally Adjusted | Q: Quarterly | AUD: Australian Dollars
+     1: Current Prices | 4050: Services credits, Manufacturing services on physical inputs owned by others | 20: Seasonally Adjusted | Q: Quarterly | AUD: Australian Dollars
+     2: Chain Volume Measures | 4400: Services credits, Travel | 20: Seasonally Adjusted | Q: Quarterly | AUD: Australian Dollars
+     2: Chain Volume Measures | 6550: Services debits, Other services | 20: Seasonally Adjusted | Q: Quarterly | AUD: Australian Dollars
+     1: Current Prices | 4250: Services credits, Freight transport | 30: Trend | Q: Quarterly | AUD: Australian Dollars
+     1: Current Prices | 7450: Memorandum items - Tourism related services debits | 30: Trend | Q: Quarterly | AUD: Australian Dollars
+     1: Current Prices | 2450: Goods debits, Capital goods | 30: Trend | Q: Quarterly | AUD: Australian Dollars
+     2: Chain Volume Measures | 1700: Goods credits, Non-rural goods, Other manufactures | 20: Seasonally Adjusted | Q: Quarterly | AUD: Australian Dollars
+     2: Chain Volume Measures | 1780: Goods credits, Non-rural goods, Other non-rural, Other | 20: Seasonally Adjusted | Q: Quarterly | AUD: Australian Dollars
+     1: Current Prices | 1900: Goods credits, Non-monetary gold | 20: Seasonally Adjusted | Q: Quarterly | AUD: Australian Dollars
+     1: Current Prices | 2500: Goods debits, Capital goods, Machinery and industrial equipment | 20: Seasonally Adjusted | Q: Quarterly | AUD: Australian Dollars
+     2: Chain Volume Measures | 2600: Goods debits, Capital goods, Telecommunications equipment | 20: Seasonally Adjusted | Q: Quarterly | AUD: Australian Dollars
+     1: Current Prices | 2850: Goods debits, Intermediate and other merchandise goods, Food and beverages, mainly for industry | 20: Seasonally Adjusted | Q: Quarterly | AUD: Australian Dollars
+     2: Chain Volume Measures | 4150: Services credits, Transport | 20: Seasonally Adjusted | Q: Quarterly | AUD: Australian Dollars
+     2: Chain Volume Measures | 4350: Services credits, Postal and courier sevices | 20: Seasonally Adjusted | Q: Quarterly | AUD: Australian Dollars
+     1: Current Prices | 6050: Services debits, Manufacturing services on physical inputs owned by others | 20: Seasonally Adjusted | Q: Quarterly | AUD: Australian Dollars
+     2: Chain Volume Measures | 6050: Services debits, Manufacturing services on physical inputs owned by others | 20: Seasonally Adjusted | Q: Quarterly | AUD: Australian Dollars
+     1: Current Prices | 8700: Primary income | 20: Seasonally Adjusted | Q: Quarterly | AUD: Australian Dollars
+     1: Current Prices | 180: Services | 30: Trend | Q: Quarterly | AUD: Australian Dollars
+     1: Current Prices | 110: Goods and services credits | 20: Seasonally Adjusted | Q: Quarterly | AUD: Australian Dollars
+     1: Current Prices | 1350: Goods credits, Non-rural goods | 20: Seasonally Adjusted | Q: Quarterly | AUD: Australian Dollars
+     2: Chain Volume Measures | 1350: Goods credits, Non-rural goods | 20: Seasonally Adjusted | Q: Quarterly | AUD: Australian Dollars
+     2: Chain Volume Measures | 2050: Goods debits, General merchandise | 20: Seasonally Adjusted | Q: Quarterly | AUD: Australian Dollars
+     1: Current Prices | 3050: Goods debits, Intermediate and other merchandise goods, Parts for ADP equipment | 20: Seasonally Adjusted | Q: Quarterly | AUD: Australian Dollars
+     1: Current Prices | 3400: Goods debits, Intermediate and other merchandise goods, Processed industrial supplies n.e.s. | 20: Seasonally Adjusted | Q: Quarterly | AUD: Australian Dollars
+     2: Chain Volume Measures | 3400: Goods debits, Intermediate and other merchandise goods, Processed industrial supplies n.e.s. | 20: Seasonally Adjusted | Q: Quarterly | AUD: Australian Dollars
+     1: Current Prices | 4350: Services credits, Postal and courier sevices | 20: Seasonally Adjusted | Q: Quarterly | AUD: Australian Dollars
+     2: Chain Volume Measures | 6300: Services debits, Other transport | 20: Seasonally Adjusted | Q: Quarterly | AUD: Australian Dollars
+     2: Chain Volume Measures | 6400: Services debits, Travel | 20: Seasonally Adjusted | Q: Quarterly | AUD: Australian Dollars
+     1: Current Prices | 1000: Goods credits | 30: Trend | Q: Quarterly | AUD: Australian Dollars
+     1: Current Prices | 4000: Services credits | 30: Trend | Q: Quarterly | AUD: Australian Dollars
+     1: Current Prices | 1000: Goods credits | 20: Seasonally Adjusted | Q: Quarterly | AUD: Australian Dollars
+     1: Current Prices | 1400: Goods credits, Non-rural goods, Metal ores and minerals | 20: Seasonally Adjusted | Q: Quarterly | AUD: Australian Dollars
+     2: Chain Volume Measures | 1900: Goods credits, Non-monetary gold | 20: Seasonally Adjusted | Q: Quarterly | AUD: Australian Dollars
+     1: Current Prices | 2600: Goods debits, Capital goods, Telecommunications equipment | 20: Seasonally Adjusted | Q: Quarterly | AUD: Australian Dollars
+     2: Chain Volume Measures | 2650: Goods debits, Capital goods, Civil aircraft and confidentialised items | 20: Seasonally Adjusted | Q: Quarterly | AUD: Australian Dollars
+     2: Chain Volume Measures | 3350: Goods debits, Intermediate and other merchandise goods, Plastics | 20: Seasonally Adjusted | Q: Quarterly | AUD: Australian Dollars
+     1: Current Prices | 3450: Goods debits, Intermediate and other merchandise goods, Other merchandise goods | 20: Seasonally Adjusted | Q: Quarterly | AUD: Australian Dollars
+     2: Chain Volume Measures | 6000: Services debits | 20: Seasonally Adjusted | Q: Quarterly | AUD: Australian Dollars
+     1: Current Prices | 6100: Services debits, Maintenance and repair services n.i.e. | 20: Seasonally Adjusted | Q: Quarterly | AUD: Australian Dollars
+     1: Current Prices | 100: Current account | 30: Trend | Q: Quarterly | AUD: Australian Dollars
+     1: Current Prices | 1350: Goods credits, Non-rural goods | 30: Trend | Q: Quarterly | AUD: Australian Dollars
+     1: Current Prices | 4050: Services credits, Manufacturing services on physical inputs owned by others | 30: Trend | Q: Quarterly | AUD: Australian Dollars
+     2: Chain Volume Measures | 1050: Goods credits, General merchandise | 20: Seasonally Adjusted | Q: Quarterly | AUD: Australian Dollars
+     1: Current Prices | 1150: Goods credits, Rural goods, Meat and meat preparations | 20: Seasonally Adjusted | Q: Quarterly | AUD: Australian Dollars
+     2: Chain Volume Measures | 120: Goods and services debits | 20: Seasonally Adjusted | Q: Quarterly | AUD: Australian Dollars
+     1: Current Prices | 170: Goods | 20: Seasonally Adjusted | Q: Quarterly | AUD: Australian Dollars
+     2: Chain Volume Measures | 1850: Goods credits, Net exports of goods under merchanting | 20: Seasonally Adjusted | Q: Quarterly | AUD: Australian Dollars
+     2: Chain Volume Measures | 2250: Goods debits, Consumption goods, Non-industrial transport equipment | 20: Seasonally Adjusted | Q: Quarterly | AUD: Australian Dollars
