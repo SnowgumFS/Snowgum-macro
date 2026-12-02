@@ -83,6 +83,17 @@ def discover(cfg):
             except Exception as e:
                 print(f"\n-- flow {flow}: could not scan ({e})")
 
+def headline_cpi():
+    """Headline CPI, year-ended % change (original series, as the ABS reports it), for the reference strip in the banner. Optional:
+    a failure shows a dash in the banner and never blocks publication."""
+    try:
+        _, raw = abs_api.fetch_csv("CPI", "3.10001.10.50.M", start="2024")
+        s, ident = abs_api.select_series(raw, ["3: Percentage change from previous year |", "| 10001: All groups CPI |", "| 10: Original |"], [], "M")
+        return {"period": str(s.index[-1]), "value": round(float(s.iloc[-1]), 2), "series": ident}
+    except Exception as e:
+        print("headline CPI for the banner not available:", e)
+        return None
+
 def run(cfg, ass):
     today, prov, checks, S = pd.Timestamp.today().normalize(), {}, [], {}
     pins = json.loads(PIN.read_text()) if PIN.exists() else {}
@@ -163,6 +174,7 @@ def run(cfg, ass):
                     "trigger_levels": trig},
            "latest": {n: {"period": str(s.index[-1])[:10], "value": round(float(s.iloc[-1]), 3)} for n, s in S.items()},
            "sources": prov, "checks": checks}
+    out["banner"] = {"cpi_headline_annual": headline_cpi()}
     from . import gdp_live, inflation_trend
     out["gdp"] = gdp_live.daily(g, today)
     out["inflation_trend"] = inflation_trend.daily()

@@ -139,12 +139,32 @@ def fetch():
         print("monthly trimmed mean not available:", e)
     return pi_q, id_q, pi_m, id_m
 
+def multivariate(pi_q, out):
+    """The multivariate (sector) trend, compared with the univariate trend on the SAME quarters, as forecasts of both the trimmed
+    mean and headline CPI over the next four quarters. Never raises."""
+    try:
+        from . import inflation_mct as M
+        series, idents, basis = M.fetch()
+        m = M.build(series, basis)
+        mct = m.pop("_series")
+        uni = pd.Series({pd.Period(q, "Q"): t for q, t, _ in out["history"]})
+        common = mct.index.intersection(uni.index)
+        head = series[M.HEADLINE]
+        m["compare"] = {"from": str(common[0]) if len(common) else None, "n_quarters": int(len(common)),
+                        "trimmed_mean": {"multivariate": M.track(pi_q, mct[common]), "univariate": M.track(pi_q, uni[common])},
+                        "headline": {"multivariate": M.track(head, mct[common]), "univariate": M.track(head, uni[common])}}
+        m["series"] = idents
+        return m
+    except Exception as e:
+        return {"status": "error", "reason": f"{type(e).__name__}: {str(e)[:500]}"}
+
 def daily():
     """Entry point for the daily build. Never raises."""
     try:
         pi_q, id_q, pi_m, id_m = fetch()
         out = build(pi_q, pi_m)
         out["series"] = {"quarterly": id_q, "monthly": id_m}
+        out["multivariate"] = multivariate(pi_q, out)
         return out
     except Exception as e:
         return {"status": "error", "reason": f"{type(e).__name__}: {str(e)[:300]}"}

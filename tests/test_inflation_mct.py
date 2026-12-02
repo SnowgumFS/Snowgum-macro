@@ -1,0 +1,51 @@
+import numpy as np, pandas as pd, pytest
+from pipeline import inflation_mct as M, inflation_trend as U
+
+def synthetic(n=150, seed=1):
+    """Groups with different persistence; headline = fixed-weight sum. The multivariate trend should track the true aggregate trend."""
+    rng = np.random.default_rng(seed); idx = pd.period_range("1987Q1", periods=n, freq="Q")
+    w = rng.dirichlet(np.ones(len(M.GROUPS)) * 3)
+    series, true_tr = {}, 0
+    for i, g in enumerate(M.GROUPS):
+        noisy = i % 2 == 0
+        tau = 2.5 + np.cumsum(rng.normal(0, 0.05 if noisy else 0.2, n))
+        ann = tau + rng.normal(0, 3.0 if noisy else 0.5, n)
+        series[g] = pd.Series(((1 + ann / 100) ** 0.25 - 1) * 100, index=idx)
+        true_tr = true_tr + w[i] * tau
+    series[M.HEADLINE] = sum(w[i] * series[g] for i, g in enumerate(M.GROUPS))
+    return series, w, pd.Series(true_tr, index=idx)
+
+def test_weights_are_recovered_from_the_aggregation():
+    series, w, _ = synthetic()
+    Y = pd.DataFrame({g: series[g] for g in M.GROUPS})
+    est, fit = M.weights_at(Y, series[M.HEADLINE], Y.index[-1])
+    assert np.allclose(est.values, w, atol=0.02) and fit < 1e-6
+
+def test_multivariate_trend_beats_the_raw_headline_as_a_trend_estimate():
+    series, w, true_tr = synthetic()
+    out = M.build(series)
+    mct = out["_series"]
+    head = U.annualise(series[M.HEADLINE], 4).reindex(mct.index)
+    e_m = np.sqrt(np.mean((mct - true_tr.reindex(mct.index)) ** 2)); e_h = np.sqrt(np.mean((head - true_tr.reindex(mct.index)) ** 2))
+    assert e_m < 0.6 * e_h
+    assert abs(sum(s["contribution"] for s in out["sectors"]) - out["trend"]) < 0.05 and len(out["sectors"]) == 11
+
+def test_label_matching_is_exact():
+    rows = []
+    for name in ["Housing", "Housing excluding something", "All groups CPI"]:
+        rows.append({"MEASURE: M": "2: Percentage change from previous period", "INDEX: I": f"1: {name}", "TSEST: T": "20: Seasonally Adjusted",
+                     "REGION: R": "50: Weighted average", "FREQ: F": "Q: Quarterly", "TIME_PERIOD: t": "2026-Q3", "OBS_VALUE: v": 1.0})
+    raw = pd.DataFrame(rows).to_csv(index=False).encode()
+    s, ident = M._pick(raw, "Housing")
+    assert "Housing excluding" not in ident
+
+def test_daily_attaches_a_comparison_or_an_error_without_failing(monkeypatch):
+    series, w, _ = synthetic()
+    monkeypatch.setattr(M, "fetch", lambda: (series, {g: g for g in series}, {g: "SA" for g in series}))
+    tm = U.annualise(series[M.HEADLINE], 4) * 0 + series[M.HEADLINE]
+    out = U.build(tm)
+    m = U.multivariate(tm, out)
+    assert m["status"] == "ok" and m["compare"]["n_quarters"] > 40
+    assert m["compare"]["headline"]["multivariate"]["n"] == m["compare"]["headline"]["univariate"]["n"]
+    monkeypatch.setattr(M, "fetch", lambda: (_ for _ in ()).throw(RuntimeError("down")))
+    assert U.multivariate(tm, out)["status"] == "error"
