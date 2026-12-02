@@ -11,8 +11,9 @@ def test_run_models_end_to_end_on_synthetic_data():
     res = r.run_models(gp, panel, specs, today, start=pd.Period("2012Q1", "Q"), loo=("good1",), profile_offsets=(-107, -16, 60),
                        variants={**{k: v for k, v in r.VARIANTS.items() if k != "nab_only"}, "nab_only": dict(r.VARIANTS["nab_only"], only=("good1",))})
     t = r.text(res, "synthetic GDP")
-    assert set(res["horizons"]) == set(r.VARIANTS)
-    for v in r.VARIANTS:
+    agg = [v for v in r.VARIANTS if not r.VARIANTS[v].get("components")]          # the component model needs ANA_EXP targets; tested separately
+    assert set(res["horizons"]) == set(agg)
+    for v in agg:
         for h in r.HORIZONS:
             info, bt = res["horizons"][v][h]
             assert info["n"] >= 20 and "all" in info["yoy"] and f"===== {h.upper()} / {v.upper()}" in t

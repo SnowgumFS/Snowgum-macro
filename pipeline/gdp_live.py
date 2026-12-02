@@ -68,23 +68,22 @@ def info_scale(blob, off, h):
     base = at(nowcast.ASOF[h])
     return float(at(off) / base) if base else 1.0
 
-def run_live(g, panel, specs, today, model, h, t, back):
-    r = nowcast.live_nowcast(g, panel, specs, t, today, back=back, **R.VARIANTS[model])
-    return None if r is None else r
+def run_live(g, panel, specs, today, model, h, t, back, targets=None):
+    return R._live(g, panel, specs, t, today, back, R.VARIANTS[model], targets)
 
-def build(g, panel, specs, today, blob=None, vint=VINTAGES):
+def build(g, panel, specs, today, blob=None, vint=VINTAGES, targets=None):
     blob = blob if blob is not None else json.loads(BACKTEST.read_text())
-    targets = R.live_targets(g.index[-1], today)
+    tq = R.live_targets(g.index[-1], today)
     age = (pd.Timestamp(today) - pd.Timestamp(blob["today"])).days
     out = {"status": "ok", "as_of": str(pd.Timestamp(today).date()), "backtest_date": blob["today"], "backtest_age_days": age,
            "backtest_stale": age > MAX_BACKTEST_AGE, "rule": "Headline model per horizon = lowest out-of-sample RMSE (pandemic quarters "
            "excluded) in the latest backtest; the trend benchmark is shown alongside.", "horizons": {}, "inputs": sorted(panel)}
     live_pts, trend_pts = {}, {}
-    for h, (t, back) in targets.items():
-        hb = headline(blob, h)
+    for h, (t, back) in tq.items():
+        hb = headline(blob, h, [c for c in CANDIDATES if targets or not R.VARIANTS[c].get("components")])
         if hb is None: continue
         v, sc = hb
-        r = run_live(g, panel, specs, today, v, h, t, back)
+        r = run_live(g, panel, specs, today, v, h, t, back, targets)
         tr = run_live(g, panel, specs, today, "trend_only", h, t, back)
         if r is None: continue
         e = errors(blob, v, h) * info_scale(blob, r["off"], h)     # errors from the backtest, rescaled to today's point in the quarter
@@ -92,6 +91,8 @@ def build(g, panel, specs, today, blob=None, vint=VINTAGES):
         beats = sc["ratio"] is not None and sc["ratio"] < 1 and sc["dm_p"] is not None and sc["dm_p"] < SIG
         out["horizons"][h] = {"target": str(t), "model": v, "point": round(r["point"], 2), "lo80": None if lo is None else round(lo, 2),
                               "hi80": None if hi is None else round(hi, 2), "trend": None if tr is None else round(tr["point"], 2),
+                              "components": {k: round(float(x), 2) for k, x in r["weights"].items()} if R.VARIANTS[v].get("components") else None,
+                              "component_sources": r.get("sources"),
                               "as_of_days": r["off"], "weights": {k: round(float(w), 3) for k, w in sorted(r["weights"].items(), key=lambda kv: -kv[1])[:8]},
                               "score": sc, "beats_trend": bool(beats)}
         live_pts[t] = r["point"]
@@ -102,15 +103,15 @@ def build(g, panel, specs, today, blob=None, vint=VINTAGES):
     L = {h: {"target": x["target"], "point": x["point"]} for h, x in out["horizons"].items()}
     R.add_yoy(g, L)
     for h, x in L.items(): out["horizons"][h]["yoy"] = x["yoy"]
-    if "prev" not in targets:
+    if "prev" not in tq:
         hp = headline(blob, "prev")
         out["last_print"] = last_preprint(g, hp[0], vint) if hp else None
     # chart data, in the shape the dashboard template already draws
     act = [[round(xq(q), 4), round(float(v), 2)] for q, v in g.items() if q >= pd.Period("1995Q1", "Q")]
     models, proj = {}, {}
     for h in R.HORIZONS:
-        hb = headline(blob, h)
-        if hb: models[h] = [[round(xq(pd.Period(q, "Q")), 4), round(m, 2)] for q, a, m in blob["variants"][hb[0]][h]]
+        mv = out["horizons"][h]["model"] if h in out["horizons"] else (headline(blob, h) or [None])[0]
+        if mv: models[h] = [[round(xq(pd.Period(q, "Q")), 4), round(m, 2)] for q, a, m in blob["variants"][mv][h]]
         if h in out["horizons"]:
             x = out["horizons"][h]
             if x["lo80"] is not None:
@@ -130,7 +131,12 @@ def daily(g, today):
         panel, specs, rows, _ = inputs.load(yaml.safe_load(open("config/nowcast_inputs.yaml")), today)
         use = {n for n, i, raw, s, sp, err in rows if not err and inputs.assess(raw, s, sp, today)[0]}
         dropped = sorted(n for n, i, raw, s, sp, err in rows if n not in use)
-        out = build(g, {k: v for k, v in panel.items() if k in use}, specs, today)
+        try:
+            from . import component_model
+            targets = component_model.load_targets()
+        except Exception:
+            targets = None                                   # the component model is then simply not a candidate today
+        out = build(g, {k: v for k, v in panel.items() if k in use}, specs, today, targets=targets)
         out["inputs_not_used_today"] = dropped
         d = VINTAGES[1]; d.mkdir(parents=True, exist_ok=True)
         (d / f"{pd.Timestamp(today).date()}.json").write_text(json.dumps(out["vintage"], default=float))   # never overwritten by a later day

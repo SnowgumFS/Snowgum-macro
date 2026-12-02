@@ -43,6 +43,8 @@ VARIANTS = {
     "trend_only": dict(method="baseline", trend=TREND, exclude=COVID),
     "anchor_only": dict(method="baseline", anchor=12, exclude=COVID),
     "nab_only": dict(method="combo", trend=TREND, exclude=COVID, winsor=WINSOR, only=(NAB,)),
+    # Component model: a bridge per expenditure component (pipeline/component_model.py), summed. Needs the ANA_EXP targets.
+    "components": dict(components=True),
 }
 BENCHMARKS = ("trend_only", "anchor_only", "nab_only")
 LOO_VARIANTS = ("combo_trend", "pls_trend")
@@ -106,18 +108,38 @@ def backtest_blob(res, g):
     out["profile"] = {v: [[int(o), float(r["rmse"])] for o, r in df.iterrows()] for v, df in res.get("profile", {}).items() if len(df)}
     return out
 
-def run_models(g, panel, specs, today, start=START, loo=("household_spending", "surveys"), profile_offsets=PROFILE_OFFSETS, variants=None):
+def _backtest(g, panel, specs, h, start, opt, targets, res):
+    if not opt.get("components"):
+        return nowcast.backtest(g, panel, specs, h, start=start, **opt)
+    from . import component_model
+    agg = res["horizons"].get(component_model.AGG, {}).get(h)
+    bt = component_model.backtest(g, targets, panel, specs, h, start=start, agg=None if agg is None else agg[1]["model"])[0]
+    ref = res["horizons"].get("trend_only", {}).get(h)                 # GDP-level benchmarks, the same for every model
+    if ref is not None:
+        bt["bench"] = ref[1]["bench"].reindex(bt.index); bt["bench_roll"] = ref[1]["bench_roll"].reindex(bt.index)
+    return bt.dropna(subset=["bench"])
+
+def _live(g, panel, specs, t, today, back, opt, targets):
+    if not opt.get("components"):
+        return nowcast.live_nowcast(g, panel, specs, t, today, back=back, **opt)
+    from . import component_model
+    a = nowcast.live_nowcast(g, panel, specs, t, today, back=back, **VARIANTS[component_model.AGG])
+    pt, parts, src = component_model.live(g, targets, panel, specs, t, today, back=back, agg=None if a is None else a["point"])
+    return None if pt is None else {"point": pt, "weights": parts, "sources": src, "off": (pd.Timestamp(today) - nowcast._end(t)).days, "back": back, "anchor": None}
+
+def run_models(g, panel, specs, today, start=START, loo=("household_spending", "surveys"), profile_offsets=PROFILE_OFFSETS, variants=None, targets=None):
     res = {"today": str(pd.Timestamp(today).date()), "inputs": sorted(panel), "horizons": {}, "live": {}, "profile": {}}
-    variants = {v: o for v, o in (variants or VARIANTS).items() if not o.get("only") or any(c in panel for c in o["only"])}
+    variants = {v: o for v, o in (variants or VARIANTS).items() if (not o.get("only") or any(c in panel for c in o["only"])) and (not o.get("components") or targets)}
+    variants = dict(sorted(variants.items(), key=lambda kv: bool(kv[1].get("components"))))     # components last: it borrows trend_only's benchmarks
     for vname, opt in variants.items():
         res["horizons"][vname] = {}
         for h in HORIZONS:
-            bt = nowcast.backtest(g, panel, specs, h, start=start, **opt)
+            bt = _backtest(g, panel, specs, h, start, opt, targets, res)
             info = {"scores": score_windows(bt), "n": len(bt),
                     "mean_weights": pd.DataFrame(list(bt["weights"])).fillna(0).mean().sort_values(ascending=False).round(3).to_dict() if len(bt) else {},
                     "recent": [(str(q), round(r.actual, 2), round(r.model, 2), round(r.bench_roll, 2) if r.bench_roll == r.bench_roll else float("nan")) for q, r in bt.tail(8).iterrows()],
                     "without": {}}
-            if vname in LOO_VARIANTS:
+            if vname in LOO_VARIANTS and not opt.get("components"):
                 for name in loo:             # a name is one input or a whole group (every input whose spec has that group)
                     drop = {k for k in panel if k == name or specs[k].get("group") == name}
                     if drop and len(panel) > len(drop):
@@ -127,11 +149,11 @@ def run_models(g, panel, specs, today, start=START, loo=("household_spending", "
         for h in HORIZONS:
             info, bt = res["horizons"][vname][h]
             info["yoy"] = yoy_scores(g, bt, res["horizons"][vname]["now"][1], h)
-    targets = live_targets(g.index[-1], today)
+    tq = live_targets(g.index[-1], today)
     for vname, opt in variants.items():
         res["live"][vname] = {}
-        for h, (t, back) in targets.items():
-            r = nowcast.live_nowcast(g, panel, specs, t, today, back=back, **opt)
+        for h, (t, back) in tq.items():
+            r = _live(g, panel, specs, t, today, back, opt, targets)
             if r:
                 lo, hi, n = interval(res["horizons"][vname][h][1], r["point"])
                 res["live"][vname][h] = {"target": str(t), "point": round(r["point"], 3), "lo80": round(lo, 3), "hi80": round(hi, 3), "n_errors": n,
@@ -183,6 +205,7 @@ def text(res, gdp_ident):
     L = ["GDP NOWCAST: BACKTEST AND LIVE ESTIMATES, ITERATION 4 (for review; not shown on the public dashboard)", f"run date {res['today']}",
          f"target: {gdp_ident}", f"inputs used ({len(res['inputs'])}): {', '.join(res['inputs'])}",
          "Methods: COMBO = one-variable bridge regressions combined by inverse error; FACTOR = first principal component of each indicator group (activity, labour, investment, financial, surveys) regressed on growth; "
+         "COMPONENTS = a separate skill-weighted bridge for each expenditure component (household consumption, dwellings, other private investment, inventories, exports, imports; government, public investment and the statistical discrepancy on their own trends), summed to GDP; "
          "PLS = ONE supervised diffusion index whose weights are each indicator's covariance with growth (built to track GDP); RIDGE_CV = all indicators in one regression with the penalty chosen by leave-one-out cross-validation inside the training window. "
          "Baselines: ANCHORED = growth relative to the mean of the last 12 published quarters; TREND = growth relative to an OLS linear trend fitted to the latest 60 usable quarters (the general downward drift in GDP growth). "
          "EX = pandemic quarters (2020Q1-2021Q4) left out of EVERY estimation step (coefficients, weights, factors, baseline); they are still scored. LEGACY = the earlier specification, pandemic in the training data. "
@@ -238,13 +261,18 @@ def main(argv=None):
             if ok: panel[n], specs[n] = p2[n], s2[n]; notes.append(f"private input used: {n} = {i}; {len(s)} monthly values {raw.index[0]} to {raw.index[-1]}" + (" (PROVISIONAL)" if sp.get("provisional") else ""))
             else: notes.append(f"private input NOT used: {n}: {'; '.join(why)}")
     loo = ("household_spending", "surveys") + tuple(n for n, sp in specs.items() if sp.get("provisional"))
-    res = run_models(g, panel, specs, today, loo=loo)
+    try:
+        from . import component_model
+        targets = component_model.load_targets()
+    except Exception as e:
+        targets = None; notes.append(f"component model NOT run: {e}")
+    res = run_models(g, panel, specs, today, loo=loo, targets=targets)
     out = pathlib.Path(a.out or "docs/data"); out.mkdir(parents=True, exist_ok=True)
     t = text(res, ident)
     if a.private_store: t = "INTERNAL: THIS REPORT USES PRIVATE SURVEY VALUES AND MUST NOT BE PUBLISHED OR COPIED INTO A PUBLIC REPOSITORY\n" + "\n".join(notes) + "\n\n" + t
     (out / "nowcast_backtest_report.txt").write_text(t); print(t)
     blob = json.dumps({"today": res["today"], "inputs": res["inputs"], "live": res["live"],
-        "scores": {v: {h: res["horizons"][v][h][0]["scores"] for h in HORIZONS} for v in VARIANTS}}, default=float, indent=1)
+        "scores": {v: {h: res["horizons"][v][h][0]["scores"] for h in HORIZONS} for v in res["horizons"]}}, default=float, indent=1)
     (out / "nowcast_live.json").write_text(blob)
     (out / "nowcast_backtest.json").write_text(json.dumps(backtest_blob(res, g), default=float, separators=(",", ":")))
     # Every run also keeps its own dated copy that is never overwritten: this is the record of what was forecast BEFORE each GDP print,
