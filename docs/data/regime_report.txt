@@ -1,0 +1,170 @@
+REGIME TEST FOR THE GDP NOWCAST (public inputs only; diagnostic; the live model is unchanged)
+
+Question: do the indicators help when growth breaks from trend, and can that be known in advance?
+tilt = model forecast minus trend forecast; surprise = actual minus trend forecast. If the indicators carry signal, tilt predicts surprise (slope near 1).
+ratio = RMSE of the alternative / RMSE of trend alone on the same quarters (below 1 is better); p is the Diebold-Mariano test of that difference.
+
+===== PREV / COMBO_TREND
+A. EX POST (classified by the outcome, so not usable to forecast). slope of surprise on tilt (1 = the tilt is exactly right, 0 = no information)
+   calm (smallest third of surprises)     n  33  RMSE trend 0.10  model 0.15  slope -0.14 (t -0.8)  corr -0.14
+   middle third                           n  32  RMSE trend 0.28  model 0.35  slope -0.46 (t -1.4)  corr -0.25
+   turning points (largest third)         n  33  RMSE trend 0.69  model 0.71  slope -0.48 (t -0.5)  corr -0.09
+   pandemic quarters                      n   8  RMSE trend 3.34  model 3.22  slope 23.15 (t 6.0)  corr 0.93
+B. EX ANTE gates (known at the as-of date; ex-pandemic)
+   state 'tilt size' (11 quarters): model vs trend inside the state ratio 1.13 (p 0.37); gated forecast overall ratio 1.03 (p 0.35); incl. pandemic 0.99
+   state 'growth already off trend' (9 quarters): model vs trend inside the state ratio 1.30 (p 0.03); gated forecast overall ratio 1.05 (p 0.04); incl. pandemic 0.98
+C. CALIBRATED tilt (expanding slope, clipped 0 to 1.5): ex-pandemic ratio 1.00 (p 0.16, n 78); incl. pandemic ratio 1.00; average slope used 0.02, latest 0.00
+
+===== PREV / RIDGE_CV_TREND
+A. EX POST (classified by the outcome, so not usable to forecast). slope of surprise on tilt (1 = the tilt is exactly right, 0 = no information)
+   calm (smallest third of surprises)     n  33  RMSE trend 0.10  model 0.46  slope -0.04 (t -1.0)  corr -0.18
+   middle third                           n  32  RMSE trend 0.28  model 0.41  slope 0.13 (t 0.9)  corr 0.16
+   turning points (largest third)         n  33  RMSE trend 0.69  model 0.61  slope 0.74 (t 3.0)  corr 0.48
+   pandemic quarters                      n   8  RMSE trend 3.34  model 2.41  slope 2.91 (t 6.1)  corr 0.93
+B. EX ANTE gates (known at the as-of date; ex-pandemic)
+   state 'tilt size' (12 quarters): model vs trend inside the state ratio 1.74 (p 0.25); gated forecast overall ratio 1.15 (p 0.23); incl. pandemic 0.82
+   state 'growth already off trend' (9 quarters): model vs trend inside the state ratio 1.30 (p 0.35); gated forecast overall ratio 1.05 (p 0.32); incl. pandemic 0.80
+C. CALIBRATED tilt (expanding slope, clipped 0 to 1.5): ex-pandemic ratio 0.96 (p 0.55, n 78); incl. pandemic ratio 0.92; average slope used 0.31, latest 0.31
+
+===== PREV / PLS_TREND
+A. EX POST (classified by the outcome, so not usable to forecast). slope of surprise on tilt (1 = the tilt is exactly right, 0 = no information)
+   calm (smallest third of surprises)     n  33  RMSE trend 0.10  model 0.36  slope -0.05 (t -0.9)  corr -0.15
+   middle third                           n  32  RMSE trend 0.28  model 0.51  slope -0.10 (t -0.7)  corr -0.13
+   turning points (largest third)         n  33  RMSE trend 0.69  model 0.62  slope 0.97 (t 2.6)  corr 0.42
+   pandemic quarters                      n   8  RMSE trend 3.34  model 2.66  slope 4.10 (t 6.0)  corr 0.93
+B. EX ANTE gates (known at the as-of date; ex-pandemic)
+   state 'tilt size' (13 quarters): model vs trend inside the state ratio 1.82 (p 0.22); gated forecast overall ratio 1.14 (p 0.21); incl. pandemic 0.87
+   state 'growth already off trend' (9 quarters): model vs trend inside the state ratio 1.72 (p 0.24); gated forecast overall ratio 1.13 (p 0.22); incl. pandemic 0.88
+C. CALIBRATED tilt (expanding slope, clipped 0 to 1.5): ex-pandemic ratio 1.04 (p 0.54, n 78); incl. pandemic ratio 0.97; average slope used 0.25, latest 0.22
+
+===== PREV / COMBO_NOWIN
+A. EX POST (classified by the outcome, so not usable to forecast). slope of surprise on tilt (1 = the tilt is exactly right, 0 = no information)
+   calm (smallest third of surprises)     n  33  RMSE trend 0.10  model 0.15  slope -0.15 (t -0.8)  corr -0.14
+   middle third                           n  32  RMSE trend 0.28  model 0.35  slope -0.46 (t -1.4)  corr -0.25
+   turning points (largest third)         n  33  RMSE trend 0.69  model 0.70  slope -0.21 (t -0.2)  corr -0.04
+   pandemic quarters                      n   8  RMSE trend 3.34  model 3.15  slope 17.20 (t 10.6)  corr 0.97
+B. EX ANTE gates (known at the as-of date; ex-pandemic)
+   state 'tilt size' (10 quarters): model vs trend inside the state ratio 1.13 (p 0.38); gated forecast overall ratio 1.03 (p 0.35); incl. pandemic 0.97
+   state 'growth already off trend' (9 quarters): model vs trend inside the state ratio 1.29 (p 0.03); gated forecast overall ratio 1.05 (p 0.04); incl. pandemic 0.97
+C. CALIBRATED tilt (expanding slope, clipped 0 to 1.5): ex-pandemic ratio 1.02 (p 0.06, n 78); incl. pandemic ratio 1.00; average slope used 0.06, latest 0.00
+
+===== PREV / RIDGE_CV_NOWIN
+A. EX POST (classified by the outcome, so not usable to forecast). slope of surprise on tilt (1 = the tilt is exactly right, 0 = no information)
+   calm (smallest third of surprises)     n  33  RMSE trend 0.10  model 0.40  slope -0.04 (t -0.9)  corr -0.16
+   middle third                           n  32  RMSE trend 0.28  model 0.40  slope 0.11 (t 0.7)  corr 0.12
+   turning points (largest third)         n  33  RMSE trend 0.69  model 0.61  slope 0.77 (t 3.1)  corr 0.48
+   pandemic quarters                      n   8  RMSE trend 3.34  model 1.89  slope 2.12 (t 10.8)  corr 0.98
+B. EX ANTE gates (known at the as-of date; ex-pandemic)
+   state 'tilt size' (12 quarters): model vs trend inside the state ratio 1.53 (p 0.33); gated forecast overall ratio 1.10 (p 0.31); incl. pandemic 0.69
+   state 'growth already off trend' (9 quarters): model vs trend inside the state ratio 1.32 (p 0.32); gated forecast overall ratio 1.05 (p 0.30); incl. pandemic 0.69
+C. CALIBRATED tilt (expanding slope, clipped 0 to 1.5): ex-pandemic ratio 0.96 (p 0.56, n 78); incl. pandemic ratio 0.87; average slope used 0.36, latest 0.35
+
+===== NOW / COMBO_TREND
+A. EX POST (classified by the outcome, so not usable to forecast). slope of surprise on tilt (1 = the tilt is exactly right, 0 = no information)
+   calm (smallest third of surprises)     n  33  RMSE trend 0.10  model 0.16  slope -0.29 (t -1.5)  corr -0.26
+   middle third                           n  32  RMSE trend 0.28  model 0.34  slope -0.79 (t -2.0)  corr -0.34
+   turning points (largest third)         n  33  RMSE trend 0.69  model 0.73  slope -1.44 (t -1.6)  corr -0.28
+   pandemic quarters                      n   8  RMSE trend 3.34  model 3.33  slope 5.62 (t 0.3)  corr 0.10
+B. EX ANTE gates (known at the as-of date; ex-pandemic)
+   state 'tilt size' (10 quarters): model vs trend inside the state ratio 1.28 (p 0.03); gated forecast overall ratio 1.05 (p 0.04); incl. pandemic 1.01
+   state 'growth already off trend' (9 quarters): model vs trend inside the state ratio 1.25 (p 0.02); gated forecast overall ratio 1.04 (p 0.03); incl. pandemic 1.00
+C. CALIBRATED tilt (expanding slope, clipped 0 to 1.5): ex-pandemic ratio 1.00 (p   n/a, n 78); incl. pandemic ratio 1.00; average slope used 0.00, latest 0.00
+
+===== NOW / RIDGE_CV_TREND
+A. EX POST (classified by the outcome, so not usable to forecast). slope of surprise on tilt (1 = the tilt is exactly right, 0 = no information)
+   calm (smallest third of surprises)     n  33  RMSE trend 0.10  model 0.22  slope 0.02 (t 0.2)  corr 0.03
+   middle third                           n  32  RMSE trend 0.28  model 0.31  slope -0.30 (t -0.6)  corr -0.10
+   turning points (largest third)         n  33  RMSE trend 0.69  model 0.69  slope 1.63 (t 1.1)  corr 0.19
+   pandemic quarters                      n   8  RMSE trend 3.34  model 3.34  slope 2176.51 (t 1.2)  corr 0.45
+B. EX ANTE gates (known at the as-of date; ex-pandemic)
+   state 'tilt size' (4 quarters): model vs trend inside the state ratio   n/a (p   n/a); gated forecast overall ratio 1.00 (p 0.94); incl. pandemic 1.00
+   state 'growth already off trend' (9 quarters): model vs trend inside the state ratio 0.98 (p 0.48); gated forecast overall ratio 1.00 (p 0.45); incl. pandemic 1.00
+C. CALIBRATED tilt (expanding slope, clipped 0 to 1.5): ex-pandemic ratio 1.00 (p 0.95, n 78); incl. pandemic ratio 1.00; average slope used 0.07, latest 0.12
+
+===== NOW / PLS_TREND
+A. EX POST (classified by the outcome, so not usable to forecast). slope of surprise on tilt (1 = the tilt is exactly right, 0 = no information)
+   calm (smallest third of surprises)     n  33  RMSE trend 0.10  model 0.35  slope -0.03 (t -0.6)  corr -0.10
+   middle third                           n  32  RMSE trend 0.28  model 0.40  slope -0.66 (t -2.6)  corr -0.43
+   turning points (largest third)         n  33  RMSE trend 0.69  model 0.72  slope 0.12 (t 0.2)  corr 0.04
+   pandemic quarters                      n   8  RMSE trend 3.34  model 3.27  slope 9.76 (t 1.2)  corr 0.45
+B. EX ANTE gates (known at the as-of date; ex-pandemic)
+   state 'tilt size' (12 quarters): model vs trend inside the state ratio 1.56 (p 0.18); gated forecast overall ratio 1.04 (p 0.17); incl. pandemic 1.01
+   state 'growth already off trend' (9 quarters): model vs trend inside the state ratio 1.20 (p 0.05); gated forecast overall ratio 1.03 (p 0.06); incl. pandemic 0.99
+C. CALIBRATED tilt (expanding slope, clipped 0 to 1.5): ex-pandemic ratio 1.00 (p   n/a, n 78); incl. pandemic ratio 1.00; average slope used 0.00, latest 0.00
+
+===== NOW / COMBO_NOWIN
+A. EX POST (classified by the outcome, so not usable to forecast). slope of surprise on tilt (1 = the tilt is exactly right, 0 = no information)
+   calm (smallest third of surprises)     n  33  RMSE trend 0.10  model 0.16  slope -0.30 (t -1.5)  corr -0.26
+   middle third                           n  32  RMSE trend 0.28  model 0.34  slope -0.76 (t -1.9)  corr -0.33
+   turning points (largest third)         n  33  RMSE trend 0.69  model 0.73  slope -1.28 (t -1.4)  corr -0.25
+   pandemic quarters                      n   8  RMSE trend 3.34  model 3.30  slope 10.95 (t 0.9)  corr 0.36
+B. EX ANTE gates (known at the as-of date; ex-pandemic)
+   state 'tilt size' (10 quarters): model vs trend inside the state ratio 1.28 (p 0.03); gated forecast overall ratio 1.05 (p 0.04); incl. pandemic 1.00
+   state 'growth already off trend' (9 quarters): model vs trend inside the state ratio 1.25 (p 0.02); gated forecast overall ratio 1.04 (p 0.03); incl. pandemic 1.00
+C. CALIBRATED tilt (expanding slope, clipped 0 to 1.5): ex-pandemic ratio 1.00 (p   n/a, n 78); incl. pandemic ratio 1.00; average slope used 0.00, latest 0.00
+
+===== NOW / RIDGE_CV_NOWIN
+A. EX POST (classified by the outcome, so not usable to forecast). slope of surprise on tilt (1 = the tilt is exactly right, 0 = no information)
+   calm (smallest third of surprises)     n  33  RMSE trend 0.10  model 0.21  slope 0.02 (t 0.2)  corr 0.04
+   middle third                           n  32  RMSE trend 0.28  model 0.32  slope -0.27 (t -0.6)  corr -0.10
+   turning points (largest third)         n  33  RMSE trend 0.69  model 0.67  slope 1.36 (t 1.6)  corr 0.27
+   pandemic quarters                      n   8  RMSE trend 3.34  model 3.34  slope 1773.97 (t 2.1)  corr 0.64
+B. EX ANTE gates (known at the as-of date; ex-pandemic)
+   state 'tilt size' (5 quarters): model vs trend inside the state ratio   n/a (p   n/a); gated forecast overall ratio 1.00 (p 0.69); incl. pandemic 1.00
+   state 'growth already off trend' (9 quarters): model vs trend inside the state ratio 0.98 (p 0.48); gated forecast overall ratio 1.00 (p 0.45); incl. pandemic 1.00
+C. CALIBRATED tilt (expanding slope, clipped 0 to 1.5): ex-pandemic ratio 1.00 (p 0.98, n 78); incl. pandemic ratio 1.00; average slope used 0.28, latest 0.32
+
+===== NEXT / COMBO_TREND
+A. EX POST (classified by the outcome, so not usable to forecast). slope of surprise on tilt (1 = the tilt is exactly right, 0 = no information)
+   calm (smallest third of surprises)     n  33  RMSE trend 0.11  model 0.15  slope 0.02 (t 0.1)  corr 0.02
+   middle third                           n  32  RMSE trend 0.28  model 0.34  slope -1.04 (t -2.4)  corr -0.40
+   turning points (largest third)         n  33  RMSE trend 0.69  model 0.75  slope -2.22 (t -2.6)  corr -0.42
+   pandemic quarters                      n   8  RMSE trend 3.34  model 3.34  slope -6.81 (t -0.2)  corr -0.10
+B. EX ANTE gates (known at the as-of date; ex-pandemic)
+   state 'tilt size' (12 quarters): model vs trend inside the state ratio 1.27 (p 0.03); gated forecast overall ratio 1.05 (p 0.04); incl. pandemic 1.01
+   state 'growth already off trend' (9 quarters): model vs trend inside the state ratio 1.23 (p 0.04); gated forecast overall ratio 1.03 (p 0.05); incl. pandemic 1.01
+C. CALIBRATED tilt (expanding slope, clipped 0 to 1.5): ex-pandemic ratio 1.00 (p   n/a, n 77); incl. pandemic ratio 1.00; average slope used 0.00, latest 0.00
+
+===== NEXT / RIDGE_CV_TREND
+A. EX POST (classified by the outcome, so not usable to forecast). slope of surprise on tilt (1 = the tilt is exactly right, 0 = no information)
+   calm (smallest third of surprises)     n  33  RMSE trend 0.11  model 0.22  slope 0.02 (t 0.2)  corr 0.04
+   middle third                           n  32  RMSE trend 0.28  model 0.30  slope 0.06 (t 0.1)  corr 0.02
+   turning points (largest third)         n  33  RMSE trend 0.69  model 0.69  slope 0.14 (t 0.1)  corr 0.02
+   pandemic quarters                      n   8  RMSE trend 3.34  model 3.34  slope -3.07 (t -0.1)  corr -0.02
+B. EX ANTE gates (known at the as-of date; ex-pandemic)
+   state 'tilt size' (12 quarters): model vs trend inside the state ratio 1.19 (p 0.27); gated forecast overall ratio 1.04 (p 0.25); incl. pandemic 1.01
+   state 'growth already off trend' (9 quarters): model vs trend inside the state ratio 1.06 (p 0.38); gated forecast overall ratio 1.01 (p 0.35); incl. pandemic 1.00
+C. CALIBRATED tilt (expanding slope, clipped 0 to 1.5): ex-pandemic ratio 1.01 (p 0.15, n 77); incl. pandemic ratio 1.00; average slope used 0.07, latest 0.10
+
+===== NEXT / PLS_TREND
+A. EX POST (classified by the outcome, so not usable to forecast). slope of surprise on tilt (1 = the tilt is exactly right, 0 = no information)
+   calm (smallest third of surprises)     n  33  RMSE trend 0.11  model 0.22  slope 0.08 (t 0.9)  corr 0.15
+   middle third                           n  32  RMSE trend 0.28  model 0.35  slope 0.03 (t 0.1)  corr 0.02
+   turning points (largest third)         n  33  RMSE trend 0.69  model 0.77  slope -0.32 (t -0.7)  corr -0.13
+   pandemic quarters                      n   8  RMSE trend 3.34  model 3.37  slope -2.48 (t -0.4)  corr -0.15
+B. EX ANTE gates (known at the as-of date; ex-pandemic)
+   state 'tilt size' (15 quarters): model vs trend inside the state ratio 1.43 (p 0.06); gated forecast overall ratio 1.09 (p 0.06); incl. pandemic 1.02
+   state 'growth already off trend' (9 quarters): model vs trend inside the state ratio 1.38 (p 0.09); gated forecast overall ratio 1.06 (p 0.09); incl. pandemic 1.00
+C. CALIBRATED tilt (expanding slope, clipped 0 to 1.5): ex-pandemic ratio 1.00 (p 0.16, n 77); incl. pandemic ratio 1.00; average slope used 0.01, latest 0.00
+
+===== NEXT / COMBO_NOWIN
+A. EX POST (classified by the outcome, so not usable to forecast). slope of surprise on tilt (1 = the tilt is exactly right, 0 = no information)
+   calm (smallest third of surprises)     n  33  RMSE trend 0.11  model 0.14  slope 0.05 (t 0.3)  corr 0.05
+   middle third                           n  32  RMSE trend 0.28  model 0.34  slope -1.06 (t -2.5)  corr -0.41
+   turning points (largest third)         n  33  RMSE trend 0.69  model 0.75  slope -2.18 (t -2.5)  corr -0.41
+   pandemic quarters                      n   8  RMSE trend 3.34  model 3.34  slope -5.05 (t -0.2)  corr -0.08
+B. EX ANTE gates (known at the as-of date; ex-pandemic)
+   state 'tilt size' (13 quarters): model vs trend inside the state ratio 1.24 (p 0.05); gated forecast overall ratio 1.05 (p 0.05); incl. pandemic 1.01
+   state 'growth already off trend' (9 quarters): model vs trend inside the state ratio 1.24 (p 0.04); gated forecast overall ratio 1.03 (p 0.05); incl. pandemic 1.01
+C. CALIBRATED tilt (expanding slope, clipped 0 to 1.5): ex-pandemic ratio 1.00 (p   n/a, n 77); incl. pandemic ratio 1.00; average slope used 0.00, latest 0.00
+
+===== NEXT / RIDGE_CV_NOWIN
+A. EX POST (classified by the outcome, so not usable to forecast). slope of surprise on tilt (1 = the tilt is exactly right, 0 = no information)
+   calm (smallest third of surprises)     n  33  RMSE trend 0.11  model 0.22  slope 0.02 (t 0.2)  corr 0.04
+   middle third                           n  32  RMSE trend 0.28  model 0.30  slope 0.15 (t 0.3)  corr 0.06
+   turning points (largest third)         n  33  RMSE trend 0.69  model 0.69  slope -0.11 (t -0.1)  corr -0.02
+   pandemic quarters                      n   8  RMSE trend 3.34  model 3.34  slope -2.69 (t -0.1)  corr -0.02
+B. EX ANTE gates (known at the as-of date; ex-pandemic)
+   state 'tilt size' (11 quarters): model vs trend inside the state ratio 1.24 (p 0.18); gated forecast overall ratio 1.04 (p 0.17); incl. pandemic 1.01
+   state 'growth already off trend' (9 quarters): model vs trend inside the state ratio 1.07 (p 0.22); gated forecast overall ratio 1.01 (p 0.21); incl. pandemic 1.00
+C. CALIBRATED tilt (expanding slope, clipped 0 to 1.5): ex-pandemic ratio 1.01 (p 0.12, n 77); incl. pandemic ratio 1.00; average slope used 0.06, latest 0.07
