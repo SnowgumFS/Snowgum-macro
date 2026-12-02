@@ -26,5 +26,16 @@ Series are matched by label terms, not by guessed codes, so the first live run m
 `config/assumptions.yaml` holds judgements (NAIRU, r*, Okun coefficient, inflation target) with a source and a verified flag.
 Entries marked `verified: false` must be replaced with a cited primary source.
 
+## GDP nowcast
+- Weekly (`nowcast-backtest`, Sunday night UTC): full out-of-sample backtest of every model and benchmark; writes
+  `docs/data/nowcast_backtest.json` (per-quarter results and scores against the trend benchmark) and the report.
+- Daily (`daily-macro-refresh`, inside `pipeline.build`): `pipeline/gdp_live.py` picks the headline model per horizon by a fixed rule
+  (lowest out-of-sample RMSE, pandemic quarters excluded), runs it on data published by today for the calendar's previous (until the
+  ABS publishes it), current and next quarters, shows the trend benchmark beside it, and records the day's estimates in
+  `archive/gdp_daily/` so the last estimate before each GDP release can be scored. A failure here never blocks the other indicators.
+- Public inputs only. Survey values (NAB, Westpac-MI, Flash PMI) live in the private repository; its `nowcast-private` workflow
+  produces an internal report.
+- Diagnostics: `regime-test` (do indicators help at turning points), `check-components` (expenditure components add to GDP).
+
 ## Not yet included
-GDP nowcast models, Flash PMI / NAB / Westpac ingestion, and the core inflation trend model (later phases).
+Component (expenditure-side) GDP model, and the core inflation trend model.

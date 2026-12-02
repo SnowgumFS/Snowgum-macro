@@ -36,7 +36,17 @@ def test_each_new_input_matches_exactly_one_series(name, grid):
 def test_new_inputs_are_in_their_own_group_and_have_lags():
     cfg = yaml.safe_load(open("config/nowcast_inputs.yaml"))["abs"]
     for k in ("building_commenced", "dwelling_commencements", "capex_actual"):
-        assert cfg[k]["group"] == "investment" and cfg[k]["lag_days"] >= 60 and cfg[k]["transform"] == "dlog"
+        assert cfg[k]["group"] == "investment" and cfg[k]["lag_days"] >= 55 and cfg[k]["transform"] == "dlog"
+    # verified against ABS release dates: capex 58 days (Sep 2025 qtr, 27 Nov 2025); business indicators 61 days (1 Dec 2025)
+    assert cfg["capex_actual"]["lag_days"] == 59 and cfg["capex_actual"]["lag_verified"]
+    assert cfg["inventories"]["lag_days"] == 61 and cfg["inventories"]["group"] == "investment"
+
+def test_previous_quarter_as_of_sees_the_releases_just_before_gdp():
+    from pipeline import nowcast as n
+    cfg = yaml.safe_load(open("config/nowcast_inputs.yaml"))["abs"]
+    assert n.ASOF["prev"] == n.GDP_LAG - 1
+    for k in ("capex_actual", "inventories", "construction_work_done"):
+        assert cfg[k]["lag_days"] <= n.ASOF["prev"], k
 
 def test_unadjusted_expected_capex_is_not_in_the_model_inputs():
     """Validation showed ABS publishes expected capex only as Original (not seasonally adjusted); it must not be bridged with dlog."""

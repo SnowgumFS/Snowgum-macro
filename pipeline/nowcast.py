@@ -18,10 +18,12 @@ from math import sqrt
 from scipy import stats
 
 # As-of date of each horizon, in days relative to the END of the target quarter:
-#   prev: 60 days after quarter end (shortly before the ABS publishes GDP)
+#   prev: 62 days after quarter end, the day before the ABS publishes GDP (GDP came out 63 days after quarter end for Sep 2025, 3 Dec 2025,
+#         and Sep 2026, 2 Dec 2026). This is the last moment before the print, so the estimate uses everything released before it:
+#         construction work done (~56 days), private capex (~58 days) and business indicators incl. inventories (~61 days).
 #   now:  16 days before quarter end (about 75 days into the target quarter)
 #   next: 107 days before quarter end (about 75 days into the quarter before the target)
-ASOF = {"prev": 60, "now": -16, "next": -107}
+ASOF = {"prev": 62, "now": -16, "next": -107}
 
 def horizon_def(horizon):
     """A horizon is a name ('prev', 'now', 'next') or an explicit (days_after_quarter_end, quarters_back) pair.
@@ -30,7 +32,7 @@ def horizon_def(horizon):
         return horizon
     return ASOF[horizon], (1 if horizon == "next" else 0)
 
-GDP_LAG = 63          # days after quarter end that the ABS publishes GDP (conservative; unverified)
+GDP_LAG = 63          # days after quarter end that the ABS publishes GDP: verified for Sep 2025 (3 Dec 2025) and Sep 2026 (2 Dec 2026)
 
 def gdp_age(off, t):
     """Quarters back from target t of the latest GDP quarter already published at end(t)+off."""

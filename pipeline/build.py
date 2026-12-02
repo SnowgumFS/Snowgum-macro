@@ -163,8 +163,11 @@ def run(cfg, ass):
                     "trigger_levels": trig},
            "latest": {n: {"period": str(s.index[-1])[:10], "value": round(float(s.iloc[-1]), 3)} for n, s in S.items()},
            "sources": prov, "checks": checks}
+    from . import gdp_live
+    out["gdp"] = gdp_live.daily(g, today)
+    print("GDP nowcast:", out["gdp"].get("status"), out["gdp"].get("reason", ""))
     OUT.parent.mkdir(parents=True, exist_ok=True)
-    OUT.write_text(json.dumps(out, separators=(",", ":")))
+    OUT.write_text(json.dumps(out, separators=(",", ":"), default=float))
     (OUT.parent / "review.txt").write_text(review_text(out, S, sh, inputs))
     PIN.write_text(json.dumps(pins, indent=1))
     for name, s in S.items():

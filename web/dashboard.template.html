@@ -71,7 +71,7 @@ table.t{border-collapse:collapse;width:100%;font-size:13px}
 <div class="tiles">
 <button class="tile on" style="background:var(--pk)" data-p="gdp"><h2>GDP nowcast</h2>
 <div class="hz"><span class="qprev">Sep quarter 2026</span><b id="h1">Model pending</b><span class="qnow">Dec quarter 2026</span><b id="h2">Model pending</b><span class="qnext">Mar quarter 2027</span><b id="h3">Model pending</b></div>
-<div class="sub" id="gsub"></div><span class="chip">Models in development</span></button>
+<div class="sub" id="gsub"></div><span class="chip" id="gc">Models in development</span></button>
 <button class="tile" style="background:var(--au)" data-p="tay"><h2>Taylor Rule rate</h2><div class="big" id="tv">–</div><div class="sub" id="ts"></div><span class="chip" id="tc"></span><span class="chip" id="tw" hidden></span></button>
 <button class="tile" style="background:var(--bl)" data-p="mct"><h2>Core inflation trend</h2><div class="big" id="mv">–</div><div class="sub" id="ms">Reference only: the ABS trimmed mean. Snowgum trend model pending.</div><span class="chip" id="mc">Awaiting live data feed</span></button>
 <button class="tile" style="background:var(--g);color:#fff" data-p="sah"><h2>Australian Sahm rule</h2><div class="big" id="sv">–</div><div class="sub" id="ss2">Points above the 12-month low in unemployment. Preview figure from unreconciled media-reported inputs, not official data.</div><span class="chip" id="sc2">Awaiting live data feed</span></button>
@@ -197,8 +197,9 @@ function seg(id,opts,cur,fn){$(id).innerHTML=opts.map(([k,l])=>'<button class="s
 function drawBT(){const D=BT||(DEMO?dBT:null);$("#bempty").hidden=!!D;$("#bwrap").hidden=!D;if(!D)return;
  const ks=mdl==="all"?["prev","now","next"]:[mdl],[x0,cut]=win(D.actual,btw),x1=cut+.95,demo=!BT,PJ=D.proj||{};
  chart("#bch",{x0,x1,cut,d:1,wm:demo?"SYNTHETIC DEMO DATA":"",pts:ks.filter(k=>PJ[k]).map(k=>({...PJ[k],c:MN[k][1]})),s:[{n:"Published GDP growth, q/q %",c:"#2A653B",p:D.actual,w:3}].concat(ks.map(k=>({n:MN[k][0]+" model",c:MN[k][1],p:D.models[k].concat(PJ[k]?[[PJ[k].x,PJ[k].y]]:[]),dash:1})))});
- $("#bfc").innerHTML=["prev","now","next"].filter(k=>PJ[k]).map(k=>'<div class="mini" style="border-left:6px solid '+MN[k][1]+'"><b>'+MN[k][0]+": "+ql(PJ[k].x)+"</b>Estimate: "+PJ[k].y.toFixed(2)+"% q/q<br>80% range: "+PJ[k].lo.toFixed(2)+" to "+PJ[k].hi.toFixed(2)+"%</div>").join("");
- $("#bnote").textContent="Basis: "+(D.basis||"not stated")+". The dotted line marks the last published GDP quarter. The shaded area to its right is where the models project beyond published data, with an 80% range for each. Past estimates use only data available at that horizon. A benchmark comparison and significance test are added once live.";
+ const GH=(!demo&&LIVE&&LIVE.gdp&&LIVE.gdp.horizons)||{};
+ $("#bfc").innerHTML=["prev","now","next"].filter(k=>PJ[k]).map(k=>{const h=GH[k],sc=h&&h.score;return'<div class="mini" style="border-left:6px solid '+MN[k][1]+'"><b>'+MN[k][0]+": "+ql(PJ[k].x)+"</b>Estimate: "+PJ[k].y.toFixed(2)+"% q/q"+(h&&h.yoy!=null?" ("+h.yoy.toFixed(1)+"% y/y)":"")+"<br>80% range: "+PJ[k].lo.toFixed(2)+" to "+PJ[k].hi.toFixed(2)+"%"+(h?"<br>Trend benchmark: "+(h.trend!=null?h.trend.toFixed(2)+"%":"n/a")+"<br>Model: "+(MNAME[h.model]||h.model)+(sc?"<br>Backtest error vs trend: "+sc.ratio.toFixed(2)+"× (p "+(sc.dm_p!=null?sc.dm_p.toFixed(2):"n/a")+")":""):"")+"</div>"}).join("");
+ $("#bnote").textContent="Basis: "+(D.basis||"not stated")+". The dotted line marks the last published GDP quarter. The shaded area to its right is where the models project beyond published data, with an 80% range taken from each model’s own recent backtest errors. Past estimates use only data available at that horizon. "+(demo?"":"Error vs trend below 1 means the model beat a simple trend over the backtest (pandemic quarters excluded); p is the Diebold–Mariano test, and only p below 0.10 counts as a real difference.");
  const A=Object.fromEntries(D.actual);
  $("#bst").innerHTML=ks.map(k=>{const P=D.models[k].filter(q=>q[0]>=x0&&A[q[0]]!=null),n=P.length;if(n<3)return"";
   const e=P.map(q=>q[1]-A[q[0]]),sse=e.reduce((s,v)=>s+v*v,0),ya=P.map(q=>A[q[0]]),ma=ya.reduce((a,b)=>a+b)/n,mp=P.reduce((a,q)=>a+q[1],0)/n,
@@ -265,6 +266,17 @@ function applyLive(d){
   $("#unv").hidden=false;$("#unv").innerHTML="<b>Unverified assumptions in use: "+un.map(k=>m[k]||k).join(", ")+".</b> The data inputs (cash rate, inflation, unemployment) are official, but these assumptions are placeholders until each is replaced by a cited estimate. Do not read the rule’s output as more reliable than they are.";
   $("#tw").hidden=false;$("#tw").textContent="Assumptions unverified"}
 }
+const MNAME={legacy_combo_anchored:"Bridge blend with 12-quarter anchor",combo_anchored_ex:"Bridge blend with 12-quarter anchor (pandemic excluded from fitting)",combo_trend:"Skill-weighted bridge blend around trend",factor_trend:"Factor model around trend",pls_trend:"Supervised diffusion index (PLS) around trend",ridge_cv_trend:"Ridge regression around trend"};
+function applyGDP(G){if(!G)return;
+ if(G.status!=="ok"){$("#gc").textContent=G.status==="awaiting_backtest"?"Awaiting first backtest":"Model unavailable today";return}
+ const H=G.horizons||{},lp=G.last_print,sg=x=>(x>=0?"+":"")+x.toFixed(2)+"%",set=(c,t)=>document.querySelectorAll(c).forEach(e=>e.textContent=t),nm=t=>qname(qlab(t));
+ if(H.prev){set(".qprev",nm(H.prev.target)+" quarter");set(".qpl",nm(H.prev.target));$("#h1").textContent=sg(H.prev.point)}
+ else if(lp){set(".qprev",nm(lp.quarter)+" quarter, published");set(".qpl",nm(lp.quarter)+" (published)");$("#h1").textContent="ABS "+sg(lp.published).replace(/0%$/,"%")+" · our last estimate "+sg(lp.estimate)}
+ if(H.now){set(".qnow",nm(H.now.target)+" quarter");set(".qnl",nm(H.now.target));$("#h2").textContent=sg(H.now.point)}
+ if(H.next){set(".qnext",nm(H.next.target)+" quarter");set(".qxl",nm(H.next.target));$("#h3").textContent=sg(H.next.point)}
+ const any=Object.values(H).some(h=>h.beats_trend),tr=Object.entries(H).filter(([k,h])=>h.trend!=null).map(([k,h])=>MN[k][0].toLowerCase()+" "+sg(h.trend));
+ $("#gsub").textContent="Quarterly growth, seasonally adjusted. Simple trend: "+tr.join(", ")+". "+(any?"At least one model beats trend on the backtest.":"No model yet beats trend significantly on the backtest: read each estimate as trend plus a modest tilt from the data.");
+ $("#gc").textContent=any?"Live · beats trend on backtest":"Live · not yet better than trend"}
 async function load(){if(!CFG.dataUrl)return;
  try{const r=await fetch(CFG.dataUrl,{cache:"no-store"});if(!r.ok)throw new Error("HTTP "+r.status);const d=await r.json();
   if(!d||d.status!=="ok"||!d.taylor||!d.sahm)throw new Error("unexpected data format");
@@ -272,8 +284,8 @@ async function load(){if(!CFG.dataUrl)return;
   if(d.gdp&&d.gdp.backtest)BT=d.gdp.backtest;SH=d.sahm;if(d.sahm.watch)Object.assign(W2,d.sahm.watch);
   const gen=new Date(d.generated_at),age=(Date.now()-gen.getTime())/864e5,bad=(d.checks||[]).filter(c=>!c.ok).length;
   asof="Data as of "+gen.toLocaleDateString("en-AU",{day:"numeric",month:"short",year:"numeric"});
-  $("#st").innerHTML="<b>Live.</b> "+asof+". "+(d.checks||[]).filter(c=>c.ok).length+" of "+(d.checks||[]).length+" integrity checks passed"+(bad?" ("+bad+" flagged)":"")+". Source series are official ABS and RBA releases."+(age>3?" <b>Warning: this data is "+Math.floor(age)+" days old; the daily refresh may have failed.</b>":"")+" The GDP nowcast and core inflation models are not running yet, so no estimates are shown for them.";
-  applyLive(d)}
+  $("#st").innerHTML="<b>Live.</b> "+asof+". "+(d.checks||[]).filter(c=>c.ok).length+" of "+(d.checks||[]).length+" integrity checks passed"+(bad?" ("+bad+" flagged)":"")+". Source series are official ABS and RBA releases."+(age>3?" <b>Warning: this data is "+Math.floor(age)+" days old; the daily refresh may have failed.</b>":"")+(d.gdp&&d.gdp.status==="ok"?" GDP nowcast: live (backtest of "+d.gdp.backtest_date+(d.gdp.backtest_stale?", <b>stale: rerun the backtest</b>":"")+"). The core inflation model is not running yet.":" The GDP nowcast is not running yet ("+((d.gdp&&d.gdp.status)||"no data")+"), so no estimates are shown for it. The core inflation model is not running yet.");
+  applyLive(d);applyGDP(d.gdp)}
  catch(e){$("#st").innerHTML="<b>Preview mode.</b> The live data feed could not be loaded ("+String(e.message||e).slice(0,80)+"), so the Taylor Rule inputs are a dated snapshot (30 Nov 2026) from public reports. Nothing on the GDP and inflation cards is estimated. Charts marked “synthetic demo” use invented numbers purely to show how the controls work."}}
 load().finally(()=>{controls();render();initCharts()});
 </script></body></html>

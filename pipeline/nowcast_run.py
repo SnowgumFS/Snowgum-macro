@@ -7,7 +7,7 @@ from . import abs_api, inputs, nowcast
 START = pd.Period("2000Q1", "Q")                   # first scored quarter
 COVID = (pd.Period("2020Q1", "Q"), pd.Period("2021Q4", "Q"))
 HORIZONS = ("prev", "now", "next")
-LABEL = {"prev": "previous quarter (as-of 60 days after quarter end)", "now": "current quarter (about 75 days in)", "next": "next quarter (about 75 days into the quarter before)"}
+LABEL = {"prev": "previous quarter (as-of 62 days after quarter end, the day before the GDP release)", "now": "current quarter (about 75 days in)", "next": "next quarter (about 75 days into the quarter before)"}
 
 def load_gdp(cfg_series):
     spec = cfg_series["abs"]["gdp_qoq"]
@@ -47,7 +47,7 @@ VARIANTS = {
 BENCHMARKS = ("trend_only", "anchor_only", "nab_only")
 LOO_VARIANTS = ("combo_trend", "pls_trend")
 AGE = {"prev": 1, "now": 1, "next": 2}      # quarters back from the target of the latest published GDP at each horizon
-PROFILE_OFFSETS = (-105, -75, -45, -15, 0, 15, 30, 45, 60)
+PROFILE_OFFSETS = (-105, -75, -45, -15, 0, 15, 30, 45, 55, 59, 62)
 PROFILE_VARIANTS = ("combo_trend", "pls_trend")
 
 def yoy_scores(g, bt, bt_now, h):
@@ -59,6 +59,50 @@ def yoy_scores(g, bt, bt_now, h):
             out[name] = dict(n=len(d), rmse=float(np.sqrt((e ** 2).mean())), rmse_persist=float(np.sqrt((eb ** 2).mean())),
                              r2=1 - float((e ** 2).sum() / ((d["actual"] - d["actual"].mean()) ** 2).sum()),
                              bias=float((d["model"] - d["actual"]).mean()))
+    return out
+
+def live_targets(last, today):
+    """Which quarters the live estimates are for, by the CALENDAR, not just by what GDP has been published.
+    previous quarter = the quarter that has ended but whose GDP is not yet published (absent once the ABS has published it);
+    current quarter  = the quarter containing today;  next quarter = the one after.
+    The as-of distance is always today's actual distance from each target (see nowcast.live_nowcast)."""
+    cur = pd.Period(pd.Timestamp(today), "Q")
+    out = {}
+    if last < cur - 1:
+        out["prev"] = (last + 1, 0)              # normally cur - 1; if GDP is late, the oldest unpublished quarter
+    out["now"] = (cur, 0)
+    out["next"] = (cur + 1, 1)
+    return out
+
+def add_yoy(g, L):
+    """Year-on-year growth for each live target, compounding published q/q where the ABS has it and the estimates otherwise."""
+    est = {pd.Period(x["target"], "Q"): x["point"] for x in L.values()}
+    for x in L.values():
+        t = pd.Period(x["target"], "Q"); q = []
+        for k in range(3, -1, -1):
+            p = t - k
+            q.append(float(g[p]) if p in g.index else est.get(p, np.nan))
+        x["yoy"] = round(nowcast.compound(q), 2) if all(v == v for v in q) else None
+
+def backtest_blob(res, g):
+    """Per-quarter backtest results for every variant and horizon, plus each model's ex-pandemic score against trend_only on the SAME
+    quarters. Read by the daily build (pipeline.gdp_live) for intervals, the headline choice and the dashboard chart."""
+    out = {"today": res["today"], "inputs": res["inputs"], "gdp": [[str(q), round(float(v), 3)] for q, v in g.items()], "variants": {}, "scores": {}}
+    for v, hs in res["horizons"].items():
+        out["variants"][v], out["scores"][v] = {}, {}
+        for h, (info, bt) in hs.items():
+            out["variants"][v][h] = [[str(q), round(float(r.actual), 3), round(float(r.model), 3)] for q, r in bt.iterrows()]
+            tr = res["horizons"].get("trend_only", {}).get(h)
+            if tr is None or not len(bt): continue
+            a, b = _ex(bt), _ex(tr[1])
+            common = a.index.intersection(b.index)
+            if len(common) < 8: continue
+            e1, e0 = (a.loc[common, "actual"] - a.loc[common, "model"]), (b.loc[common, "actual"] - b.loc[common, "model"])
+            _, p = nowcast.dm_test(e0.values, e1.values)
+            r1, r0 = float(np.sqrt((e1 ** 2).mean())), float(np.sqrt((e0 ** 2).mean()))
+            x, y = a.loc[common, "model"], a.loc[common, "actual"]
+            out["scores"][v][h] = dict(n=int(len(common)), rmse=r1, rmse_trend=r0, ratio=r1 / r0 if r0 else None, dm_p=None if p != p else float(p),
+                                       corr=float(np.corrcoef(x, y)[0, 1]) if x.std() > 0 else None)
     return out
 
 def run_models(g, panel, specs, today, start=START, loo=("household_spending", "surveys"), profile_offsets=PROFILE_OFFSETS, variants=None):
@@ -82,8 +126,7 @@ def run_models(g, panel, specs, today, start=START, loo=("household_spending", "
         for h in HORIZONS:
             info, bt = res["horizons"][vname][h]
             info["yoy"] = yoy_scores(g, bt, res["horizons"][vname]["now"][1], h)
-    last = g.index[-1]
-    targets = {"prev": (last + 1, 0), "now": (last + 2, 0), "next": (last + 3, 1)}
+    targets = live_targets(g.index[-1], today)
     for vname, opt in variants.items():
         res["live"][vname] = {}
         for h, (t, back) in targets.items():
@@ -93,14 +136,7 @@ def run_models(g, panel, specs, today, start=START, loo=("household_spending", "
                 res["live"][vname][h] = {"target": str(t), "point": round(r["point"], 3), "lo80": round(lo, 3), "hi80": round(hi, 3), "n_errors": n,
                                          "off_days": r["off"], "anchor": None if r["anchor"] is None else round(r["anchor"], 3),
                                          "weights": {k: round(float(v), 3) for k, v in sorted(r["weights"].items(), key=lambda kv: -kv[1])}}
-        L = res["live"][vname]
-        pub = lambda q: float(g[q])
-        if "prev" in L:
-            L["prev"]["yoy"] = round(nowcast.compound([pub(last - 2), pub(last - 1), pub(last), L["prev"]["point"]]), 2)
-            if "now" in L:
-                L["now"]["yoy"] = round(nowcast.compound([pub(last - 1), pub(last), L["prev"]["point"], L["now"]["point"]]), 2)
-                if "next" in L:
-                    L["next"]["yoy"] = round(nowcast.compound([pub(last), L["prev"]["point"], L["now"]["point"], L["next"]["point"]]), 2)
+        add_yoy(g, res["live"][vname])
     for vname in PROFILE_VARIANTS:
         if profile_offsets and vname in variants:
             opt = dict(variants[vname]); fit_ex = opt.pop("exclude", None); anc = opt.pop("anchor", None); meth = opt.pop("method")
@@ -177,7 +213,7 @@ def text(res, gdp_ident):
     L.append("===== LIVE ESTIMATES (q/q %, 80% range from recent out-of-sample errors with pandemic quarters excluded; YoY compounds the published quarters)")
     for vname, d in res["live"].items():
         for h, r in d.items():
-            L.append(f"  {vname} {h}: {r['target']}  {r['point']:.2f}% q/q  YoY {r.get('yoy', float('nan')):.2f}%  (q/q range {r['lo80']:.2f} to {r['hi80']:.2f}, from {r['n_errors']} errors; as-of {r['off_days']} days vs quarter end" + (f"; anchor {r['anchor']:.2f}" if r["anchor"] is not None else "") + ")")
+            L.append(f"  {vname} {h}: {r['target']}  {r['point']:.2f}% q/q  YoY {r['yoy'] if r.get('yoy') is not None else float('nan'):.2f}%  (q/q range {r['lo80']:.2f} to {r['hi80']:.2f}, from {r['n_errors']} errors; as-of {r['off_days']} days vs quarter end" + (f"; anchor {r['anchor']:.2f}" if r["anchor"] is not None else "") + ")")
     return "\n".join(L)
 
 def main(argv=None):
@@ -209,6 +245,7 @@ def main(argv=None):
     blob = json.dumps({"today": res["today"], "inputs": res["inputs"], "live": res["live"],
         "scores": {v: {h: res["horizons"][v][h][0]["scores"] for h in HORIZONS} for v in VARIANTS}}, default=float, indent=1)
     (out / "nowcast_live.json").write_text(blob)
+    (out / "nowcast_backtest.json").write_text(json.dumps(backtest_blob(res, g), default=float, separators=(",", ":")))
     # Every run also keeps its own dated copy that is never overwritten: this is the record of what was forecast BEFORE each GDP print,
     # which is the only honest out-of-sample test of the live model.
     vint = pathlib.Path("archive/nowcast_vintages") if not a.private_store else out / "vintages"; vint.mkdir(parents=True, exist_ok=True)

@@ -91,7 +91,7 @@ def test_weights_are_returned_and_sum_to_one():
 
 def test_live_nowcast_matches_named_horizon_when_the_dates_coincide():
     g, panel, specs = make(); t = g.index[100]
-    today = n._end(t) + pd.Timedelta(days=60)                  # exactly the 'prev' as-of date
+    today = n._end(t) + pd.Timedelta(days=n.ASOF["prev"])     # exactly the 'prev' as-of date
     live = n.live_nowcast(g, panel, specs, t, today)
     X = n.quarter_features(panel, specs, "prev")
     assert live["point"] == pytest.approx(n.nowcast_one(g, X, t)[0])
