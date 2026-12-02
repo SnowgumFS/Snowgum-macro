@@ -35,7 +35,8 @@ abs:
     dataflow_id: ITGS
     match: ["1000: Goods Credit; Total goods |", "| 20: Seasonally Adjusted |", "| AUS: Australia |"]
     freq: Q
-    deflate: {dataflow_id: ITPI_EXP, match: ["1: Index Number |", "| 3111001: All groups |"], freq: Q, source_freq: M}
+    deflate: {dataflow_id: ITPI_EXP, match: ["1: Index Number |", "| 3111001: All groups |"], freq: Q, source_freq: M,
+              fallback_matches: [["1: Index Number |", "All groups"]]}
     lag_days: 40
     transform: dlog
   goods_imports_volume:
@@ -54,7 +55,9 @@ abs:
     dataflow_id: HSI_M
     match: ["7: Household spending |", "| TOT: Total |", "| CUR: Current Price |", "| 20: Seasonally Adjusted |", "| AUS: Australia |", "| M: Monthly |"]
     freq: M
-    deflate: {dataflow_id: CPI, match: ["1: Index Numbers |", "| 10001: All groups CPI |", "| 20: Seasonally Adjusted |", "| 50: Australia |", "| M: Monthly"], freq: M}
+    deflate: {dataflow_id: CPI, match: ["1: Index Numbers |", "| 10001: All groups CPI |", "| 20: Seasonally Adjusted |", "| 50: Australia |", "| M: Monthly"], freq: M,
+              fallback_matches: [["1: Index Numbers |", "| 10001: All groups CPI |", "| 10: Original |", "| 50: Australia |", "| M: Monthly"],
+                                 ["1: Index Numbers |", "| 10001: All groups CPI |", "| 50: Australia |", "| M: Monthly"]]}
     lag_days: 42
     transform: dlog
   goods_imports:

@@ -64,7 +64,14 @@ def load(cfg, today=None):
             if d:
                 if d["dataflow_id"] not in cache:
                     cache[d["dataflow_id"]] = abs_api.fetch_csv(d["dataflow_id"], "all", start="1970")[1]
-                price, pid = abs_api.select_series(cache[d["dataflow_id"]], d["match"], d.get("exclude", []), d["freq"])
+                price = None; errs = []
+                for m in [d["match"]] + d.get("fallback_matches", []):     # alternatives are tried in order; each must match exactly one series
+                    try:
+                        price, pid = abs_api.select_series(cache[d["dataflow_id"]], m, d.get("exclude", []), d["freq"]); break
+                    except RuntimeError as e:
+                        errs.append(str(e)[:1200])
+                if price is None:
+                    raise RuntimeError("deflator not found: " + " || ".join(errs))
                 raw = deflate(raw, price, d.get("source_freq", spec["freq"]), d["freq"])
                 ident = f"{ident} DEFLATED BY {pid}"
             s = raw
