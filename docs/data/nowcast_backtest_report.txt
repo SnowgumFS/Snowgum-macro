@@ -15,7 +15,7 @@ Methods: COMBO = one-variable bridge regressions combined by inverse error; FACT
     trend_only              n  99  RMSE 0.430  corr  0.13  RMSE 2012Q3+ 0.281  | vs nab_only 0.99 (p 0.85)
     anchor_only             n  99  RMSE 0.434  corr  0.04  RMSE 2012Q3+ 0.299  | vs trend_only 1.01 (p 0.72)  | vs nab_only 1.01 (p 0.70)
     nab_only                n  78  RMSE 0.381  corr  0.15  RMSE 2012Q3+ 0.285  | vs trend_only 1.01 (p 0.85)
-    components              n  99  RMSE 0.749  corr  0.13  RMSE 2012Q3+ 0.701  | vs trend_only 1.74 (p 0.00)  | vs nab_only 1.91 (p 0.00)
+    components              n  99  RMSE 0.422  corr  0.17  RMSE 2012Q3+ 0.301  | vs trend_only 0.98 (p 0.70)  | vs nab_only 1.01 (p 0.86)
   NOW: current quarter (about 75 days in)
     legacy_combo_anchored   n  99  RMSE 0.462  corr -0.06  RMSE 2012Q3+ 0.359  | vs trend_only 1.07 (p 0.12)  | vs nab_only 1.10 (p 0.12)
     combo_anchored_ex       n  99  RMSE 0.439  corr  0.04  RMSE 2012Q3+ 0.298  | vs trend_only 1.02 (p 0.51)  | vs nab_only 1.01 (p 0.70)
@@ -26,7 +26,7 @@ Methods: COMBO = one-variable bridge regressions combined by inverse error; FACT
     trend_only              n  99  RMSE 0.430  corr  0.13  RMSE 2012Q3+ 0.281  | vs nab_only 0.99 (p 0.77)
     anchor_only             n  99  RMSE 0.434  corr  0.04  RMSE 2012Q3+ 0.299  | vs trend_only 1.01 (p 0.72)  | vs nab_only 1.01 (p 0.74)
     nab_only                n  78  RMSE 0.381  corr  0.14  RMSE 2012Q3+ 0.289  | vs trend_only 1.01 (p 0.77)
-    components              n  99  RMSE 0.493  corr -0.02  RMSE 2012Q3+ 0.365  | vs trend_only 1.15 (p 0.01)  | vs nab_only 1.18 (p 0.02)
+    components              n  99  RMSE 0.451  corr -0.02  RMSE 2012Q3+ 0.312  | vs trend_only 1.05 (p 0.26)  | vs nab_only 1.06 (p 0.28)
   NEXT: next quarter (about 75 days into the quarter before)
     legacy_combo_anchored   n  99  RMSE 0.473  corr -0.11  RMSE 2012Q3+ 0.373  | vs trend_only 1.10 (p 0.06)  | vs nab_only 1.11 (p 0.09)
     combo_anchored_ex       n  99  RMSE 0.445  corr  0.02  RMSE 2012Q3+ 0.295  | vs trend_only 1.03 (p 0.36)  | vs nab_only 1.00 (p 0.90)
@@ -37,8 +37,8 @@ Methods: COMBO = one-variable bridge regressions combined by inverse error; FACT
     trend_only              n  99  RMSE 0.431  corr  0.13  RMSE 2012Q3+ 0.282  | vs nab_only 0.99 (p 0.58)
     anchor_only             n  99  RMSE 0.434  corr  0.05  RMSE 2012Q3+ 0.296  | vs trend_only 1.01 (p 0.82)  | vs nab_only 0.99 (p 0.80)
     nab_only                n  76  RMSE 0.385  corr  0.01  RMSE 2012Q3+ 0.285  | vs trend_only 1.01 (p 0.58)
-    components              n  99  RMSE 0.445  corr  0.02  RMSE 2012Q3+ 0.295  | vs trend_only 1.03 (p 0.36)  | vs nab_only 1.00 (p 0.88)
-  MODELS THAT ARE WORSE THAN THE NAB-ONLY MODEL (more than 2% higher RMSE): prev/legacy_combo_anchored: 1.05 times the NAB-only error; prev/combo_trend: 1.05 times the NAB-only error; prev/factor_trend: 1.26 times the NAB-only error; prev/pls_trend: 1.20 times the NAB-only error; prev/ridge_cv_trend: 1.09 times the NAB-only error; prev/components: 1.91 times the NAB-only error; now/legacy_combo_anchored: 1.10 times the NAB-only error; now/combo_trend: 1.06 times the NAB-only error; now/factor_trend: 1.20 times the NAB-only error; now/pls_trend: 1.16 times the NAB-only error; now/components: 1.18 times the NAB-only error; next/legacy_combo_anchored: 1.11 times the NAB-only error; next/combo_trend: 1.07 times the NAB-only error; next/factor_trend: 1.09 times the NAB-only error; next/pls_trend: 1.21 times the NAB-only error; next/ridge_cv_trend: 1.05 times the NAB-only error
+    components              n  99  RMSE 0.445  corr  0.02  RMSE 2012Q3+ 0.295  | vs trend_only 1.03 (p 0.36)  | vs nab_only 1.00 (p 0.90)
+  MODELS THAT ARE WORSE THAN THE NAB-ONLY MODEL (more than 2% higher RMSE): prev/legacy_combo_anchored: 1.05 times the NAB-only error; prev/combo_trend: 1.05 times the NAB-only error; prev/factor_trend: 1.26 times the NAB-only error; prev/pls_trend: 1.20 times the NAB-only error; prev/ridge_cv_trend: 1.09 times the NAB-only error; now/legacy_combo_anchored: 1.10 times the NAB-only error; now/combo_trend: 1.06 times the NAB-only error; now/factor_trend: 1.20 times the NAB-only error; now/pls_trend: 1.16 times the NAB-only error; now/components: 1.06 times the NAB-only error; next/legacy_combo_anchored: 1.11 times the NAB-only error; next/combo_trend: 1.07 times the NAB-only error; next/factor_trend: 1.09 times the NAB-only error; next/pls_trend: 1.21 times the NAB-only error; next/ridge_cv_trend: 1.05 times the NAB-only error
 
 ===== PREV / LEGACY_COMBO_ANCHORED: previous quarter (as-of 62 days after quarter end, the day before the GDP release)  (107 scored quarters)
   all scored quarters: n 107, RMSE 1.01; vs long-run mean 1.04 (ratio 0.98, DM p 0.650); vs 12-quarter rolling mean 1.07 (ratio 0.94, DM p 0.027); corr 0.11, bias +0.03
@@ -281,63 +281,63 @@ Methods: COMBO = one-variable bridge regressions combined by inverse error; FACT
   average weight: nab_business_conditions_h3 1.0
 
 ===== PREV / COMPONENTS: previous quarter (as-of 62 days after quarter end, the day before the GDP release)  (107 scored quarters)
-  all scored quarters: n 107, RMSE 1.09; vs long-run mean 1.04 (ratio 1.05, DM p 0.552); vs 12-quarter rolling mean 1.02 (ratio 1.06, DM p 0.379); corr 0.24, bias -0.02
-  excluding 2020Q1-2021Q4 (pandemic): n 99, RMSE 0.75; vs long-run mean 0.46 (ratio 1.64, DM p 0.000); vs 12-quarter rolling mean 0.43 (ratio 1.73, DM p 0.000); corr 0.13, bias +0.00
-  2012Q3 onward (household-spending era): n 57, RMSE 1.29; vs long-run mean 1.34 (ratio 0.96, DM p 0.667); vs 12-quarter rolling mean 1.31 (ratio 0.98, DM p 0.808); corr 0.29, bias -0.05
-  YEAR-ON-YEAR, all: n 107, RMSE 1.10 vs carrying the last published YoY forward 1.48; R2 0.56; bias -0.01
-  YEAR-ON-YEAR, ex-pandemic: n 96, RMSE 0.75 vs carrying the last published YoY forward 0.71; R2 0.36; bias -0.00
-  average weight: household consumption 1.0, dwelling investment 1.0, other private investment 1.0, public investment 1.0, government consumption 1.0, change in inventories 1.0, exports 1.0, imports 1.0, statistical discrepancy 1.0
+  all scored quarters: n 107, RMSE 0.98; vs long-run mean 1.04 (ratio 0.95, DM p 0.178); vs 12-quarter rolling mean 1.02 (ratio 0.96, DM p 0.056); corr 0.28, bias +0.04
+  excluding 2020Q1-2021Q4 (pandemic): n 99, RMSE 0.42; vs long-run mean 0.46 (ratio 0.92, DM p 0.153); vs 12-quarter rolling mean 0.43 (ratio 0.97, DM p 0.457); corr 0.17, bias +0.04
+  2012Q3 onward (household-spending era): n 57, RMSE 1.25; vs long-run mean 1.34 (ratio 0.94, DM p 0.156); vs 12-quarter rolling mean 1.31 (ratio 0.96, DM p 0.078); corr 0.45, bias +0.04
+  YEAR-ON-YEAR, all: n 107, RMSE 0.99 vs carrying the last published YoY forward 1.48; R2 0.64; bias +0.04
+  YEAR-ON-YEAR, ex-pandemic: n 96, RMSE 0.43 vs carrying the last published YoY forward 0.71; R2 0.79; bias +0.04
+  average weight: dwelling investment 0.228, imports 0.123, other private investment 0.099, change in inventories 0.075, household consumption 0.0, exports 0.0
 
 ===== NOW / COMPONENTS: current quarter (about 75 days in)  (107 scored quarters)
-  all scored quarters: n 107, RMSE 1.03; vs long-run mean 1.04 (ratio 0.99, DM p 0.924); vs 12-quarter rolling mean 1.02 (ratio 1.00, DM p 0.922); corr 0.09, bias -0.02
-  excluding 2020Q1-2021Q4 (pandemic): n 99, RMSE 0.49; vs long-run mean 0.46 (ratio 1.08, DM p 0.249); vs 12-quarter rolling mean 0.43 (ratio 1.13, DM p 0.004); corr -0.02, bias +0.01
-  2012Q3 onward (household-spending era): n 57, RMSE 1.30; vs long-run mean 1.34 (ratio 0.97, DM p 0.699); vs 12-quarter rolling mean 1.31 (ratio 0.99, DM p 0.846); corr 0.14, bias -0.06
-  YEAR-ON-YEAR, all: n 107, RMSE 1.03 vs carrying the last published YoY forward 1.48; R2 0.61; bias -0.01
-  YEAR-ON-YEAR, ex-pandemic: n 96, RMSE 0.50 vs carrying the last published YoY forward 0.71; R2 0.71; bias +0.02
-  average weight: household consumption 1.0, dwelling investment 1.0, other private investment 1.0, public investment 1.0, government consumption 1.0, change in inventories 1.0, exports 1.0, imports 1.0, statistical discrepancy 1.0
+  all scored quarters: n 107, RMSE 1.02; vs long-run mean 1.04 (ratio 0.98, DM p 0.585); vs 12-quarter rolling mean 1.02 (ratio 0.99, DM p 0.620); corr 0.07, bias +0.04
+  excluding 2020Q1-2021Q4 (pandemic): n 99, RMSE 0.45; vs long-run mean 0.46 (ratio 0.98, DM p 0.746); vs 12-quarter rolling mean 0.43 (ratio 1.04, DM p 0.151); corr -0.02, bias +0.04
+  2012Q3 onward (household-spending era): n 57, RMSE 1.30; vs long-run mean 1.34 (ratio 0.97, DM p 0.360); vs 12-quarter rolling mean 1.31 (ratio 0.99, DM p 0.351); corr 0.16, bias +0.07
+  YEAR-ON-YEAR, all: n 107, RMSE 1.02 vs carrying the last published YoY forward 1.48; R2 0.61; bias +0.04
+  YEAR-ON-YEAR, ex-pandemic: n 96, RMSE 0.46 vs carrying the last published YoY forward 0.71; R2 0.75; bias +0.04
+  average weight: imports 0.312, other private investment 0.062, household consumption 0.001, exports 0.0
 
 ===== NEXT / COMPONENTS: next quarter (about 75 days into the quarter before)  (107 scored quarters)
-  all scored quarters: n 107, RMSE 1.03; vs long-run mean 1.04 (ratio 0.99, DM p 0.804); vs 12-quarter rolling mean 1.03 (ratio 1.01, DM p 0.204); corr 0.00, bias +0.04
-  excluding 2020Q1-2021Q4 (pandemic): n 99, RMSE 0.44; vs long-run mean 0.46 (ratio 0.97, DM p 0.534); vs 12-quarter rolling mean 0.43 (ratio 1.02, DM p 0.020); corr 0.02, bias +0.04
-  2012Q3 onward (household-spending era): n 57, RMSE 1.31; vs long-run mean 1.34 (ratio 0.98, DM p 0.483); vs 12-quarter rolling mean 1.31 (ratio 1.00, DM p 0.816); corr -0.01, bias +0.02
-  YEAR-ON-YEAR, all: n 106, RMSE 1.44 vs carrying the last published YoY forward 1.97; R2 0.24; bias +0.02
-  YEAR-ON-YEAR, ex-pandemic: n 95, RMSE 0.73 vs carrying the last published YoY forward 1.02; R2 0.39; bias +0.06
-  average weight: household consumption 1.0, dwelling investment 1.0, other private investment 1.0, public investment 1.0, government consumption 1.0, change in inventories 1.0, exports 1.0, imports 1.0, statistical discrepancy 1.0
+  all scored quarters: n 107, RMSE 1.03; vs long-run mean 1.04 (ratio 0.99, DM p 0.802); vs 12-quarter rolling mean 1.03 (ratio 1.01, DM p 0.175); corr 0.00, bias +0.04
+  excluding 2020Q1-2021Q4 (pandemic): n 99, RMSE 0.44; vs long-run mean 0.46 (ratio 0.97, DM p 0.543); vs 12-quarter rolling mean 0.43 (ratio 1.03, DM p 0.019); corr 0.02, bias +0.04
+  2012Q3 onward (household-spending era): n 57, RMSE 1.31; vs long-run mean 1.34 (ratio 0.98, DM p 0.471); vs 12-quarter rolling mean 1.31 (ratio 1.00, DM p 0.793); corr -0.01, bias +0.03
+  YEAR-ON-YEAR, all: n 106, RMSE 1.42 vs carrying the last published YoY forward 1.97; R2 0.26; bias +0.08
+  YEAR-ON-YEAR, ex-pandemic: n 95, RMSE 0.70 vs carrying the last published YoY forward 1.02; R2 0.44; bias +0.08
 
 
 ===== COMPONENT MODEL DETAIL (pandemic quarters excluded): accuracy of each component's own estimate against its ABS contribution
   bridge = the component's own hard-data bridge (or its own trend when the bridge shows no skill); implied = its usual share of the aggregate
-  estimate; used = what the model used (bridge only when its hard data were out AND it beat the implied value over the previous 20 quarters)
+  estimate; used = implied plus the hard-data news when the data were out. GDP moves by pass-through x news, with pass-through learned from
+  how past news translated into GDP (components offset each other, so a component can be right on its own yet matter little for GDP).
   PREV  (implied components minus aggregate, largest gap: 0.008)
-    household consumption      n  99  sd 0.32  RMSE bridge 0.36  implied 0.31  used 0.32  hard-data share 11%  latest choice: implied by aggregate
-    dwelling investment        n  99  sd 0.25  RMSE bridge 0.23  implied 0.25  used 0.25  hard-data share 28%  latest choice: hard data
-    other private investment   n  99  sd 0.56  RMSE bridge 0.49  implied 0.55  used 0.49  hard-data share 61%  latest choice: implied by aggregate
-    public investment          n  99  sd 0.42  RMSE bridge 0.44  implied 0.42  used 0.42  hard-data share 0%  latest choice: implied by aggregate
-    government consumption     n  99  sd 0.16  RMSE bridge 0.17  implied 0.16  used 0.16  hard-data share 0%  latest choice: implied by aggregate
-    change in inventories      n  99  sd 0.57  RMSE bridge 0.32  implied 0.57  used 0.35  hard-data share 92%  latest choice: hard data
-    exports                    n  99  sd 0.40  RMSE bridge 0.44  implied 0.41  used 0.41  hard-data share 25%  latest choice: implied by aggregate
-    imports                    n  99  sd 0.63  RMSE bridge 0.68  implied 0.62  used 0.64  hard-data share 35%  latest choice: implied by aggregate
-    statistical discrepancy    n  99  sd 0.43  RMSE bridge 0.44  implied 0.43  used 0.43  hard-data share 0%  latest choice: implied by aggregate
+    household consumption      n  99  sd 0.32  RMSE bridge 0.36  implied 0.31  used 0.36  hard-data share 100%  pass-through to GDP now: 0.00
+    dwelling investment        n  99  sd 0.25  RMSE bridge 0.23  implied 0.25  used 0.23  hard-data share 79%  pass-through to GDP now: 0.21
+    other private investment   n  99  sd 0.56  RMSE bridge 0.49  implied 0.55  used 0.48  hard-data share 98%  pass-through to GDP now: 0.10
+    public investment          n  99  sd 0.42  RMSE bridge 0.44  implied 0.42  used 0.42  hard-data share 0%  pass-through to GDP now: 0.00
+    government consumption     n  99  sd 0.16  RMSE bridge 0.17  implied 0.16  used 0.16  hard-data share 0%  pass-through to GDP now: 0.00
+    change in inventories      n  99  sd 0.57  RMSE bridge 0.32  implied 0.57  used 0.32  hard-data share 100%  pass-through to GDP now: 0.07
+    exports                    n  99  sd 0.40  RMSE bridge 0.44  implied 0.41  used 0.43  hard-data share 84%  pass-through to GDP now: 0.00
+    imports                    n  99  sd 0.63  RMSE bridge 0.68  implied 0.62  used 0.67  hard-data share 97%  pass-through to GDP now: 0.07
+    statistical discrepancy    n  99  sd 0.43  RMSE bridge 0.44  implied 0.43  used 0.43  hard-data share 0%  pass-through to GDP now: 0.00
   NOW  (implied components minus aggregate, largest gap: 0.008)
-    household consumption      n  99  sd 0.32  RMSE bridge 0.37  implied 0.31  used 0.33  hard-data share 3%  latest choice: implied by aggregate
-    dwelling investment        n  99  sd 0.25  RMSE bridge 0.28  implied 0.25  used 0.25  hard-data share 0%  latest choice: implied by aggregate
-    other private investment   n  99  sd 0.56  RMSE bridge 0.58  implied 0.56  used 0.56  hard-data share 26%  latest choice: implied by aggregate
-    public investment          n  99  sd 0.42  RMSE bridge 0.44  implied 0.43  used 0.43  hard-data share 0%  latest choice: implied by aggregate
-    government consumption     n  99  sd 0.16  RMSE bridge 0.17  implied 0.16  used 0.16  hard-data share 0%  latest choice: implied by aggregate
-    change in inventories      n  99  sd 0.57  RMSE bridge 0.55  implied 0.57  used 0.57  hard-data share 0%  latest choice: implied by aggregate
-    exports                    n  99  sd 0.40  RMSE bridge 0.45  implied 0.41  used 0.41  hard-data share 3%  latest choice: implied by aggregate
-    imports                    n  99  sd 0.63  RMSE bridge 0.69  implied 0.63  used 0.63  hard-data share 23%  latest choice: implied by aggregate
-    statistical discrepancy    n  99  sd 0.43  RMSE bridge 0.44  implied 0.43  used 0.43  hard-data share 0%  latest choice: implied by aggregate
+    household consumption      n  99  sd 0.32  RMSE bridge 0.37  implied 0.31  used 0.36  hard-data share 99%  pass-through to GDP now: 0.00
+    dwelling investment        n  99  sd 0.25  RMSE bridge 0.28  implied 0.25  used 0.25  hard-data share 0%  pass-through to GDP now: 0.00
+    other private investment   n  99  sd 0.56  RMSE bridge 0.58  implied 0.56  used 0.58  hard-data share 88%  pass-through to GDP now: 0.08
+    public investment          n  99  sd 0.42  RMSE bridge 0.44  implied 0.43  used 0.43  hard-data share 0%  pass-through to GDP now: 0.00
+    government consumption     n  99  sd 0.16  RMSE bridge 0.17  implied 0.16  used 0.16  hard-data share 0%  pass-through to GDP now: 0.00
+    change in inventories      n  99  sd 0.57  RMSE bridge 0.55  implied 0.57  used 0.57  hard-data share 0%  pass-through to GDP now: 0.00
+    exports                    n  99  sd 0.40  RMSE bridge 0.45  implied 0.41  used 0.45  hard-data share 92%  pass-through to GDP now: 0.00
+    imports                    n  99  sd 0.63  RMSE bridge 0.69  implied 0.63  used 0.69  hard-data share 96%  pass-through to GDP now: 0.14
+    statistical discrepancy    n  99  sd 0.43  RMSE bridge 0.44  implied 0.43  used 0.43  hard-data share 0%  pass-through to GDP now: 0.00
   NEXT  (implied components minus aggregate, largest gap: 0.008)
-    household consumption      n  99  sd 0.32  RMSE bridge 0.38  implied 0.32  used 0.32  hard-data share 0%  latest choice: implied by aggregate
-    dwelling investment        n  99  sd 0.25  RMSE bridge 0.27  implied 0.25  used 0.25  hard-data share 0%  latest choice: implied by aggregate
-    other private investment   n  99  sd 0.56  RMSE bridge 0.56  implied 0.57  used 0.57  hard-data share 0%  latest choice: implied by aggregate
-    public investment          n  99  sd 0.42  RMSE bridge 0.43  implied 0.43  used 0.43  hard-data share 0%  latest choice: implied by aggregate
-    government consumption     n  99  sd 0.16  RMSE bridge 0.17  implied 0.16  used 0.16  hard-data share 0%  latest choice: implied by aggregate
-    change in inventories      n  99  sd 0.57  RMSE bridge 0.59  implied 0.57  used 0.57  hard-data share 0%  latest choice: implied by aggregate
-    exports                    n  99  sd 0.40  RMSE bridge 0.45  implied 0.40  used 0.40  hard-data share 0%  latest choice: implied by aggregate
-    imports                    n  99  sd 0.63  RMSE bridge 0.73  implied 0.63  used 0.63  hard-data share 0%  latest choice: implied by aggregate
-    statistical discrepancy    n  99  sd 0.43  RMSE bridge 0.43  implied 0.43  used 0.43  hard-data share 0%  latest choice: implied by aggregate
+    household consumption      n  99  sd 0.32  RMSE bridge 0.38  implied 0.32  used 0.32  hard-data share 0%  pass-through to GDP now: 0.00
+    dwelling investment        n  99  sd 0.25  RMSE bridge 0.27  implied 0.25  used 0.25  hard-data share 0%  pass-through to GDP now: 0.00
+    other private investment   n  99  sd 0.56  RMSE bridge 0.56  implied 0.57  used 0.57  hard-data share 0%  pass-through to GDP now: 0.00
+    public investment          n  99  sd 0.42  RMSE bridge 0.43  implied 0.43  used 0.43  hard-data share 0%  pass-through to GDP now: 0.00
+    government consumption     n  99  sd 0.16  RMSE bridge 0.17  implied 0.16  used 0.16  hard-data share 0%  pass-through to GDP now: 0.00
+    change in inventories      n  99  sd 0.57  RMSE bridge 0.59  implied 0.57  used 0.57  hard-data share 0%  pass-through to GDP now: 0.00
+    exports                    n  99  sd 0.40  RMSE bridge 0.45  implied 0.40  used 0.40  hard-data share 0%  pass-through to GDP now: 0.00
+    imports                    n  99  sd 0.63  RMSE bridge 0.73  implied 0.63  used 0.63  hard-data share 0%  pass-through to GDP now: 0.00
+    statistical discrepancy    n  99  sd 0.43  RMSE bridge 0.43  implied 0.43  used 0.43  hard-data share 0%  pass-through to GDP now: 0.00
 
 ===== ACCURACY BY DATE: error against days relative to the end of the target quarter (pandemic quarters excluded)
   combo_trend  (negative = before the quarter ends; GDP is published about 63 days after)
@@ -386,5 +386,5 @@ Methods: COMBO = one-variable bridge regressions combined by inverse error; FACT
   anchor_only next: 2027Q1  0.44% q/q  YoY 1.69%  (q/q range 0.08 to 0.85, from 32 errors; as-of -119 days vs quarter end; anchor 0.44)
   nab_only now: 2026Q4  0.40% q/q  YoY 1.51%  (q/q range 0.00 to 0.73, from 32 errors; as-of -29 days vs quarter end)
   nab_only next: 2027Q1  0.41% q/q  YoY 1.62%  (q/q range 0.07 to 0.81, from 32 errors; as-of -119 days vs quarter end)
-  components now: 2026Q4  0.41% q/q  YoY 1.52%  (q/q range 0.19 to 0.96, from 32 errors; as-of -29 days vs quarter end)
+  components now: 2026Q4  0.40% q/q  YoY 1.51%  (q/q range -0.02 to 0.80, from 32 errors; as-of -29 days vs quarter end)
   components next: 2027Q1  0.40% q/q  YoY 1.62%  (q/q range 0.04 to 0.84, from 32 errors; as-of -119 days vs quarter end)
