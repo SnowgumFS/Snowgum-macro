@@ -41,3 +41,21 @@ def test_run_end_to_end_on_the_synthetic_panel():
     specs = {k: {**v, "group": "good" if k.startswith("good") else "noise"} for k, v in specs.items()}
     res = r.run(g, panel, specs, start=pd.Period("2008Q1", "Q"), models={"trend_only": r.R.VARIANTS["trend_only"], "combo_trend": r.R.VARIANTS["combo_trend"]}, horizons=("prev",))
     assert "combo_trend" in res["prev"] and "calibrated" in res["prev"]["combo_trend"]["ex_ante"]
+
+def test_breadth_counts_agreeing_inputs_and_uses_only_past_data():
+    rng = np.random.default_rng(2); idx = pd.period_range("1995Q1", periods=100, freq="Q")
+    f = pd.Series(rng.normal(0, 1, 100), index=idx); g = 0.6 + 0.4 * f + rng.normal(0, 0.1, 100)
+    X = pd.DataFrame({f"i{j}": f + rng.normal(0, 0.3, 100) for j in range(5)}); X.index = idx
+    X["inverse"] = -f + rng.normal(0, 0.3, 100)
+    b = r.breadth(X, g, 1)
+    big_up = f[f > 1.5].index.intersection(b.dropna().index)
+    assert len(big_up) > 3 and (b[big_up] > 0.6).mean() > 0.8                  # when the common factor is high, almost every signed input says up
+    X2 = X.copy(); X2.iloc[-1] = 50.0; g2 = g.copy()
+    b2 = r.breadth(X2, g2, 1)
+    assert b.iloc[:-1].fillna(9).equals(b2.iloc[:-1].fillna(9))                    # a huge final observation changes no earlier value
+
+def test_dead_zone_removes_small_tilts_only():
+    idx = pd.period_range("2000Q1", periods=60, freq="Q"); rng = np.random.default_rng(1)
+    tilt = pd.Series(rng.normal(0, 0.2, 60), index=idx); tilt.iloc[50] = 3.0
+    dz = r.deadzone(tilt, 1, 1.0)
+    assert (dz.iloc[30:45].abs() < tilt.iloc[30:45].abs()).all() and dz.iloc[50] > 2.0 and (np.sign(dz.iloc[50]) == 1)
