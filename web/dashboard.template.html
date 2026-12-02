@@ -142,7 +142,7 @@ table.t{border-collapse:collapse;width:100%;font-size:13px}
 </main>
 <script>
 const CFG={dataUrl:window.SNOWGUM_DATA_URL||"https://raw.githubusercontent.com/SnowgumFS/Snowgum-macro/main/docs/data/dashboard.json"};
-let S={cash:4.85,pi:3.8,u:4.9,nairu:4.75,pit:2.5,rstar:1.0,okun:2,rule:"bal",rho:.85};
+let S={cash:4.85,pi:3.8,u:4.9,nairu:4.9,pit:2.5,rstar:1.0,okun:2,rule:"bal",rho:.85};
 let asof="Snapshot 30 Nov 2026";
 const f=(x,d=2)=>Number(x).toFixed(d),$=s=>document.querySelector(s);
 function presc(rs,nu){const gap=S.okun*(nu-S.u),b=rs+S.pi+.5*(S.pi-S.pit);

@@ -1,6 +1,27 @@
 # Inputs that are judgements, not data. Each carries its source and a verified flag.
 # verified: false is shown on the dashboard until a primary source is entered.
-nairu:  {value: 4.75, source: "RBA staff estimate, Nov 2026 Statement on Monetary Policy, as reported by media", verified: false}
-rstar:  {value: 1.0,  source: "Snowgum placeholder, replace with a cited estimate", verified: false}
-pit:    {value: 2.5,  source: "Midpoint of the RBA 2-3% inflation target", verified: true}
-okun:   {value: 2.0,  source: "Snowgum placeholder, replace with a cited estimate", verified: false}
+nairu:
+  value: 4.9
+  source: >-
+    Derived from RBA primary sources: the RBA Technical Note 'Update on the RBA's Approach to Assessing Full Employment'
+    (Feb 2026) puts the model-based unemployment gap for the December quarter 2025 at -0.8 to -0.6 percentage points
+    (one-standard-error band -1.4 to 0). The ABS unemployment rate averaged 4.24% that quarter (Oct 4.30, Nov 4.30,
+    Dec 4.11, seasonally adjusted). Implied NAIRU = 4.24 + 0.6 to 0.8 = 4.8 to 5.0; 4.9 is the midpoint. The RBA itself
+    states no single NAIRU figure. https://www.rba.gov.au/publications/technical-notes/2026/update-on-the-rbas-approach-to-assessing-full-employment.html
+  verified: true
+rstar:
+  value: 1.0
+  source: >-
+    Snowgum assumption (real neutral rate). The RBA (Statement on Monetary Policy, Nov 2026, section 1.1) says the cash
+    rate is 'slightly above the range of model-based and market economists' estimates of neutral' but publishes the
+    range only as a chart. With the cash rate at 4.85% and a 2.5% inflation target, that bounds the real neutral rate
+    below about 2.3%. The value 1.0 is not taken from an RBA figure. The heatmap shows the rate across a range of r*.
+    https://www.rba.gov.au/publications/smp/2026/nov/financial-conditions.html
+  verified: false
+pit: {value: 2.5, source: "Midpoint of the RBA 2-3% inflation target", verified: true}
+okun:
+  value: 2.0
+  source: >-
+    Conventional Taylor-rule mapping from the unemployment gap to the output gap (Okun coefficient 2, as in Rudebusch
+    2009 and the Atlanta Fed Taylor Rule utility). No Australian primary estimate is cited yet.
+  verified: false
