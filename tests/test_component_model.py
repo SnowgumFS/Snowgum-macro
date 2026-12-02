@@ -78,6 +78,17 @@ def test_without_hard_data_the_components_add_up_to_the_aggregate_estimate():
     bt, comp = M.backtest(g, targets, panel, specs, "next", start=pd.Period("2008Q1", "Q"), agg=agg)   # next quarter: no hard data for it
     assert np.allclose(bt["model"], 0.7) and all((c["source"] == "implied by aggregate").all() for c in comp.values())
 
+def test_a_bridge_that_is_worse_than_the_implied_value_is_not_used():
+    g, targets, panel, specs = synthetic()
+    rng = np.random.default_rng(5)
+    panel = dict(panel); panel["household_spending"] = pd.Series(rng.normal(0, 1, len(panel["household_spending"])), index=panel["household_spending"].index)
+    agg = g.copy()                                                         # a perfect aggregate: implied values are hard to beat
+    bt, comp = M.backtest(g, targets, panel, specs, "prev", start=pd.Period("2008Q1", "Q"), agg=agg)
+    assert (comp["household consumption"]["source"].loc[bt.index] == "implied by aggregate").mean() > 0.8
+    rows, imp = M.diagnostics(g, targets, comp, bt)
+    r = {x["component"]: x for x in rows}["household consumption"]
+    assert r["rmse_used"] <= r["rmse_bridge"] + 1e-9
+
 def test_hard_data_replace_the_implied_values_one_component_at_a_time():
     g, targets, panel, specs = synthetic()
     agg = pd.Series(0.7, index=g.index)

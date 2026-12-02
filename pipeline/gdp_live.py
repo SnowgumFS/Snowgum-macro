@@ -68,8 +68,8 @@ def info_scale(blob, off, h):
     base = at(nowcast.ASOF[h])
     return float(at(off) / base) if base else 1.0
 
-def run_live(g, panel, specs, today, model, h, t, back, targets=None):
-    return R._live(g, panel, specs, t, today, back, R.VARIANTS[model], targets)
+def run_live(g, panel, specs, today, model, h, t, back, targets=None, choice=None):
+    return R._live(g, panel, specs, t, today, back, R.VARIANTS[model], targets, choice)
 
 def build(g, panel, specs, today, blob=None, vint=VINTAGES, targets=None):
     blob = blob if blob is not None else json.loads(BACKTEST.read_text())
@@ -83,7 +83,7 @@ def build(g, panel, specs, today, blob=None, vint=VINTAGES, targets=None):
         hb = headline(blob, h, [c for c in CANDIDATES if targets or not R.VARIANTS[c].get("components")])
         if hb is None: continue
         v, sc = hb
-        r = run_live(g, panel, specs, today, v, h, t, back, targets)
+        r = run_live(g, panel, specs, today, v, h, t, back, targets, blob.get("components", {}).get(h, {}).get("choice"))
         tr = run_live(g, panel, specs, today, "trend_only", h, t, back)
         if r is None: continue
         e = errors(blob, v, h) * info_scale(blob, r["off"], h)     # errors from the backtest, rescaled to today's point in the quarter
