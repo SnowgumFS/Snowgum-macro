@@ -1,10 +1,10 @@
-SNOWGUM MACRO REVIEW  (generated 2026-12-02T00:59+00:00 UTC)
+SNOWGUM MACRO REVIEW  (generated 2026-12-02T01:57+00:00 UTC)
 
 LATEST OFFICIAL FIGURES
 
 unemployment_rate: 2026-05 4.40,  2026-06 4.45,  2026-07 4.50,  2026-08 4.67,  2026-09 4.74,  2026-10 4.86
     source: M13: Unemployment rate | 3: Persons | 1599: Total (age) | 20: Seasonally Adjusted | AUS: Australia | M: Monthly | PCT: Percent
-gdp_qoq: 2025Q1 0.40,  2025Q2 0.80,  2025Q3 0.50,  2025Q4 0.90,  2026Q1 0.30,  2026Q2 0.40
+gdp_qoq: 2025Q2 0.90,  2025Q3 0.40,  2025Q4 0.80,  2026Q1 0.30,  2026Q2 0.50,  2026Q3 0.30
     source: M2: Chain volume measures - Percentage changes | GPM: Gross domestic product | 20: Seasonally Adjusted | AUS: Australia | Q: Quarterly | PCT: Percent
 trimmed_mean_annual: 2026-05 3.50,  2026-06 3.60,  2026-07 3.60,  2026-08 3.60,  2026-09 3.60,  2026-10 3.80
     source: 3: Percentage change from previous year | 999902: Trimmed Mean | 20: Seasonally Adjusted | 50: Australia | M: Monthly | PCT: Percent
@@ -65,10 +65,10 @@ PASS  unemployment_rate: no gaps or duplicates  -  585 obs
 PASS  unemployment_rate: values within [0,25]  -  min 3.43, max 11.22
 PASS  unemployment_rate: fresh  -  latest 2026-10, 31 days old (limit 56)
 PASS  unemployment_rate: revisions vs previous snapshot  -  max revision 0.00 (tolerance 1.0)
-PASS  gdp_qoq: no gaps or duplicates  -  194 obs
-PASS  gdp_qoq: values within [-12,12]  -  min -6.80, max 3.70
-PASS  gdp_qoq: fresh  -  latest 2026Q2, 154 days old (limit 160)
-PASS  gdp_qoq: revisions vs previous snapshot  -  max revision 0.00 (tolerance 1.0)
+PASS  gdp_qoq: no gaps or duplicates  -  195 obs
+PASS  gdp_qoq: values within [-12,12]  -  min -7.10, max 3.60
+PASS  gdp_qoq: fresh  -  latest 2026Q3, 62 days old (limit 160)
+PASS  gdp_qoq: revisions vs previous snapshot  -  max revision 0.30 (tolerance 1.0)
 PASS  trimmed_mean_annual: no gaps or duplicates  -  19 obs
 PASS  trimmed_mean_annual: values within [-2,15]  -  min 2.80, max 3.80
 PASS  trimmed_mean_annual: fresh  -  latest 2026-10, 31 days old (limit 75)
