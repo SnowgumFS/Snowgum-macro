@@ -25,7 +25,10 @@ CODES = dict(zip(GROUPS, [f"200{n:02d}" for n in range(1, 12)])) | {HEADLINE: "1
 # original headline, which is an exact weighted sum of the original groups.
 # Second live run: in CPI_Q the % change measure exists only for those three adjusted series, so the groups are read as INDEX
 # NUMBERS (measure 1) and their quarterly % change is computed here.
-KEYS = ["1...50.Q", "1....Q"]          # MEASURE.INDEX.TSEST.REGION.FREQ: index numbers, every index and adjustment type
+# Third live run: CPI_Q holds only SEASONALLY ADJUSTED index numbers (the seasonal expenditure classes plus three headline
+# measures); the 11 groups are not there. The original group indexes are looked for in the main CPI flow, quarterly. Every
+# source is tried and the first that holds a group is used; the error lists what each source returned.
+SOURCES = [("CPI", "1...50.Q"), ("CPI", "1..10..Q"), ("CPI_Q", "1..10..Q"), ("CPI_Q", "1...50.Q")]
 WEIGHT_WINDOW = 12
 SEASONAL_YEARS = 5
 
@@ -45,7 +48,7 @@ def _labels(raw, dim="INDEX"):
     col = next((c for c in df.columns if c.upper().startswith(dim)), None)
     if col is None:
         return [f"no {dim} column; columns: {list(df.columns)[:12]}"]
-    return sorted(df[col].dropna().unique())[:120]
+    return sorted(df[col].dropna().unique())[:400]
 
 def deseasonalise(y, years=SEASONAL_YEARS):
     """Real-time seasonal adjustment of a quarterly % change: subtract, for each quarter, the average amount by which the same quarter
@@ -61,26 +64,30 @@ def deseasonalise(y, years=SEASONAL_YEARS):
     return pd.Series(out, dtype=float)
 
 def fetch():
-    raw, errs = None, []
-    for key in KEYS:
+    raws, errs = [], []
+    for flow, key in SOURCES:
         try:
-            raw = abs_api.fetch_csv("CPI_Q", key, start="1976")[1]; break
+            raws.append((flow, key, abs_api.fetch_csv(flow, key, start="1976")[1]))
         except Exception as e:
-            errs.append(f"{key}: {str(e)[:160]}")
-    if raw is None:
+            errs.append(f"{flow}/{key}: {str(e)[:160]}")
+    if not raws:
         raise RuntimeError("quarterly CPI groups not downloadable: " + " | ".join(errs))
     series, idents, basis, why = {}, {}, {}, {}
     for name in GROUPS + [HEADLINE]:
-        try:
-            lvl, idents[name] = _pick(raw, name)
-            lvl = lvl.sort_index()
-            series[name] = (100 * (lvl / lvl.shift(1) - 1)).dropna(); basis[name] = "ORIG"
-        except Exception as e:
-            why[name] = str(e)[:300]
+        for flow, key, raw in raws:
+            try:
+                lvl, ident = _pick(raw, name)
+                lvl = lvl.sort_index()
+                series[name] = (100 * (lvl / lvl.shift(1) - 1)).dropna(); idents[name] = f"{flow} {ident}"; basis[name] = "ORIG"
+                break
+            except Exception as e:
+                why[name] = str(e)[:200]
     missing = [n for n in GROUPS + [HEADLINE] if n not in series]
     if missing:
-        msg = (f"CPI groups not found ({len(missing)}): {missing}. INDEX labels: {_labels(raw)}. TSEST labels: {_labels(raw, 'TSEST')}. "
-               f"REGION labels: {_labels(raw, 'REGION')}. First reason: {why.get(missing[0])}")
+        seen = "; ".join(f"{flow}/{key}: TSEST {_labels(raw, 'TSEST')}, REGION {_labels(raw, 'REGION')[:6]}, FREQ {_labels(raw, 'FREQ')}, "
+                         f"{len(_labels(raw))} indexes incl. {[l for l in _labels(raw) if l.split(':')[0] in ('10001', '20001', '20004', '20007')]}"
+                         for flow, key, raw in raws)
+        msg = f"CPI groups not found ({len(missing)}): {missing}. Sources: {seen}. Failed downloads: {errs}"
         print(msg)
         raise RuntimeError(msg)
     return series, idents, basis
