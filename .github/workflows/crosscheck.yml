@@ -4,6 +4,8 @@ on:
   workflow_dispatch:
 permissions:
   contents: write
+env:
+  TZ: Australia/Sydney          # 'today' is the Sydney date (runners are on UTC, which is a day behind on Sydney mornings)
 jobs:
   crosscheck:
     runs-on: ubuntu-latest

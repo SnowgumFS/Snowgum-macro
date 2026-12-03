@@ -2,6 +2,8 @@ name: discover-series
 # Manual only. Lists the ABS dataflows and candidate series so the label terms in config/series.yaml can be tightened.
 on:
   workflow_dispatch:
+env:
+  TZ: Australia/Sydney          # 'today' is the Sydney date (runners are on UTC, which is a day behind on Sydney mornings)
 jobs:
   discover:
     runs-on: ubuntu-latest
