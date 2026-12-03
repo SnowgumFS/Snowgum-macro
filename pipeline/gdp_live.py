@@ -8,7 +8,8 @@ Each day this module:
   2. runs that model live for the calendar's previous (if unpublished), current and next quarters, on the data's actual ragged edge:
      every release published by today is used the day it lands, with no release-date assumption (nowcast.quarter_features_live);
   3. runs the trend benchmark alongside, so the reader can always see how far the model leans away from trend;
-  4. attaches an 80% range from the model's own recent backtest errors;
+  4. attaches a 68% range (the central 68% of the model's own recent backtest errors: the empirical counterpart of +/- one
+     standard deviation, owner's choice 3 Dec 2026; RANGE below);
   5. once the ABS has published a quarter, shows the print next to the last estimate made before it (from the vintage archive).
 Public inputs only: survey values stay in the private repository and never reach this file."""
 import json, pathlib
@@ -20,6 +21,8 @@ VINTAGES = (pathlib.Path("archive/nowcast_vintages"), pathlib.Path("archive/gdp_
 CANDIDATES = [v for v in R.VARIANTS if v not in R.BENCHMARKS]
 SIG = 0.10
 MAX_BACKTEST_AGE = 45            # days; an older backtest still drives the choice but is flagged
+RANGE = 0.68                     # coverage of the published range: 16th to 84th percentile of errors (about +/- 1 sd)
+Q_LO, Q_HI = (1 - RANGE) / 2, 1 - (1 - RANGE) / 2
 
 def xq(p): return p.year + (p.quarter - 1) / 4
 
@@ -113,10 +116,11 @@ def build(g, panel, specs, today, blob=None, vint=VINTAGES, targets=None, level=
         tr = run_live(g, panel, specs, today, "trend_only", h, t, back)
         if r is None: continue
         e = errors(blob, v, h) * info_scale(blob, r["off"], h)     # errors from the backtest, rescaled to today's point in the quarter
-        lo, hi = (float(r["point"] + e.quantile(0.1)), float(r["point"] + e.quantile(0.9))) if len(e) >= 12 else (None, None)
+        lo, hi = (float(r["point"] + e.quantile(Q_LO)), float(r["point"] + e.quantile(Q_HI))) if len(e) >= 12 else (None, None)
         beats = sc["ratio"] is not None and sc["ratio"] < 1 and sc["dm_p"] is not None and sc["dm_p"] < SIG
-        out["horizons"][h] = {"target": str(t), "model": v, "point": round(r["point"], 2), "lo80": None if lo is None else round(lo, 2),
-                              "hi80": None if hi is None else round(hi, 2), "trend": None if tr is None else round(tr["point"], 2),
+        out["horizons"][h] = {"target": str(t), "model": v, "point": round(r["point"], 2), "lo": None if lo is None else round(lo, 2),
+                              "hi": None if hi is None else round(hi, 2), "range": round(RANGE * 100), "sd": round(float(e.std()), 2) if len(e) >= 12 else None,
+                              "trend": None if tr is None else round(tr["point"], 2),
                               "components": {k: round(float(x), 2) for k, x in r["weights"].items()} if R.VARIANTS[v].get("components") else None,
                               "component_sources": r.get("sources"), "adjustment": r.get("adjustment"),
                               "as_of_days": r["off"], "weights": {k: round(float(w), 3) for k, w in sorted(r["weights"].items(), key=lambda kv: -kv[1])[:8]},
@@ -147,8 +151,8 @@ def build(g, panel, specs, today, blob=None, vint=VINTAGES, targets=None, level=
         if mv: models[h] = [[round(xq(pd.Period(q, "Q")), 4), round(m, 2)] for q, a, m in blob["variants"][mv][h]]
         if h in out["horizons"]:
             x = out["horizons"][h]
-            if x["lo80"] is not None:
-                proj[h] = {"x": round(xq(pd.Period(x["target"], "Q")), 4), "y": x["point"], "lo": x["lo80"], "hi": x["hi80"]}
+            if x["lo"] is not None:
+                proj[h] = {"x": round(xq(pd.Period(x["target"], "Q")), 4), "y": x["point"], "lo": x["lo"], "hi": x["hi"], "range": x["range"]}
     out["backtest"] = {"actual": act, "models": models, "proj": proj,
                        "basis": "ABS GDP, chain volume, seasonally adjusted, q/q %. Model lines are out-of-sample estimates made with data available at each "
                                 "horizon's as-of date (current GDP vintage); headline model per horizon as stated"}
@@ -161,7 +165,7 @@ BLENDED_BASIS = ("Public ABS and RBA data blended with private survey indicators
 
 # Allow-list for what may leave the private repository: blended estimates and model metadata only, never an input value.
 SAFE_TOP = {"status", "as_of", "backtest_date", "backtest_age_days", "backtest_stale", "rule", "horizons", "last_print", "component_view", "backtest"}
-SAFE_H = {"target", "model", "point", "lo80", "hi80", "trend", "as_of_days", "score", "beats_trend", "yoy", "yoy_basis", "components", "component_sources", "adjustment"}
+SAFE_H = {"target", "model", "point", "lo", "hi", "range", "sd", "trend", "as_of_days", "score", "beats_trend", "yoy", "yoy_basis", "components", "component_sources", "adjustment"}
 SAFE_ADJ = {"D", "beta", "adj", "groups", "fade", "applied"}
 
 def private_only_groups(adj_cfg="config/adjustment.yaml", priv_cfg="config/private_inputs.yaml"):

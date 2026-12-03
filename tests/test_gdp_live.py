@@ -43,7 +43,7 @@ def test_build_picks_the_lowest_error_model_and_publishes_benchmark_and_ranges(b
     out = G.build(gp, panel, specs, pd.Timestamp("2020-03-05"), blob=b, vint=tmp_path)
     for h, x in out["horizons"].items():
         best = min(cands, key=lambda v: b["scores"][v][h]["rmse"])
-        assert x["model"] == best and x["lo80"] < x["point"] < x["hi80"] and x["trend"] is not None
+        assert x["model"] == best and x["lo"] < x["point"] < x["hi"] and x["range"] == 68 and x["trend"] is not None
     assert set(out["horizons"]) == {"now", "next"} and "last_print" in out      # GDP to 2019Q4 is published by 5 Mar 2020: no previous quarter
     out2 = G.build(gp.iloc[:-1], panel, specs, pd.Timestamp("2020-01-20"), blob=b, vint=tmp_path)
     assert set(out2["horizons"]) == {"prev", "now", "next"} and out2["horizons"]["prev"]["target"] == "2019Q4"
@@ -108,3 +108,6 @@ def test_yoy_from_chain_volume_levels_is_exact_for_the_published_part():
     L2 = {"now": {"target": "2026Q4", "point": 0.25}}
     R.add_yoy(g, L2)                                                        # no level: compounding of the rounded q/q
     assert "yoy_basis" not in L2["now"] and L2["now"]["yoy"] is not None
+
+def test_published_range_is_the_central_68_percent():
+    assert abs(G.Q_LO - 0.16) < 1e-9 and abs(G.Q_HI - 0.84) < 1e-9 and G.RANGE == 0.68
