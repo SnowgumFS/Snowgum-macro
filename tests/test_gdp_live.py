@@ -73,3 +73,26 @@ def test_ranges_widen_earlier_in_the_quarter():
     assert G.info_scale(blob, 62, "prev") == pytest.approx(1.0)
     assert G.info_scale(blob, 10, "prev") == pytest.approx(0.45 / 0.4)
     assert G.info_scale({}, 10, "prev") == 1.0
+
+def test_sanitize_lets_only_blended_estimates_through():
+    out = {"status": "ok", "as_of": "2026-12-03", "inputs": ["nab_trading"], "inputs_not_used_today": ["x"], "vintage": {},
+           "horizons": {"now": {"target": "2026Q4", "point": 0.25, "weights": {"nab_trading": 0.4}, "model": "trend_adj",
+                                "adjustment": {"D": -1.2, "adj": -0.2, "groups": {"pmi": -1.6, "business": -0.9}, "raw": 46.1}}}}
+    c = G.sanitize(out)
+    s = json.dumps(c)
+    assert "nab_trading" not in s and "46.1" not in s and "inputs" not in c and c["horizons"]["now"]["point"] == 0.25
+    # the PMI group is made only of S&P Global series, so even its average z-score stays private; mixed groups are blends and pass
+    assert c["horizons"]["now"]["adjustment"]["groups"] == {"business": -0.9} and c["horizons"]["now"]["adjustment"]["groups_withheld"] == ["pmi"]
+    assert "-1.6" not in s and "privately" in c["basis"]
+
+def test_private_only_groups_are_read_from_the_configs():
+    assert "pmi" in G.private_only_groups() and "labour" not in G.private_only_groups() and "business" not in G.private_only_groups()
+
+def test_daily_prefers_a_fresh_blended_file_and_ignores_a_stale_one(tmp_path, monkeypatch):
+    p = tmp_path / "gdp_blended.json"
+    p.write_text(json.dumps({"status": "ok", "as_of": "2026-12-03", "horizons": {"now": {"target": "2026Q4", "point": 0.25, "model": "trend_adj"}}}))
+    monkeypatch.setattr(G, "BLENDED", p); monkeypatch.setattr(G, "VINTAGES", (tmp_path / "a", tmp_path / "b"))
+    out = G.daily(pd.Series(dtype=float), pd.Timestamp("2026-12-04"))
+    assert out["source"] == "blended" and (tmp_path / "b" / "2026-12-04.json").exists()
+    monkeypatch.setattr(G, "BACKTEST", tmp_path / "missing.json")
+    assert G.daily(pd.Series(dtype=float), pd.Timestamp("2026-12-09"))["status"] == "awaiting_backtest"     # stale: falls back to public

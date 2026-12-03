@@ -148,10 +148,98 @@ def build(g, panel, specs, today, blob=None, vint=VINTAGES, targets=None):
                                 "horizon's as-of date (current GDP vintage); headline model per horizon as stated"}
     return out
 
+BLENDED = pathlib.Path("docs/data/gdp_blended.json")
+BLENDED_MAX_AGE = 2          # days; an older blended file is ignored and the public-input estimate is used instead
+BLENDED_BASIS = ("Public ABS and RBA data blended with private survey indicators (NAB, Westpac-Melbourne Institute, S&P Global flash PMI). "
+                 "Survey values are held privately; only the blended estimates are published here.")
+
+# Allow-list for what may leave the private repository: blended estimates and model metadata only, never an input value.
+SAFE_TOP = {"status", "as_of", "backtest_date", "backtest_age_days", "backtest_stale", "rule", "horizons", "last_print", "component_view", "backtest"}
+SAFE_H = {"target", "model", "point", "lo80", "hi80", "trend", "as_of_days", "score", "beats_trend", "yoy", "components", "component_sources", "adjustment"}
+SAFE_ADJ = {"D", "beta", "adj", "groups", "fade", "applied"}
+
+def private_only_groups(adj_cfg="config/adjustment.yaml", priv_cfg="config/private_inputs.yaml"):
+    """Diffusion-index groups built ONLY from private survey series (e.g. the S&P Global PMIs). Their group average is a transform of
+    one licensed source, so it is not published; groups that mix public and private series are blends and may be."""
+    import yaml
+    try:
+        ind = yaml.safe_load(open(adj_cfg))["indicators"]
+        priv = set(((yaml.safe_load(open(priv_cfg)) or {}).get("store_inputs")) or {})
+        groups = {v["group"] for v in ind.values()}
+        return {gname for gname in groups if all(k in priv for k, v in ind.items() if v["group"] == gname)} | {"pmi"}
+    except Exception:
+        return {"pmi"}
+
+def sanitize(out, hide_groups=None):
+    """Keep only blended estimates and metadata (allow-list). Input values, input names and weights do not pass, nor the average of
+    any diffusion group made only of private series."""
+    hide = private_only_groups() if hide_groups is None else set(hide_groups)
+    o = {k: v for k, v in out.items() if k in SAFE_TOP}
+    o["horizons"] = {h: {k: v for k, v in x.items() if k in SAFE_H} for h, x in (out.get("horizons") or {}).items()}
+    for x in o["horizons"].values():
+        if isinstance(x.get("adjustment"), dict):
+            x["adjustment"] = {k: v for k, v in x["adjustment"].items() if k in SAFE_ADJ}
+            if isinstance(x["adjustment"].get("groups"), dict):
+                gr = x["adjustment"]["groups"]
+                x["adjustment"]["groups"] = {k: v for k, v in gr.items() if k not in hide}
+                x["adjustment"]["groups_withheld"] = sorted(k for k, v in gr.items() if k in hide and v is not None)
+    o["basis"] = BLENDED_BASIS
+    return o
+
+def blended(today, path=None, max_age=BLENDED_MAX_AGE):
+    """The blended (private-survey) estimate written by the private repository's gdp-blended workflow, if it is fresh."""
+    path = BLENDED if path is None else pathlib.Path(path)
+    try:
+        if not path.exists(): return None
+        b = json.loads(path.read_text())
+        age = (pd.Timestamp(today) - pd.Timestamp(b.get("as_of"))).days
+        if b.get("status") != "ok" or age > max_age or age < 0: return None
+        b["source"] = "blended"; b["blended_age_days"] = age
+        return b
+    except Exception:
+        return None
+
+def blended_main(argv=None):
+    """Private repository only: build today's estimate with the private survey store blended in, and write the SANITISED result."""
+    import argparse, yaml
+    from . import inputs, private_inputs, component_model
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--private-store", required=True); ap.add_argument("--blob", required=True)
+    ap.add_argument("--out", required=True); ap.add_argument("--vintages", required=True)
+    a = ap.parse_args(argv)
+    today = pd.Timestamp.today().normalize()
+    g, _ = R.load_gdp(yaml.safe_load(open("config/series.yaml")))
+    panel, specs, rows, _ = inputs.load(yaml.safe_load(open("config/nowcast_inputs.yaml")), today)
+    use = {n for n, i, raw, s, sp, err in rows if not err and inputs.assess(raw, s, sp, today)[0]}
+    panel = {k: v for k, v in panel.items() if k in use}
+    p2, s2, r2 = private_inputs.load("config/private_inputs.yaml", a.private_store, today)
+    for n, i, raw, s, sp, err in r2:
+        if not err and inputs.assess(raw, s, sp, today)[0]:
+            panel[n], specs[n] = p2[n], s2[n]
+    try: targets = component_model.load_targets()
+    except Exception: targets = None
+    blob = json.loads(pathlib.Path(a.blob).read_text())
+    vd = pathlib.Path(a.vintages); vd.mkdir(parents=True, exist_ok=True)
+    out = build(g, panel, specs, today, blob=blob, vint=(VINTAGES[0], vd), targets=targets)
+    (vd / f"{today.date()}.json").write_text(json.dumps(out["vintage"], default=float))      # private record
+    clean = sanitize(out)
+    pathlib.Path(a.out).parent.mkdir(parents=True, exist_ok=True)
+    pathlib.Path(a.out).write_text(json.dumps(clean, default=float, separators=(",", ":")))
+    print("blended estimate written:", {h: x.get("point") for h, x in clean["horizons"].items()})
+
 def daily(g, today):
-    """Entry point for the daily build. Never raises: a failure here must not stop the Taylor and Sahm indicators publishing."""
+    """Entry point for the daily build. Never raises: a failure here must not stop the Taylor and Sahm indicators publishing.
+    Prefers the blended (private-survey) estimate when the private workflow has delivered a fresh one; otherwise public inputs only."""
     import yaml
     from . import inputs
+    b = blended(today)
+    if b is not None:
+        d = VINTAGES[1]; d.mkdir(parents=True, exist_ok=True)
+        rec = {"today": b["as_of"], "source": "blended", "live": {}}
+        for h, x in b["horizons"].items():
+            rec["live"].setdefault(x["model"], {})[h] = {"target": x["target"], "point": x["point"]}
+        (d / f"{pd.Timestamp(today).date()}.json").write_text(json.dumps(rec, default=float))
+        return b
     try:
         if not BACKTEST.exists():
             return {"status": "awaiting_backtest", "reason": "Run the nowcast-backtest workflow once to produce docs/data/nowcast_backtest.json."}
@@ -165,8 +253,12 @@ def daily(g, today):
             targets = None                                   # the component model is then simply not a candidate today
         out = build(g, {k: v for k, v in panel.items() if k in use}, specs, today, targets=targets)
         out["inputs_not_used_today"] = dropped
+        out["source"] = "public"
         d = VINTAGES[1]; d.mkdir(parents=True, exist_ok=True)
         (d / f"{pd.Timestamp(today).date()}.json").write_text(json.dumps(out["vintage"], default=float))   # never overwritten by a later day
         return out
     except Exception as e:
         return {"status": "error", "reason": f"{type(e).__name__}: {str(e)[:300]}"}
+
+if __name__ == "__main__":
+    blended_main()

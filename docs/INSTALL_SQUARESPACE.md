@@ -17,6 +17,22 @@ GitHub repository and refreshes itself:
 2. **Run the daily refresh once** (`daily-macro-refresh` in GitHub Actions) so `docs/dashboard.html` exists. It does after
    2 Dec 2026.
 
+## Blending in the private survey indicators (one-off, about 5 minutes)
+The GDP nowcast is richer with the private survey indicators (NAB sub-indexes, Westpac-Melbourne Institute sub-indexes, S&P Global flash
+PMIs). Those values stay in the private repository. A daily job there (`gdp-blended`, 07:43 Sydney time) computes the estimate with them
+and publishes ONLY the blended estimates (no survey values, no input names; enforced by an allow-list in `pipeline/gdp_live.py`) to this
+repository as `docs/data/gdp_blended.json`. The 08:30 public refresh uses that file when it is less than two days old and otherwise falls
+back to public inputs; the GDP tile says which.
+
+It needs one token, which only you should create:
+1. GitHub → your profile picture → **Settings** → **Developer settings** → **Personal access tokens** → **Fine-grained tokens** → **Generate new token**.
+2. Resource owner **SnowgumFS**; Repository access **Only select repositories** → **SnowgumFS/Snowgum-macro** (the public one only);
+   Permissions → Repository → **Contents: Read and write**. Set an expiry you are comfortable with (and a reminder to renew it).
+3. Copy the token, then in the **private** repository **SnowgumFS/snowgum-macro-private** → **Settings** → **Secrets and variables** →
+   **Actions** → **New repository secret**: name `PUBLIC_REPO_TOKEN`, value the token.
+4. Run `gdp-blended` once from the private repository's Actions tab, then `daily-macro-refresh` in this one.
+If the token expires, `gdp-blended` fails with a clear message and the dashboard simply shows the public-input estimate until it is renewed.
+
 ## Steps
 1. In Squarespace, go to **Pages** and add a page in the **Not linked** section, so it does not appear in the site navigation.
    Suggested title "Macro (internal)", URL slug `/macro-internal`. A blank page layout is best.
