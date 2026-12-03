@@ -128,7 +128,9 @@ def build(g, panel, specs, today, blob=None, vint=VINTAGES, targets=None, level=
         out["vintage"]["live"].setdefault(x["model"], {})[h] = {"target": x["target"], "point": x["point"]}
     L = {h: {"target": x["target"], "point": x["point"]} for h, x in out["horizons"].items()}
     R.add_yoy(g, L, level)
-    for h, x in L.items(): out["horizons"][h]["yoy"] = x["yoy"]
+    for h, x in L.items():
+        out["horizons"][h]["yoy"] = x["yoy"]
+        if x.get("yoy_basis"): out["horizons"][h]["yoy_basis"] = x["yoy_basis"]
     if "prev" not in tq:
         hp = headline(blob, "prev")
         out["last_print"] = last_preprint(g, hp[0], vint) if hp else None
