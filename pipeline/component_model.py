@@ -28,9 +28,22 @@ SPEC = {
 }
 OPTS = dict(method="combo_skill", trend={"window": 60}, exclude=(pd.Period("2020Q1", "Q"), pd.Period("2021Q4", "Q")), winsor=3.5)
 
+_ANA = {}
+
+def load_ana(start="1959"):
+    """The ANA_EXP flow (expenditure-side national accounts), downloaded once per run."""
+    if start not in _ANA:
+        _, raw = abs_api.fetch_csv(C.FLOW, "all", start=start)
+        _ANA[start] = C.load(raw)
+    return _ANA[start]
+
 def load_targets(start="1959"):
-    _, raw = abs_api.fetch_csv(C.FLOW, "all", start=start)
-    return targets_from(C.load(raw))
+    return targets_from(load_ana(start))
+
+def gdp_level(df=None):
+    """GDP, chain volume measures, seasonally adjusted ($m): ANA_EXP measure VCH, item GPM, sector SSS (the same series the
+    component identity cross-check uses). Year-ended growth from these unrounded levels is how the ABS computes its own figure."""
+    return C.pick(df if df is not None else load_ana(), "VCH", "GPM", "SSS")
 
 def targets_from(df):
     out = {}

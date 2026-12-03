@@ -80,11 +80,22 @@ def live_targets(last, today):
     out["next"] = (cur + 1, 1)
     return out
 
-def add_yoy(g, L):
-    """Year-on-year growth for each live target, compounding published q/q where the ABS has it and the estimates otherwise."""
+def add_yoy(g, L, level=None):
+    """Year-on-year growth for each live target. With the ABS chain-volume GDP level: level(last published) / level(target - 4
+    quarters), carried forward by the estimates for the quarters not yet published (exact for the published part). Without it:
+    compounding the published one-decimal q/q and the estimates (small rounding error)."""
     est = {pd.Period(x["target"], "Q"): x["point"] for x in L.values()}
+    lv = level.dropna() if level is not None else None
     for x in L.values():
-        t = pd.Period(x["target"], "Q"); q = []
+        t = pd.Period(x["target"], "Q")
+        if lv is not None and len(lv) and (t - 4) in lv.index and lv.index[-1] < t:
+            path = [lv.index[-1] + k for k in range(1, (t - lv.index[-1]).n + 1)]
+            gq = [float(g[p]) if p in g.index else est.get(p, np.nan) for p in path]
+            if all(v == v for v in gq):
+                x["yoy"] = round((float(lv.iloc[-1]) / float(lv[t - 4]) * np.prod([1 + v / 100 for v in gq]) - 1) * 100, 2)
+                x["yoy_basis"] = "levels"
+                continue
+        q = []
         for k in range(3, -1, -1):
             p = t - k
             q.append(float(g[p]) if p in g.index else est.get(p, np.nan))

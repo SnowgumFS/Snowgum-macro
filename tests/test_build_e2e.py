@@ -73,3 +73,17 @@ def test_a_failed_critical_check_publishes_nothing(tmp_path, monkeypatch):
     with pytest.raises(SystemExit):          # RBA value is years old, so the freshness check must stop the build
         build.run(cfg, ass)
     assert not (tmp_path / "docs/data/dashboard.json").exists()
+
+def test_banner_gdp_is_withheld_unless_the_level_agrees_with_published_growth(monkeypatch):
+    import pandas as pd
+    from pipeline import build, component_model as CM
+    idx = pd.period_range("2025Q3", periods=5, freq="Q")
+    lv = pd.Series([100.0, 100.4, 100.8, 101.2, 101.5], index=idx)
+    monkeypatch.setattr(CM, "gdp_level", lambda df=None: lv)
+    g = pd.Series([0.4, 0.4, 0.4, 0.3], index=idx[1:])
+    ga, chk = build.headline_gdp(g)
+    assert chk["ok"] and ga["period"] == "2026Q3" and abs(ga["value"] - 1.5) < 1e-9 and ga["qoq"] == 0.3
+    ga, chk = build.headline_gdp(pd.Series([0.4, 0.4, 0.4, 0.6], index=idx[1:]))      # level and published q/q disagree
+    assert ga is None and not chk["ok"] and not chk["critical"]
+    ga, chk = build.headline_gdp(pd.Series([0.4, 0.4, 0.4, 0.3, 0.5], index=pd.period_range("2025Q4", periods=5, freq="Q")))
+    assert ga is None                                                                  # level a quarter behind the published series

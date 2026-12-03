@@ -96,3 +96,15 @@ def test_daily_prefers_a_fresh_blended_file_and_ignores_a_stale_one(tmp_path, mo
     assert out["source"] == "blended" and (tmp_path / "b" / "2026-12-04.json").exists()
     monkeypatch.setattr(G, "BACKTEST", tmp_path / "missing.json")
     assert G.daily(pd.Series(dtype=float), pd.Timestamp("2026-12-09"))["status"] == "awaiting_backtest"     # stale: falls back to public
+
+def test_yoy_from_chain_volume_levels_is_exact_for_the_published_part():
+    idx = pd.period_range("2025Q3", periods=5, freq="Q")                   # 2025Q3 .. 2026Q3
+    lv = pd.Series([100.0, 100.4, 100.8, 101.2, 101.5], index=idx)
+    g = pd.Series((lv / lv.shift(1) - 1).dropna().values * 100, index=idx[1:]).round(1)
+    L = {"now": {"target": "2026Q4", "point": 0.25}, "next": {"target": "2027Q1", "point": 0.36}}
+    R.add_yoy(g, L, lv)
+    assert L["now"]["yoy"] == pytest.approx((101.5 / 100.4 * 1.0025 - 1) * 100, abs=0.006) and L["now"]["yoy_basis"] == "levels"
+    assert L["next"]["yoy"] == pytest.approx((101.5 / 100.8 * 1.0025 * 1.0036 - 1) * 100, abs=0.006)
+    L2 = {"now": {"target": "2026Q4", "point": 0.25}}
+    R.add_yoy(g, L2)                                                        # no level: compounding of the rounded q/q
+    assert "yoy_basis" not in L2["now"] and L2["now"]["yoy"] is not None

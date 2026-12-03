@@ -97,7 +97,7 @@ def component_view(g, panel, specs, today, blob, tq, targets):
                                "effect": round(r["weights"].get(c, 0.0), 2)} for c, d in r["detail"].items() if not c.startswith("_")]}
     return view
 
-def build(g, panel, specs, today, blob=None, vint=VINTAGES, targets=None):
+def build(g, panel, specs, today, blob=None, vint=VINTAGES, targets=None, level=None):
     blob = blob if blob is not None else json.loads(BACKTEST.read_text())
     tq = R.live_targets(g.index[-1], today)
     age = (pd.Timestamp(today) - pd.Timestamp(blob["today"])).days
@@ -127,11 +127,15 @@ def build(g, panel, specs, today, blob=None, vint=VINTAGES, targets=None):
     for h, x in out["horizons"].items():
         out["vintage"]["live"].setdefault(x["model"], {})[h] = {"target": x["target"], "point": x["point"]}
     L = {h: {"target": x["target"], "point": x["point"]} for h, x in out["horizons"].items()}
-    R.add_yoy(g, L)
+    R.add_yoy(g, L, level)
     for h, x in L.items(): out["horizons"][h]["yoy"] = x["yoy"]
     if "prev" not in tq:
         hp = headline(blob, "prev")
         out["last_print"] = last_preprint(g, hp[0], vint) if hp else None
+        if out["last_print"] and level is not None:
+            q = pd.Period(out["last_print"]["quarter"], "Q")
+            if q in level.index and (q - 4) in level.index:
+                out["last_print"]["published_yoy"] = round((float(level[q]) / float(level[q - 4]) - 1) * 100, 2)
     out["component_view"] = component_view(g, panel, specs, today, blob, tq, targets)
     # chart data, in the shape the dashboard template already draws
     act = [[round(xq(q), 4), round(float(v), 2)] for q, v in g.items() if q >= pd.Period("1995Q1", "Q")]
@@ -155,7 +159,7 @@ BLENDED_BASIS = ("Public ABS and RBA data blended with private survey indicators
 
 # Allow-list for what may leave the private repository: blended estimates and model metadata only, never an input value.
 SAFE_TOP = {"status", "as_of", "backtest_date", "backtest_age_days", "backtest_stale", "rule", "horizons", "last_print", "component_view", "backtest"}
-SAFE_H = {"target", "model", "point", "lo80", "hi80", "trend", "as_of_days", "score", "beats_trend", "yoy", "components", "component_sources", "adjustment"}
+SAFE_H = {"target", "model", "point", "lo80", "hi80", "trend", "as_of_days", "score", "beats_trend", "yoy", "yoy_basis", "components", "component_sources", "adjustment"}
 SAFE_ADJ = {"D", "beta", "adj", "groups", "fade", "applied"}
 
 def private_only_groups(adj_cfg="config/adjustment.yaml", priv_cfg="config/private_inputs.yaml"):
@@ -199,6 +203,18 @@ def blended(today, path=None, max_age=BLENDED_MAX_AGE):
     except Exception:
         return None
 
+def _ana():
+    """Component targets and the GDP chain-volume level from one ANA_EXP download; either may be None (never raises)."""
+    from . import component_model as CM
+    try: df = CM.load_ana()
+    except Exception as e:
+        print("ANA_EXP not available:", e); return None, None
+    try: targets = CM.targets_from(df)
+    except Exception as e: print("component targets not available:", e); targets = None
+    try: level = CM.gdp_level(df)
+    except Exception as e: print("GDP level not available:", e); level = None
+    return targets, level
+
 def blended_main(argv=None):
     """Private repository only: build today's estimate with the private survey store blended in, and write the SANITISED result."""
     import argparse, yaml
@@ -216,11 +232,10 @@ def blended_main(argv=None):
     for n, i, raw, s, sp, err in r2:
         if not err and inputs.assess(raw, s, sp, today)[0]:
             panel[n], specs[n] = p2[n], s2[n]
-    try: targets = component_model.load_targets()
-    except Exception: targets = None
+    targets, level = _ana()
     blob = json.loads(pathlib.Path(a.blob).read_text())
     vd = pathlib.Path(a.vintages); vd.mkdir(parents=True, exist_ok=True)
-    out = build(g, panel, specs, today, blob=blob, vint=(VINTAGES[0], vd), targets=targets)
+    out = build(g, panel, specs, today, blob=blob, vint=(VINTAGES[0], vd), targets=targets, level=level)
     (vd / f"{today.date()}.json").write_text(json.dumps(out["vintage"], default=float))      # private record
     clean = sanitize(out)
     pathlib.Path(a.out).parent.mkdir(parents=True, exist_ok=True)
@@ -246,12 +261,8 @@ def daily(g, today):
         panel, specs, rows, _ = inputs.load(yaml.safe_load(open("config/nowcast_inputs.yaml")), today)
         use = {n for n, i, raw, s, sp, err in rows if not err and inputs.assess(raw, s, sp, today)[0]}
         dropped = sorted(n for n, i, raw, s, sp, err in rows if n not in use)
-        try:
-            from . import component_model
-            targets = component_model.load_targets()
-        except Exception:
-            targets = None                                   # the component model is then simply not a candidate today
-        out = build(g, {k: v for k, v in panel.items() if k in use}, specs, today, targets=targets)
+        targets, level = _ana()                               # without targets the component model is simply not a candidate today
+        out = build(g, {k: v for k, v in panel.items() if k in use}, specs, today, targets=targets, level=level)
         out["inputs_not_used_today"] = dropped
         out["source"] = "public"
         d = VINTAGES[1]; d.mkdir(parents=True, exist_ok=True)

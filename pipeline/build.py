@@ -94,6 +94,29 @@ def headline_cpi():
         print("headline CPI for the banner not available:", e)
         return None
 
+def headline_gdp(g_pub):
+    """GDP growth over the year to the latest quarter, for the banner: from the ABS chain-volume GDP level (seasonally adjusted),
+    which is how the ABS computes its own year-ended figure. Verified before use: the level's latest quarter must be the latest
+    published quarter, and its q/q change must round to the published q/q growth. Returns (banner entry or None, check)."""
+    try:
+        from . import component_model as CM
+        L = CM.gdp_level().dropna()
+        t = L.index[-1]
+        qoq = (float(L[t]) / float(L[t - 1]) - 1) * 100
+        yoy = (float(L[t]) / float(L[t - 4]) - 1) * 100
+        same_q = t == g_pub.index[-1]
+        agrees = same_q and abs(round(qoq, 1) - float(g_pub.iloc[-1])) <= 0.051
+        detail = (f"ANA_EXP chain-volume GDP to {t}: q/q {qoq:.2f}% vs published {float(g_pub.iloc[-1]):.1f}% ({g_pub.index[-1]}); "
+                  f"year-ended {yoy:.2f}%")
+        chk = verify._res("gdp_annual: chain-volume level agrees with published q/q growth", agrees, detail, critical=False)
+        if not agrees:
+            print("annual GDP for the banner withheld:", detail); return None, chk
+        return {"period": str(t), "value": round(yoy, 2), "qoq": round(float(g_pub.iloc[-1]), 2),
+                "series": "ANA_EXP: Gross domestic product, chain volume measures, seasonally adjusted (VCH, GPM, SSS)"}, chk
+    except Exception as e:
+        print("annual GDP for the banner not available:", e)         # the banner shows a dash; nothing to verify
+        return None, None
+
 def run(cfg, ass):
     today, prov, checks, S = pd.Timestamp.today().normalize(), {}, [], {}
     pins = json.loads(PIN.read_text()) if PIN.exists() else {}
@@ -174,7 +197,9 @@ def run(cfg, ass):
                     "trigger_levels": trig},
            "latest": {n: {"period": str(s.index[-1])[:10], "value": round(float(s.iloc[-1]), 3)} for n, s in S.items()},
            "sources": prov, "checks": checks}
-    out["banner"] = {"cpi_headline_annual": headline_cpi()}
+    ga, gchk = headline_gdp(g)
+    if gchk: out["checks"].append(gchk)
+    out["banner"] = {"cpi_headline_annual": headline_cpi(), "gdp_annual": ga}
     from . import gdp_live, inflation_trend
     out["gdp"] = gdp_live.daily(g, today)
     out["inflation_trend"] = inflation_trend.daily()

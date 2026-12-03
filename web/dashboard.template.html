@@ -18,7 +18,7 @@ header p{margin:0;font-size:12px;flex-basis:100%;opacity:.85}
 .kp{display:flex;gap:10px;margin-left:auto;flex-wrap:wrap}
 .kp div{background:rgba(255,255,255,.13);border-radius:10px;padding:6px 12px;min-width:118px}
 .kp span{display:block;font-size:11px;letter-spacing:.03em;opacity:.85}.kp b{display:block;font-size:20px;font-weight:600;line-height:1.2}.kp i{display:block;font-size:10.5px;font-style:normal;opacity:.75}
-@media (max-width:640px){.kp{margin-left:0;width:100%}.kp div{flex:1;min-width:0}}
+@media (max-width:640px){.kp{margin-left:0;width:100%;display:grid;grid-template-columns:1fr 1fr}.kp div{min-width:0}}
 main{max-width:1180px;margin:0 auto;padding:20px}
 .lead{margin:0 0 16px;color:var(--mu);max-width:70ch}
 .tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px}
@@ -69,7 +69,7 @@ table.t{border-collapse:collapse;width:100%;font-size:13px}
 </style></head>
 <body>
 <header><img src="__LOGO__" alt="Snowgum Financial Services"><h1>Australian macro dashboard</h1>
-<div class="kp" aria-label="Key reference rates"><div><span>Cash rate</span><b id="kc">–</b><i id="kcd">RBA target</i></div><div><span>Unemployment</span><b id="ku">–</b><i id="kud">ABS, seasonally adjusted</i></div><div><span>Inflation (CPI)</span><b id="ki">–</b><i id="kid">ABS, year to month</i></div></div>
+<div class="kp" aria-label="Key reference figures"><div><span>GDP growth (annual)</span><b id="kg">–</b><i id="kgd">ABS, year to quarter</i></div><div><span>Cash rate</span><b id="kc">–</b><i id="kcd">RBA target</i></div><div><span>Inflation (CPI)</span><b id="ki">–</b><i id="kid">ABS, year to month</i></div><div><span>Unemployment</span><b id="ku">–</b><i id="kud">ABS, seasonally adjusted</i></div></div>
 <p>Indicators used by US policy makers, built for Australia from official data and published business and consumer surveys.</p></header>
 <main>
 <p class="lead">Four indicators, one question each: how fast is the economy growing, what is underlying inflation doing, where would a rule-based central bank set interest rates, and is the jobs market starting to crack? Select a card to open the model behind it.</p>
@@ -303,6 +303,7 @@ function applyComponents(V){if(!V||!V.quarters)return;const q=V.quarters.prev||V
  $("#cnote").textContent="Points of GDP growth, "+qname(qlab(q.target))+" quarter. ✓ = over the backtest (pandemic excluded), this component’s own hard data tracked it better than the share implied by the overall estimate. Components often offset each other within a quarter (for example inventories against imports), so only a small part of each one’s news has historically carried through to total GDP; the last column shows that share.";
  $("#cwrap").hidden=false}
 function applyBanner(d){const L=d.latest||{},B=d.banner||{},mo=p=>{try{const[y,m]=String(p).slice(0,7).split("-");return["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"][+m-1]+" "+y}catch(e){return p}};
+ const ga=B.gdp_annual;if(ga){const q=qlab(ga.period);$("#kg").textContent=ga.value.toFixed(1)+"%";$("#kgd").textContent="ABS, year to "+(q?["Mar","Jun","Sep","Dec"][q.q-1]+" qtr "+q.y:ga.period)+"; "+(ga.qoq>=0?"+":"")+ga.qoq.toFixed(1)+"% q/q"}
  if(L.cash_rate_target){$("#kc").textContent=L.cash_rate_target.value.toFixed(2)+"%";const dd=String(L.cash_rate_target.period).slice(0,10).split("-");$("#kcd").textContent="RBA target, "+(+dd[2])+" "+mo(dd[0]+"-"+dd[1])}
  if(L.unemployment_rate){$("#ku").textContent=L.unemployment_rate.value.toFixed(1)+"%";$("#kud").textContent="ABS, "+mo(L.unemployment_rate.period)+", seas. adj."}
  const c=B.cpi_headline_annual;if(c){$("#ki").textContent=c.value.toFixed(1)+"%";$("#kid").textContent="Headline, year to "+mo(c.period)+(L.trimmed_mean_annual?"; trimmed mean "+L.trimmed_mean_annual.value.toFixed(1)+"%":"")}
@@ -329,23 +330,26 @@ function applyMCT(M){if(!M||M.status!=="ok")return;
  $("#mch").innerHTML=g}
 function applyGDP(G){if(!G)return;applyComponents(G.component_view);
  if(G.status!=="ok"){$("#gc").textContent=G.status==="awaiting_backtest"?"Awaiting first backtest":"Model unavailable today";return}
- const H=G.horizons||{},lp=G.last_print,sg=x=>(x>=0?"+":"")+x.toFixed(2)+"%",set=(c,t)=>document.querySelectorAll(c).forEach(e=>e.textContent=t),nm=t=>qname(qlab(t));
- if(H.prev){set(".qprev",nm(H.prev.target)+" quarter");set(".qpl",nm(H.prev.target));$("#h1").textContent=sg(H.prev.point)}
- else if(lp){set(".qprev",nm(lp.quarter)+" quarter, published");set(".qpl",nm(lp.quarter)+" (published)");$("#h1").textContent="ABS "+sg(lp.published).replace(/0%$/,"%")+" · our last estimate "+sg(lp.estimate)}
- if(H.now){set(".qnow",nm(H.now.target)+" quarter");set(".qnl",nm(H.now.target));$("#h2").textContent=sg(H.now.point)}
- if(H.next){set(".qnext",nm(H.next.target)+" quarter");set(".qxl",nm(H.next.target));$("#h3").textContent=sg(H.next.point)}
+ const H=G.horizons||{},lp=G.last_print,sg=x=>(x>=0?"+":"")+x.toFixed(2)+"%",yy=x=>x==null?"":" · "+x.toFixed(1)+"% y/y",both=h=>sg(h.point)+" q/q"+yy(h.yoy),set=(c,t)=>document.querySelectorAll(c).forEach(e=>e.textContent=t),nm=t=>qname(qlab(t));
+ if(H.prev){set(".qprev",nm(H.prev.target)+" quarter");set(".qpl",nm(H.prev.target));$("#h1").textContent=both(H.prev)}
+ else if(lp){set(".qprev",nm(lp.quarter)+" quarter, published");set(".qpl",nm(lp.quarter)+" (published)");$("#h1").textContent="ABS "+sg(lp.published).replace(/0%$/,"%")+" q/q"+yy(lp.published_yoy)+" · our last estimate "+sg(lp.estimate)}
+ if(H.now){set(".qnow",nm(H.now.target)+" quarter");set(".qnl",nm(H.now.target));$("#h2").textContent=both(H.now)}
+ if(H.next){set(".qnext",nm(H.next.target)+" quarter");set(".qxl",nm(H.next.target));$("#h3").textContent=both(H.next)}
  const any=Object.values(H).some(h=>h.beats_trend),tr=Object.entries(H).filter(([k,h])=>h.trend!=null).map(([k,h])=>MN[k][0].toLowerCase()+" "+sg(h.trend));
  const adjn=Object.entries(H).filter(([k,h])=>h.adjustment&&h.adjustment.adj).map(([k,h])=>MN[k][0].toLowerCase()+" "+(h.adjustment.adj>=0?"+":"")+h.adjustment.adj.toFixed(2));
  $("#gsub").textContent="Quarterly growth, seasonally adjusted. Simple trend: "+tr.join(", ")+(adjn.length?"; survey and labour adjustment: "+adjn.join(", "):"")+". "+(any?"At least one model beats trend on the backtest.":"No model yet beats trend significantly on the backtest: read each estimate as trend plus a modest tilt from the data.")+(G.source==="blended"?" Includes private survey indicators (NAB, Westpac–Melbourne Institute, S&P Global flash PMI), blended; survey values are held privately.":" Public data only today.");
  $("#gc").textContent=any?"Live · beats trend on backtest":"Live · not yet better than trend"}
-async function load(){if(!CFG.dataUrl)return;
- try{const r=await fetch(CFG.dataUrl,{cache:"no-store"});if(!r.ok)throw new Error("HTTP "+r.status);const d=await r.json();
+async function getData(){const SN=window.SNOWGUM_SNAPSHOT||null;
+ try{const r=await fetch(CFG.dataUrl,{cache:"no-store"});if(!r.ok)throw new Error("HTTP "+r.status);return[await r.json(),false]}
+ catch(e){if(SN)return[SN,true];throw e}}
+async function load(){if(!CFG.dataUrl&&!window.SNOWGUM_SNAPSHOT)return;
+ try{const[d,snap]=await getData();
   if(!d||d.status!=="ok"||!d.taylor||!d.sahm)throw new Error("unexpected data format");
   Object.assign(S,d.taylor.inputs);LIVE=d;
   if(d.gdp&&d.gdp.backtest)BT=d.gdp.backtest;SH=d.sahm;if(d.sahm.watch)Object.assign(W2,d.sahm.watch);
   const gen=new Date(d.generated_at),age=(Date.now()-gen.getTime())/864e5,bad=(d.checks||[]).filter(c=>!c.ok).length;
   asof="Data as of "+gen.toLocaleDateString("en-AU",{day:"numeric",month:"short",year:"numeric"});
-  $("#st").innerHTML="<b>Live.</b> "+asof+". "+(d.checks||[]).filter(c=>c.ok).length+" of "+(d.checks||[]).length+" integrity checks passed"+(bad?" ("+bad+" flagged)":"")+". Source series are official ABS and RBA releases"+(d.gdp&&d.gdp.source==="blended"?"; the GDP nowcast also blends in private survey indicators (values held privately, not published)":"")+"."+(age>3?" <b>Warning: this data is "+Math.floor(age)+" days old; the daily refresh may have failed.</b>":"")+(d.gdp&&d.gdp.status==="ok"?" GDP nowcast: live (backtest of "+d.gdp.backtest_date+(d.gdp.backtest_stale?", <b>stale: rerun the backtest</b>":"")+").":" The GDP nowcast is not running yet ("+((d.gdp&&d.gdp.status)||"no data")+"), so no estimates are shown for it.")+(d.inflation_trend&&d.inflation_trend.status==="ok"?" Core inflation trend: live.":" Core inflation trend: not available today.");
+  $("#st").innerHTML=(snap?"<b>Snapshot.</b> This copy could not reach the live data feed, so it shows the published data saved into it. ":"<b>Live.</b> ")+asof+". "+(d.checks||[]).filter(c=>c.ok).length+" of "+(d.checks||[]).length+" integrity checks passed"+(bad?" ("+bad+" flagged)":"")+". Source series are official ABS and RBA releases"+(d.gdp&&d.gdp.source==="blended"?"; the GDP nowcast also blends in private survey indicators (values held privately, not published)":"")+"."+(age>3?" <b>Warning: this data is "+Math.floor(age)+" days old; the daily refresh may have failed.</b>":"")+(d.gdp&&d.gdp.status==="ok"?" GDP nowcast: live (backtest of "+d.gdp.backtest_date+(d.gdp.backtest_stale?", <b>stale: rerun the backtest</b>":"")+").":" The GDP nowcast is not running yet ("+((d.gdp&&d.gdp.status)||"no data")+"), so no estimates are shown for it.")+(d.inflation_trend&&d.inflation_trend.status==="ok"?" Core inflation trend: live.":" Core inflation trend: not available today.");
   applyLive(d);applyBanner(d);applyGDP(d.gdp);applyMCT(d.inflation_trend)}
  catch(e){$("#st").innerHTML="<b>Preview mode.</b> The live data feed could not be loaded ("+String(e.message||e).slice(0,80)+"), so the Taylor Rule inputs are a dated snapshot (30 Nov 2026) from public reports. Nothing on the GDP and inflation cards is estimated. Charts marked “synthetic demo” use invented numbers purely to show how the controls work."}}
 load().finally(()=>{controls();render();initCharts()});
