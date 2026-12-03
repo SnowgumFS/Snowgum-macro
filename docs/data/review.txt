@@ -1,4 +1,4 @@
-SNOWGUM MACRO REVIEW  (generated 2026-12-03T02:40+00:00 UTC)
+SNOWGUM MACRO REVIEW  (generated 2026-12-03T03:37+00:00 UTC)
 
 LATEST OFFICIAL FIGURES
 
@@ -77,3 +77,4 @@ PASS  cash_rate_target: values within [0,20]  -  min 0.10, max 4.85
 PASS  cash_rate_target: fresh  -  latest 2026-12-02 00:00:00, 1 days old (limit 10)
 PASS  cash_rate_target: revisions vs previous snapshot  -  max revision 0.00 (tolerance 1.0)
 PASS  Sahm code reproduces FRED SAHMREALTIME  -  include_current=False, max abs difference 0.130 over 60 months (tolerance 0.15; real-time vs revised data explains small gaps)
+PASS  gdp_annual: chain-volume level agrees with published q/q growth  -  ANA_EXP chain-volume GDP to 2026Q3: q/q 0.34% vs published 0.3% (2026Q3); year-ended 1.91%
