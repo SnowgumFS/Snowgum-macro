@@ -70,7 +70,7 @@ table.t{border-collapse:collapse;width:100%;font-size:13px}
 <body>
 <header><img src="__LOGO__" alt="Snowgum Financial Services"><h1>Australian macro dashboard</h1>
 <div class="kp" aria-label="Key reference rates"><div><span>Cash rate</span><b id="kc">–</b><i id="kcd">RBA target</i></div><div><span>Unemployment</span><b id="ku">–</b><i id="kud">ABS, seasonally adjusted</i></div><div><span>Inflation (CPI)</span><b id="ki">–</b><i id="kid">ABS, year to month</i></div></div>
-<p>Indicators used by US policy makers, built for Australia from official public data.</p></header>
+<p>Indicators used by US policy makers, built for Australia from official data and published business and consumer surveys.</p></header>
 <main>
 <p class="lead">Four indicators, one question each: how fast is the economy growing, what is underlying inflation doing, where would a rule-based central bank set interest rates, and is the jobs market starting to crack? Select a card to open the model behind it.</p>
 <div class="tiles">
@@ -335,7 +335,7 @@ async function load(){if(!CFG.dataUrl)return;
   if(d.gdp&&d.gdp.backtest)BT=d.gdp.backtest;SH=d.sahm;if(d.sahm.watch)Object.assign(W2,d.sahm.watch);
   const gen=new Date(d.generated_at),age=(Date.now()-gen.getTime())/864e5,bad=(d.checks||[]).filter(c=>!c.ok).length;
   asof="Data as of "+gen.toLocaleDateString("en-AU",{day:"numeric",month:"short",year:"numeric"});
-  $("#st").innerHTML="<b>Live.</b> "+asof+". "+(d.checks||[]).filter(c=>c.ok).length+" of "+(d.checks||[]).length+" integrity checks passed"+(bad?" ("+bad+" flagged)":"")+". Source series are official ABS and RBA releases."+(age>3?" <b>Warning: this data is "+Math.floor(age)+" days old; the daily refresh may have failed.</b>":"")+(d.gdp&&d.gdp.status==="ok"?" GDP nowcast: live (backtest of "+d.gdp.backtest_date+(d.gdp.backtest_stale?", <b>stale: rerun the backtest</b>":"")+").":" The GDP nowcast is not running yet ("+((d.gdp&&d.gdp.status)||"no data")+"), so no estimates are shown for it.")+(d.inflation_trend&&d.inflation_trend.status==="ok"?" Core inflation trend: live.":" Core inflation trend: not available today.");
+  $("#st").innerHTML="<b>Live.</b> "+asof+". "+(d.checks||[]).filter(c=>c.ok).length+" of "+(d.checks||[]).length+" integrity checks passed"+(bad?" ("+bad+" flagged)":"")+". Source series are official ABS and RBA releases"+(d.gdp&&d.gdp.source==="blended"?"; the GDP nowcast also blends in private survey indicators (values held privately, not published)":"")+"."+(age>3?" <b>Warning: this data is "+Math.floor(age)+" days old; the daily refresh may have failed.</b>":"")+(d.gdp&&d.gdp.status==="ok"?" GDP nowcast: live (backtest of "+d.gdp.backtest_date+(d.gdp.backtest_stale?", <b>stale: rerun the backtest</b>":"")+").":" The GDP nowcast is not running yet ("+((d.gdp&&d.gdp.status)||"no data")+"), so no estimates are shown for it.")+(d.inflation_trend&&d.inflation_trend.status==="ok"?" Core inflation trend: live.":" Core inflation trend: not available today.");
   applyLive(d);applyBanner(d);applyGDP(d.gdp);applyMCT(d.inflation_trend)}
  catch(e){$("#st").innerHTML="<b>Preview mode.</b> The live data feed could not be loaded ("+String(e.message||e).slice(0,80)+"), so the Taylor Rule inputs are a dated snapshot (30 Nov 2026) from public reports. Nothing on the GDP and inflation cards is estimated. Charts marked “synthetic demo” use invented numbers purely to show how the controls work."}}
 load().finally(()=>{controls();render();initCharts()});
