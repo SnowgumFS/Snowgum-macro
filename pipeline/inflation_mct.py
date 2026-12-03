@@ -19,8 +19,12 @@ GROUPS = ["Food and non-alcoholic beverages", "Alcohol and tobacco", "Clothing a
           "Furnishings, household equipment and services", "Health", "Transport", "Communication", "Recreation and culture",
           "Education", "Insurance and financial services"]
 HEADLINE = "All groups CPI"
-# ABS CPI index codes for the 11 groups and the headline, used when label matching fails (checked against the series identity returned)
-CODES = dict(zip(GROUPS, [f"200{n:02d}" for n in range(1, 12)])) | {HEADLINE: "10001"}
+# ABS CPI index codes for the 11 groups, read from the ABS main CPI flow on 3 Dec 2026 (the group codes are not contiguous, and
+# Communication and Education share their names with a sub-group and an expenditure class, so they must be matched by code).
+CODES = {"Food and non-alcoholic beverages": "20001", "Clothing and footwear": "20002", "Housing": "20003",
+         "Furnishings, household equipment and services": "20004", "Transport": "20005", "Alcohol and tobacco": "20006",
+         "Health": "115486", "Communication": "115488", "Recreation and culture": "115489", "Education": "115493",
+         "Insurance and financial services": "126670", "All groups CPI": "10001"}
 # The quarterly CPI flow seasonally adjusts only the headline, trimmed mean and weighted median (first live run, 3 Dec 2026), so the
 # groups are taken as ORIGINAL series and their seasonality is removed in real time (see deseasonalise). Weights come from the
 # original headline, which is an exact weighted sum of the original groups.
@@ -78,15 +82,14 @@ def fetch():
     series, idents, basis, why = {}, {}, {}, {}
     # Fourth live run: the main CPI flow (original, quarterly, Australia) holds the groups, but two of the 11 names have changed.
     # So the groups are taken from the data: every index with a group-level code (200xx) in the source that holds the headline.
-    names = list(GROUPS); source_labels = []; codes = {}
+    names = list(GROUPS); source_labels = []; codes = dict(CODES)
     for flow, key, raw in raws:
         labs = _labels(raw)
         if any(l.startswith("10001:") for l in labs):
             found = [l.split(": ", 1)[1] for l in labs if re.fullmatch(r"200\d\d", l.split(":")[0])]
             known = [n for n in GROUPS if any(l.split(": ", 1)[-1] == n for l in labs)]
             names = list(dict.fromkeys(found + known)) or names              # group-level codes plus any known group name
-            codes = {l.split(": ", 1)[1]: l.split(":")[0] for l in labs if re.fullmatch(r"200\d\d", l.split(":")[0])}
-            codes[HEADLINE] = "10001"
+            codes.update({l.split(": ", 1)[1]: l.split(":")[0] for l in labs if re.fullmatch(r"200\d\d", l.split(":")[0])})
             source_labels = labs
             break
     for name in names + [HEADLINE]:
