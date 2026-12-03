@@ -157,7 +157,7 @@ def multivariate(pi_q, out):
         m["series"] = idents
         return m
     except Exception as e:
-        return {"status": "error", "reason": f"{type(e).__name__}: {str(e)[:4000]}"}
+        return {"status": "error", "reason": f"{type(e).__name__}: {str(e)[:12000]}"}
 
 def daily():
     """Entry point for the daily build. Never raises."""

@@ -106,7 +106,8 @@ def fetch():
         seen = "; ".join(f"{flow}/{key}: TSEST {_labels(raw, 'TSEST')}, REGION {_labels(raw, 'REGION')[:6]}, FREQ {_labels(raw, 'FREQ')}, "
                          f"{len(_labels(raw))} indexes incl. {[l for l in _labels(raw) if l.split(':')[0] in ('10001', '20001', '20004', '20007')]}"
                          for flow, key, raw in raws)
-        msg = f"CPI groups not found ({len(missing)}): {missing}. Sources: {seen}. Failed downloads: {errs}"
+        msg = (f"CPI groups not found ({len(missing)}): {missing}. Reasons: {[why.get(m) for m in missing]}. "
+               f"ALL INDEX LABELS in the headline source: {source_labels}. Sources: {seen}. Failed downloads: {errs}")
         print(msg)
         raise RuntimeError(msg)
     idents["_source_labels"] = source_labels
