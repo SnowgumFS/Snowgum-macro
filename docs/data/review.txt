@@ -1,4 +1,4 @@
-SNOWGUM MACRO REVIEW  (generated 2026-12-03T08:03+00:00 UTC)
+SNOWGUM MACRO REVIEW  (generated 2026-12-03T21:59+00:00 UTC)
 
 LATEST OFFICIAL FIGURES
 
@@ -63,18 +63,18 @@ PASS  gdp_qoq: identity matches pinned  -  M2: Chain volume measures - Percentag
 PASS  trimmed_mean_annual: identity matches pinned  -  3: Percentage change from previous year | 999902: Trimmed Mean | 20: Seasonally Adjusted | 50: Australia | M: Monthly | PCT: Percent
 PASS  unemployment_rate: no gaps or duplicates  -  585 obs
 PASS  unemployment_rate: values within [0,25]  -  min 3.43, max 11.22
-PASS  unemployment_rate: fresh  -  latest 2026-10, 32 days old (limit 56)
+PASS  unemployment_rate: fresh  -  latest 2026-10, 33 days old (limit 56)
 PASS  unemployment_rate: revisions vs previous snapshot  -  max revision 0.00 (tolerance 1.0)
 PASS  gdp_qoq: no gaps or duplicates  -  195 obs
 PASS  gdp_qoq: values within [-12,12]  -  min -7.10, max 3.60
-PASS  gdp_qoq: fresh  -  latest 2026Q3, 63 days old (limit 160)
+PASS  gdp_qoq: fresh  -  latest 2026Q3, 64 days old (limit 160)
 PASS  gdp_qoq: revisions vs previous snapshot  -  max revision 0.00 (tolerance 1.0)
 PASS  trimmed_mean_annual: no gaps or duplicates  -  19 obs
 PASS  trimmed_mean_annual: values within [-2,15]  -  min 2.80, max 3.80
-PASS  trimmed_mean_annual: fresh  -  latest 2026-10, 32 days old (limit 75)
+PASS  trimmed_mean_annual: fresh  -  latest 2026-10, 33 days old (limit 75)
 PASS  trimmed_mean_annual: revisions vs previous snapshot  -  max revision 0.00 (tolerance 1.0)
 PASS  cash_rate_target: values within [0,20]  -  min 0.10, max 4.85
-PASS  cash_rate_target: fresh  -  latest 2026-12-02 00:00:00, 1 days old (limit 10)
+PASS  cash_rate_target: fresh  -  latest 2026-12-02 00:00:00, 2 days old (limit 10)
 PASS  cash_rate_target: revisions vs previous snapshot  -  max revision 0.00 (tolerance 1.0)
 PASS  Sahm code reproduces FRED SAHMREALTIME  -  include_current=False, max abs difference 0.130 over 60 months (tolerance 0.15; real-time vs revised data explains small gaps)
 PASS  gdp_annual: chain-volume level agrees with published q/q growth  -  ANA_EXP chain-volume GDP to 2026Q3: q/q 0.34% vs published 0.3% (2026Q3); year-ended 1.91%
