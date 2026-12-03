@@ -3,6 +3,9 @@ on:
   schedule:
     - cron: "30 21 * * *"   # 21:30 UTC = 07:30 AEST / 08:30 AEDT
   workflow_dispatch:
+  push:                        # GitHub often starts scheduled runs late; refresh as soon as the private blended estimate lands
+    branches: [main]
+    paths: ["docs/data/gdp_blended.json"]
 concurrency:
   group: data-writers          # never let two runs that commit generated data overlap; a second run waits
   cancel-in-progress: false
