@@ -32,3 +32,10 @@ jobs:
           git config user.email "bot@users.noreply.github.com"
           git add -A docs archive config/pinned.json
           if ! git diff --cached --quiet; then git commit -m "Daily refresh $(date +%F)"; git pull --rebase -X theirs -q origin main && git push; fi   # -X theirs: on a conflict in generated files this run's fresh output wins
+      - name: Clear the CDN copy of the page (pushes from this job do not start other workflows)
+        if: success()
+        continue-on-error: true
+        run: |
+          for f in docs/dashboard.html web/embed.js; do
+            curl -fsS --retry 3 "https://purge.jsdelivr.net/gh/SnowgumFS/Snowgum-macro@main/$f" > /dev/null && echo "purged $f" || echo "::warning::could not purge $f"
+          done

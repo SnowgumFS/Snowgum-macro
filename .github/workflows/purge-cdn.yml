@@ -1,0 +1,27 @@
+name: purge-cdn
+# Clears the jsDelivr copy of the dashboard page and loader, so design changes reach the website at once instead of after the
+# CDN's cache (up to about 12 hours) expires. Runs on any push that changes them, after each daily refresh, and on demand.
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ["docs/dashboard.html", "web/embed.js"]
+env:
+  TZ: Australia/Sydney          # 'today' is the Sydney date (runners are on UTC, which is a day behind on Sydney mornings)
+jobs:
+  purge:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Purge jsDelivr and check the CDN serves the current files
+        run: |
+          for f in docs/dashboard.html web/embed.js; do
+            echo "purge $f: $(curl -fsS --retry 3 "https://purge.jsdelivr.net/gh/SnowgumFS/Snowgum-macro@main/$f" | head -c 300)"
+          done
+          sleep 20
+          for f in docs/dashboard.html web/embed.js; do
+            cdn=$(curl -fsS --retry 3 "https://cdn.jsdelivr.net/gh/SnowgumFS/Snowgum-macro@main/$f" | sha256sum | cut -c1-16)
+            here=$(sha256sum "$f" | cut -c1-16)
+            if [ "$cdn" = "$here" ]; then echo "$f: CDN is current"; else echo "::warning::$f: CDN copy differs from the repository (it may need a few more minutes)"; fi
+          done

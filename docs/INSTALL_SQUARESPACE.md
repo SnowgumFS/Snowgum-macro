@@ -57,9 +57,10 @@ The loader puts the dashboard in an isolated frame, so Squarespace's fonts and s
 
 ## Updates and caching
 - **Data** refreshes daily with no action. The page reads the data file from GitHub at view time, with about a 5-minute cache.
-- **Page design changes** (edits to the template) reach the site through jsDelivr, which can cache a branch for up to about 12 hours.
-  To publish a change at once, open `https://purge.jsdelivr.net/gh/SnowgumFS/Snowgum-macro@main/docs/dashboard.html` and
-  `https://purge.jsdelivr.net/gh/SnowgumFS/Snowgum-macro@main/web/embed.js` in a browser.
+- **Page design changes** reach the site within about 5 minutes: the loader reads the page from GitHub's raw file server first and
+  uses jsDelivr only as a fallback. The jsDelivr copy is cleared automatically (`purge-cdn` workflow on every change, and after each
+  daily refresh). The loader script itself (`web/embed.js`) is served by jsDelivr; if it ever seems stale, run `purge-cdn` from the
+  Actions tab, or open `https://purge.jsdelivr.net/gh/SnowgumFS/Snowgum-macro@main/web/embed.js` in a browser.
 - To freeze the page at an approved version, replace `@main` in both the Code Block and `web/embed.js` with a release tag (for example `@v1.0`).
 
 ## Privacy and confidentiality

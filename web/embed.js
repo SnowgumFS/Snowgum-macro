@@ -8,17 +8,28 @@
 (function () {
   var host = document.getElementById("snowgum-macro");
   if (!host) { host = document.createElement("div"); document.currentScript.parentNode.insertBefore(host, document.currentScript); }
-  var base = (host.getAttribute("data-src") || "https://cdn.jsdelivr.net/gh/SnowgumFS/Snowgum-macro@main/docs/dashboard.html");
+  // GitHub's raw file server first (refreshes within about 5 minutes of a change), the jsDelivr CDN as the fallback.
+  var sources = host.getAttribute("data-src") ? [host.getAttribute("data-src")] :
+    ["https://raw.githubusercontent.com/SnowgumFS/Snowgum-macro/main/docs/dashboard.html",
+     "https://cdn.jsdelivr.net/gh/SnowgumFS/Snowgum-macro@main/docs/dashboard.html"];
   var f = document.createElement("iframe");
   f.title = "Snowgum macro dashboard";
   f.style.cssText = "width:100%;border:0;display:block;min-height:900px";
   f.setAttribute("loading", "lazy");
   host.appendChild(f);
-  fetch(base, { cache: "no-store" }).then(function (r) {
-    if (!r.ok) throw new Error("HTTP " + r.status);
-    return r.text();
-  }).then(function (html) { f.srcdoc = html; })
-    .catch(function (e) { host.innerHTML = "<p style='font:14px sans-serif'>The macro dashboard could not be loaded (" + String(e.message || e) + "). Please refresh later.</p>"; });
+  function load(i) {
+    fetch(sources[i], { cache: "no-store" }).then(function (r) {
+      if (!r.ok) throw new Error("HTTP " + r.status);
+      return r.text();
+    }).then(function (html) {
+      if (html.indexOf("snowgum") < 0 && html.indexOf("Snowgum") < 0) throw new Error("unexpected content");
+      f.srcdoc = html;
+    }).catch(function (e) {
+      if (i + 1 < sources.length) return load(i + 1);
+      host.innerHTML = "<p style='font:14px sans-serif'>The macro dashboard could not be loaded (" + String(e.message || e) + "). Please refresh later.</p>";
+    });
+  }
+  load(0);
   window.addEventListener("message", function (e) {
     if (e.source === f.contentWindow && e.data && typeof e.data.snowgumHeight === "number") f.style.height = (e.data.snowgumHeight + 24) + "px";
   });
