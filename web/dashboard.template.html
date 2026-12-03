@@ -93,7 +93,7 @@ table.t{border-collapse:collapse;width:100%;font-size:13px}
 <p class="note" id="cnote"></p>
 <div class="sc"><table class="t" id="ctab"></table></div></div>
 <h3>Backtest and projections: each model against published GDP</h3>
-<div class="bar"><div class="seg" id="bm"></div><div class="seg" id="bt"></div></div>
+<div class="bar"><div class="seg" id="bm"></div><div class="seg" id="bt"></div><div class="seg" id="by"></div></div>
 <div class="empty" id="bempty">No backtest yet. Once the pipeline runs, this chart will show each model’s past estimates against the quarterly GDP the ABS later published, with the typical miss, R² and correlation for the period you choose.<button class="sg demo"></button></div>
 <div id="bwrap" hidden><div class="grid3" id="bfc" style="margin-bottom:12px"></div><div class="sc"><svg id="bch" class="cv" viewBox="0 0 860 300" role="img" aria-label="Model estimates against published GDP growth"></svg></div><div class="lg" id="bchl"></div><div class="grid3" id="bst" style="margin-top:12px"></div><p class="note" id="bnote"></p><button class="sg demo"></button></div>
 <h3>How accuracy is judged</h3>
@@ -180,7 +180,7 @@ document.querySelectorAll(".tile").forEach(b=>b.onclick=()=>{
  $("#p-"+b.dataset.p).scrollIntoView({behavior:"smooth",block:"start"})});
 $("#p-gdp").hidden=false;
 
-let BT=null,SH=null,LIVE=null,DEMO=false,mdl="all",btw=10,shm="u",shw=10;
+let BT=null,SH=null,LIVE=null,DEMO=false,mdl="all",btw=5,bty="focus",shm="u",shw=10;
 const W2={us:4.7,uo:4.9,av:4.76,la:4.08,lb:4.16,ct:.6};
 const MN={prev:["Previous quarter","#DCA1A1"],now:["Current quarter","#D4AF37"],next:["Next quarter","#6E9BB5"]};
 function rng(s){return()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
@@ -195,33 +195,42 @@ function sahm(u,k=3,lb=12){const a=u.map((p,i)=>i<k-1?null:[p[0],u.slice(i-k+1,i
  for(let i=lb-1;i<a.length;i++){const m=Math.min(...a.slice(i-lb+1,i+1).map(q=>q[1]));o.push({x:a[i][0],a:a[i][1],m,s:a[i][1]-m})}return o}
 function win(p,n){const e=p[p.length-1][0];return[n?e-n:p[0][0],e]}
 function chart(id,o){const W=860,H=300,L=46,R=14,T=12,B=26,el=$(id),inw=p=>p.filter(q=>q[0]>=o.x0&&q[0]<=o.x1);
- const ys=o.s.flatMap(s=>inw(s.p).map(q=>q[1])).concat((o.hl||[]).map(h=>h.y)).concat((o.pts||[]).flatMap(p=>[p.lo,p.hi]));
+ const exd=x=>(o.ex||[]).some(r=>x>=r[0]&&x<=r[1]),ys=o.s.flatMap(s=>inw(s.p).filter(q=>!exd(q[0])).map(q=>q[1])).concat((o.hl||[]).map(h=>h.y)).concat((o.pts||[]).flatMap(p=>[p.lo,p.hi])).concat((o.tpts||[]).map(p=>p.y)).concat(o.z?[0]:[]);
  if(!ys.length){el.innerHTML="";return}
  let lo=Math.min(...ys),hi=Math.max(...ys);const pd=(hi-lo)*.08||1;lo-=pd;hi+=pd;
  const X=x=>L+(x-o.x0)/(o.x1-o.x0)*(W-L-R),Y=y=>H-B-(y-lo)/(hi-lo)*(H-T-B);let g="";
- for(let i=0;i<=4;i++){const y=lo+(hi-lo)*i/4;g+='<line class="gl" x1="'+L+'" x2="'+(W-R)+'" y1="'+Y(y)+'" y2="'+Y(y)+'"/><text class="ax" x="'+(L-6)+'" y="'+(Y(y)+4)+'" text-anchor="end">'+y.toFixed(o.d==null?1:o.d)+'</text>'}
+ const nice=v=>{const p=Math.pow(10,Math.floor(Math.log10(v))),m=v/p;return(m<=1?1:m<=2?2:m<=2.5?2.5:m<=5?5:10)*p},sp=nice((hi-lo)/6),
+  dg=Math.max(o.d==null?1:o.d,Math.max(0,-Math.floor(Math.log10(sp)+1e-9))+(Math.abs(sp/Math.pow(10,Math.floor(Math.log10(sp)+1e-9))-2.5)<1e-9?1:0));
+ for(let y=Math.ceil(lo/sp-1e-9)*sp;y<=hi+1e-9;y+=sp){const yy=Math.abs(y)<1e-9?0:y;g+='<line class="gl" x1="'+L+'" x2="'+(W-R)+'" y1="'+Y(yy)+'" y2="'+Y(yy)+'"/><text class="ax" x="'+(L-6)+'" y="'+(Y(yy)+4)+'" text-anchor="end">'+yy.toFixed(dg)+'</text>'}
+ if(o.z&&lo<0&&hi>0)g+='<line x1="'+L+'" x2="'+(W-R)+'" y1="'+Y(0)+'" y2="'+Y(0)+'" stroke="var(--mu)" stroke-width="1.2"/>';
  const st=Math.max(1,Math.ceil((o.x1-o.x0)/8));
  for(let x=Math.ceil(o.x0/st)*st;x<=o.x1;x+=st)g+='<text class="ax" x="'+X(x)+'" y="'+(H-8)+'" text-anchor="middle">'+x+'</text>';
  (o.bands||[]).forEach(b=>{const a=Math.max(b[0],o.x0),c=Math.min(b[1],o.x1);if(c>a)g+='<rect x="'+X(a)+'" y="'+T+'" width="'+(X(c)-X(a))+'" height="'+(H-T-B)+'" fill="#D4AF37" opacity=".25"/>'});
  if(o.cut!=null){const c=X(o.cut);g+='<rect x="'+c+'" y="'+T+'" width="'+(W-R-c)+'" height="'+(H-T-B)+'" fill="#A5C4D4" opacity=".28"/><line x1="'+c+'" x2="'+c+'" y1="'+T+'" y2="'+(H-B)+'" stroke="var(--tx)" stroke-width="1.5" stroke-dasharray="2 4"/><text class="ax" x="'+(c-6)+'" y="'+(T+12)+'" text-anchor="end">Official GDP ends</text><text class="ax" x="'+(c+6)+'" y="'+(T+12)+'">Model projections</text>'}
  (o.hl||[]).forEach(h=>g+='<line x1="'+L+'" x2="'+(W-R)+'" y1="'+Y(h.y)+'" y2="'+Y(h.y)+'" stroke="'+h.c+'" stroke-width="2" stroke-dasharray="6 4"/>');
+ const cid=id.slice(1)+"clip";g+='<clipPath id="'+cid+'"><rect x="'+L+'" y="'+T+'" width="'+(W-L-R)+'" height="'+(H-T-B)+'"/></clipPath><g clip-path="url(#'+cid+')">';
  o.s.forEach(s=>{const p=inw(s.p);if(p.length)g+='<polyline fill="none" stroke="'+s.c+'" stroke-width="'+(s.w||2)+'"'+(s.dash?' stroke-dasharray="5 4"':'')+' points="'+p.map(q=>X(q[0]).toFixed(1)+","+Y(q[1]).toFixed(1)).join(" ")+'"/>'});
+ g+='</g>';
+ if(o.ex){const last={u:-99,d:-99};o.s.filter(s=>s.lab).forEach(s=>inw(s.p).forEach(q=>{if(q[1]<=hi&&q[1]>=lo)return;const up=q[1]>hi,x=X(q[0]),y=up?T+1:H-B-1,b=up?y+9:y-9,k=up?"u":"d";
+  g+='<path d="M'+(x-5).toFixed(1)+','+b+' L'+(x+5).toFixed(1)+','+b+' L'+x.toFixed(1)+','+y+' Z" fill="'+s.c+'"><title>'+ql(q[0])+': '+q[1].toFixed(1)+'%</title></path>';
+  if(x-last[k]>34){g+='<text class="ax" x="'+x.toFixed(1)+'" y="'+(up?y+21:y-13)+'" text-anchor="middle" style="paint-order:stroke;stroke:var(--card);stroke-width:4px;font-weight:600">'+(q[1]>0?"+":"")+q[1].toFixed(1)+'</text>';last[k]=x}}))}
  (o.pts||[]).forEach(p=>{g+='<line x1="'+X(p.x)+'" x2="'+X(p.x)+'" y1="'+Y(p.hi)+'" y2="'+Y(p.lo)+'" stroke="'+p.c+'" stroke-width="3" opacity=".6"/><circle cx="'+X(p.x)+'" cy="'+Y(p.y)+'" r="6" fill="'+p.c+'" stroke="var(--card)" stroke-width="2"/>'});
+ (o.tpts||[]).forEach(p=>{g+='<circle cx="'+X(p.x)+'" cy="'+Y(p.y)+'" r="5" fill="var(--card)" stroke="var(--tx)" stroke-width="2"><title>Trend: '+p.y.toFixed(2)+'%</title></circle>'});
  if(o.wm)g+='<text x="'+W/2+'" y="'+H/2+'" text-anchor="middle" class="wm">'+o.wm+'</text>';
  el.innerHTML=g;
- $(id+"l").innerHTML=o.s.map(s=>'<span><i style="background:'+s.c+'"></i>'+s.n+'</span>').concat((o.hl||[]).map(h=>'<span><i style="background:'+h.c+'"></i>'+h.l+'</span>')).join("")}
+ $(id+"l").innerHTML=o.s.map(s=>'<span><i style="background:'+s.c+'"></i>'+s.n+'</span>').concat((o.hl||[]).map(h=>'<span><i style="background:'+h.c+'"></i>'+h.l+'</span>')).concat(o.tpts&&o.tpts.length?['<span><i style="width:10px;height:10px;border-radius:50%;background:var(--card);border:2px solid var(--tx)"></i>'+(o.tl||"Trend")+'</span>']:[]).join("")}
 function seg(id,opts,cur,fn){$(id).innerHTML=opts.map(([k,l])=>'<button class="sg'+(k===cur?" on":"")+'" data-k="'+k+'">'+l+"</button>").join("");$(id).querySelectorAll("button").forEach(b=>b.onclick=()=>fn(b.dataset.k))}
 function drawBT(){const D=BT||(DEMO?dBT:null);$("#bempty").hidden=!!D;$("#bwrap").hidden=!D;if(!D)return;
- const ks=mdl==="all"?["prev","now","next"]:[mdl],[x0,cut]=win(D.actual,btw),x1=cut+.95,demo=!BT,PJ=D.proj||{};
- chart("#bch",{x0,x1,cut,d:1,wm:demo?"SYNTHETIC DEMO DATA":"",pts:ks.filter(k=>PJ[k]).map(k=>({...PJ[k],c:MN[k][1]})),s:[{n:"Published GDP growth, q/q %",c:"#2A653B",p:D.actual,w:3}].concat(ks.map(k=>({n:MN[k][0]+" model",c:MN[k][1],p:D.models[k].concat(PJ[k]?[[PJ[k].x,PJ[k].y]]:[]),dash:1})))});
- const GH=(!demo&&LIVE&&LIVE.gdp&&LIVE.gdp.horizons)||{};
+ const ks=mdl==="all"?["prev","now","next"]:[mdl],[x0,cut]=win(D.actual,btw),x1=cut+.95,demo=!BT,PJ=D.proj||{},FOC=bty==="focus",PAND=[[2020,2021.75]],
+  GH=(!demo&&LIVE&&LIVE.gdp&&LIVE.gdp.horizons)||{};
+ chart("#bch",{x0,x1,cut,d:1,z:1,ex:FOC?PAND:null,tpts:ks.filter(k=>PJ[k]&&GH[k]&&GH[k].trend!=null).map(k=>({x:PJ[k].x,y:GH[k].trend})),tl:"Trend benchmark, projected quarters",wm:demo?"SYNTHETIC DEMO DATA":"",pts:ks.filter(k=>PJ[k]).map(k=>({...PJ[k],c:MN[k][1]})),s:[{n:"Published GDP growth, q/q %",c:"#2A653B",p:D.actual,w:3,lab:1}].concat(ks.map(k=>({n:MN[k][0]+" model",c:MN[k][1],p:D.models[k].concat(PJ[k]?[[PJ[k].x,PJ[k].y]]:[]),dash:1})))});
  $("#bfc").innerHTML=["prev","now","next"].filter(k=>PJ[k]).map(k=>{const h=GH[k],sc=h&&h.score;return'<div class="mini" style="border-left:6px solid '+MN[k][1]+'"><b>'+MN[k][0]+": "+ql(PJ[k].x)+"</b>Estimate: "+PJ[k].y.toFixed(2)+"% q/q"+(h&&h.yoy!=null?" ("+h.yoy.toFixed(1)+"% y/y)":"")+"<br>80% range: "+PJ[k].lo.toFixed(2)+" to "+PJ[k].hi.toFixed(2)+"%"+(h?"<br>Trend benchmark: "+(h.trend!=null?h.trend.toFixed(2)+"%":"n/a")+"<br>Model: "+(MNAME[h.model]||h.model)+(h.adjustment&&h.adjustment.D!=null?"<br>Survey and labour index: "+(h.adjustment.D>=0?"+":"")+h.adjustment.D.toFixed(2)+" standard deviations ("+Object.entries(h.adjustment.groups||{}).filter(([g,v])=>v!=null).map(([g,v])=>(GN[g]||g)+" "+(v>=0?"+":"")+v.toFixed(1)).join(", ")+((h.adjustment.groups_withheld||[]).length?"; "+h.adjustment.groups_withheld.map(g=>GN[g]||g).join(", ")+" included, value withheld (licensed data)":"")+"), so the trend is adjusted by "+(h.adjustment.adj>=0?"+":"")+h.adjustment.adj.toFixed(2)+" points":"")+(h.components?"<br>What this quarter’s hard data changed (points of growth vs the aggregate estimate): "+(Object.entries(h.components).filter(([c,v])=>h.component_sources&&h.component_sources[c]==="hard data").map(([c,v])=>c+" "+(v>=0?"+":"")+v.toFixed(2)).join("; ")||"no component data out yet"):"")+(sc?"<br>Backtest error vs trend: "+sc.ratio.toFixed(2)+"× (p "+(sc.dm_p!=null?sc.dm_p.toFixed(2):"n/a")+")":""):"")+"</div>"}).join("");
- $("#bnote").textContent="Basis: "+(D.basis||"not stated")+". The dotted line marks the last published GDP quarter. The shaded area to its right is where the models project beyond published data, with an 80% range taken from each model’s own recent backtest errors. Past estimates use only data available at that horizon. "+(demo?"":"Error vs trend below 1 means the model beat a simple trend over the backtest (pandemic quarters excluded); p is the Diebold–Mariano test, and only p below 0.10 counts as a real difference.");
+ $("#bnote").textContent="Basis: "+(D.basis||"not stated")+". The dotted line marks the last published GDP quarter. The shaded area to its right is where the models project beyond published data, with an 80% range taken from each model’s own recent backtest errors. Past estimates use only data available at that horizon. "+(demo?"":"Error vs trend below 1 means the model beat a simple trend over the backtest (pandemic quarters excluded); p is the Diebold–Mariano test, and only p below 0.10 counts as a real difference. ")+"Hollow circles: the simple trend for the projected quarters, so the gap between each estimate and trend is the data’s tilt. "+(FOC?"Vertical scale: set by the non-pandemic quarters in view, so the 2020–21 swings run off the chart (▲/▼ mark the published figure; models also run off). The accuracy boxes below leave out 2020–21, as the backtest does. Choose “Full range” to see the whole swing.":"Vertical scale: full range, including the 2020–21 swings, which dwarf normal quarters.");
  const A=Object.fromEntries(D.actual);
- $("#bst").innerHTML=ks.map(k=>{const P=D.models[k].filter(q=>q[0]>=x0&&A[q[0]]!=null),n=P.length;if(n<3)return"";
+ $("#bst").innerHTML=ks.map(k=>{const P=D.models[k].filter(q=>q[0]>=x0&&A[q[0]]!=null&&!(FOC&&PAND.some(r=>q[0]>=r[0]&&q[0]<=r[1]))),n=P.length;if(n<3)return"";
   const e=P.map(q=>q[1]-A[q[0]]),sse=e.reduce((s,v)=>s+v*v,0),ya=P.map(q=>A[q[0]]),ma=ya.reduce((a,b)=>a+b)/n,mp=P.reduce((a,q)=>a+q[1],0)/n,
   sst=ya.reduce((s,v)=>s+(v-ma)**2,0),cv=P.reduce((s,q)=>s+(q[1]-mp)*(A[q[0]]-ma),0),vp=P.reduce((s,q)=>s+(q[1]-mp)**2,0);
-  return'<div class="mini"><b>'+MN[k][0]+'</b>Typical miss (RMSE): '+Math.sqrt(sse/n).toFixed(2)+' pts<br>R²: '+(1-sse/sst).toFixed(2)+'<br>Correlation: '+(cv/Math.sqrt(sst*vp)).toFixed(2)+'<br>Quarters in view: '+n+"</div>"}).join("")}
+  return'<div class="mini"><b>'+MN[k][0]+'</b>Typical miss (RMSE): '+Math.sqrt(sse/n).toFixed(2)+' pts<br>R²: '+(1-sse/sst).toFixed(2)+'<br>Correlation: '+(cv/Math.sqrt(sst*vp)).toFixed(2)+'<br>Quarters in view: '+n+(FOC?" (2020–21 left out)":"")+"</div>"}).join("")}
 function drawSH(){const u=SH?SH.u:(DEMO?dSH:null);$("#sempty").hidden=!!u;$("#swrap").hidden=!u;if(!u)return;
  const S3=SH&&SH.series?SH.series.map(r=>({x:r[0],a:r[1],m:r[2],s:r[3]})):sahm(u),[x0,x1]=win(S3.map(r=>[r.x]),shw),cal=SH&&SH.calibrated?SH.calibrated.thr:null,
  TH=[[.5,"US threshold 0.50","#D4AF37"],[.75,"Media-reported 0.75 (unverified)","#DCA1A1"]].concat(cal?[[cal,"Snowgum calibrated "+cal.toFixed(2),"#6E9BB5"]]:[]),wm=SH?"":"SYNTHETIC DEMO DATA",bands=SH&&SH.recessions;
@@ -263,7 +272,8 @@ function drawW(){if(SH&&SH.watch&&SH.trigger_levels){drawLiveW();return}const F=
  $("#wsay").innerHTML="To hit 0.75, November’s unemployment rate would need to be about <b>"+q.join(" or ")+"</b> (depending on the 12-month low). The latest print was "+f(W2.uo,1)+"%."}
 function initCharts(){
  seg("#bm",[["all","All three"],["prev","Previous quarter"],["now","Current quarter"],["next","Next quarter"]],mdl,k=>{mdl=k;initCharts()});
- seg("#bt",[["5","5 years"],["10","10 years"],["20","20 years"],["0","All history"]],String(btw),k=>{btw=+k;initCharts()});
+ seg("#bt",[["3","3 years"],["5","5 years"],["10","10 years"],["20","20 years"],["0","All history"]],String(btw),k=>{btw=+k;initCharts()});
+ seg("#by",[["focus","Normal range (pandemic off-scale)"],["full","Full range"]],bty,k=>{bty=k;initCharts()});
  seg("#ss",[["u","Unemployment vs trigger level"],["s","Sahm reading"]],shm,k=>{shm=k;initCharts()});
  seg("#sf",[["5","5 years"],["10","10 years"],["20","20 years"],["0","All history"]],String(shw),k=>{shw=+k;initCharts()});
  drawBT();drawSH();drawW();drawCal();
