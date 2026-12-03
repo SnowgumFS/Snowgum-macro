@@ -10,9 +10,12 @@ The forecast stays anchored on TREND. A diffusion index of timely survey and lab
           cannot mean lower growth).
   cap   = the largest adjustment allowed (config), so the factor can only nudge the trend.
 
-As hard data arrive the adjustment FADES: it is multiplied by 1 - sum_k s_k c_k, where s_k is the share of GDP surprises historically
-carried by component k (see component_model.shares; the shares add to 1) and c_k is how complete the component's own hard data for the
-quarter are (months published / 3). The confirmed components then speak through their own news (component_model)."""
+As hard data arrive the adjustment FADES: it is multiplied by 1 - sum_k s_k c_k p_k, where s_k is the share of GDP surprises historically
+carried by component k (see component_model.shares; the shares add to 1), c_k is how complete the component's own hard data for the
+quarter are (months published / 3), and p_k is how much of that component's news has historically passed through to GDP (capped at 1).
+So the survey signal yields to hard data only as far as those data have proved informative about GDP; the confirmed components then
+speak through their own news (component_model). (First version faded on s_k c_k alone, which switched off half the adjustment after one
+month of household spending, data that have historically told us almost nothing about GDP beyond the aggregate.)"""
 import numpy as np, pandas as pd, yaml
 from . import nowcast
 

@@ -90,3 +90,15 @@ def test_groups_are_taken_from_the_data_when_names_change(monkeypatch):
     monkeypatch.setattr(M.abs_api, "fetch_csv", lambda flow, key, start="1976": ("u", raw))
     series, idents, basis = M.fetch()
     assert set(series) == {f"Group {n}" for n in range(1, 12)} | {M.HEADLINE} and "Milk" not in series
+
+def test_a_group_that_shares_its_name_with_a_class_is_picked_by_code(monkeypatch):
+    rows = []
+    labels = [("10001", "All groups CPI")] + [(f"200{n:02d}", f"Group {n}") for n in range(1, 11)] + [("20011", "Education"), ("131180", "Education")]
+    for code, name in labels:
+        for t, v in (("2026-Q1", 100.0), ("2026-Q2", 101.0)):
+            rows.append({"MEASURE: M": "1: Index Numbers", "INDEX: I": f"{code}: {name}", "TSEST: T": "10: Original",
+                         "REGION: R": "50: Australia", "FREQ: F": "Q: Quarterly", "TIME_PERIOD: t": t, "OBS_VALUE: v": v if code != "131180" else 2 * v})
+    raw = pd.DataFrame(rows).to_csv(index=False).encode()
+    monkeypatch.setattr(M.abs_api, "fetch_csv", lambda flow, key, start="1976": ("u", raw))
+    series, idents, basis = M.fetch()
+    assert "20011" in idents["Education"] and len(series) == 12

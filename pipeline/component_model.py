@@ -130,10 +130,10 @@ def backtest(g, targets, panel, specs, horizon, start=None, opts=OPTS, agg=None,
         for b in comp.values(): b["implied"] = np.nan
         compl = {label: max([AJ.completeness(specs[n], horizon) for n in names if n in specs] or [0.0]) if hard[label] else 0.0
                  for label, (_, names) in SPEC.items()}
-        fades = {}
+        fades_sh = {}
         for t in idx:                                                  # implied values first, so the selection below can score them
             sh = shares(targets, g, [q for q in g.dropna().index if q <= t - k and not nowcast._in(q, ex)])
-            fades[t] = AJ.fade(sh, compl)
+            fades_sh[t] = sh
             for label in comp:
                 a, bb = sh[label]; comp[label].at[t, "implied"] = a + bb * float(agg[t])
         # NEWS: what each component's hard data say beyond its implied value. GDP = aggregate + sum of b_k * news_k, with b estimated
@@ -142,18 +142,21 @@ def backtest(g, targets, panel, specs, horizon, start=None, opts=OPTS, agg=None,
         N = pd.DataFrame({label: np.where([hard[label] and _bridged(w) for w in comp[label]["weights"].reindex(idx)],
                                           comp[label]["bridge"].reindex(idx) - comp[label]["implied"].reindex(idx), 0.0)
                           for label in comp if hard[label]}, index=idx).fillna(0.0)
-        base = agg.reindex(idx).astype(float)
-        if adj is not None:
-            base = base + pd.Series({t: fades[t] for t in idx}) * adj.reindex(idx).fillna(0.0)
-        surprise = g.reindex(idx) - base
-        model = pd.Series(base.values, index=idx, dtype=float)
-        coef_path = {}
+        A = adj.reindex(idx).fillna(0.0) if adj is not None else pd.Series(0.0, index=idx)
+        # pass-through is learned against the FULLY adjusted aggregate, so it measures what hard data add beyond the adjustment
+        surprise = g.reindex(idx) - agg.reindex(idx).astype(float) - A
+        model = pd.Series(agg.reindex(idx).astype(float).values, index=idx, dtype=float)
+        coef_path, fade_path = {}, {}
         for t in idx:
             past = [q for q in idx if q <= t - k and not nowcast._in(q, ex)]
             b = news_coef(N.loc[past], surprise.loc[past]) if N.shape[1] else {}
             coef_path[t] = b
             eff = {c: b.get(c, 0.0) * float(N.at[t, c]) for c in N.columns}
-            model[t] = float(base[t]) + sum(eff.values())
+            # The adjustment yields to a component's hard data only as far as that component's data have historically informed GDP
+            # (its pass-through, capped at 1): data that carry little GDP information do not switch the survey signal off.
+            f = AJ.fade(fades_sh[t], {c: compl[c] * min(1.0, b.get(c, 0.0)) for c in compl}) if adj is not None else 0.0
+            fade_path[t] = f
+            model[t] = float(agg[t]) + f * float(A[t]) + sum(eff.values())
             for label in comp:
                 comp[label].at[t, "effect"] = eff.get(label, 0.0)
                 comp[label].at[t, "source"] = "hard data" if label in N.columns and N.at[t, label] != 0 else "implied by aggregate"
@@ -212,7 +215,7 @@ def live(g, targets, panel, specs, target, today, back=0, opts=OPTS, agg=None, c
         if r is None: return None, {}, {}, {}
         parts[label], src[label] = float(r["point"]), "hard data" if hard else "own trend"
     if agg is not None:
-        f = AJ.fade(sh, compl) if adj is not None else 0.0
+        f = AJ.fade(sh, {c: v * min(1.0, (coef or {}).get(c, 0.0)) for c, v in compl.items()}) if adj is not None else 0.0
         if adj is not None:
             det["_adjustment"] = {"adj": float(adj), "fade": f, "applied": f * float(adj)}
         return float(agg) + f * float(adj or 0.0) + float(sum(eff.values())), eff, src, det

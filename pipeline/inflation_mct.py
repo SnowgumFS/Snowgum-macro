@@ -33,12 +33,14 @@ SOURCES = [("CPI", "1...50.Q"), ("CPI", "1..10..Q"), ("CPI_Q", "1..10..Q"), ("CP
 WEIGHT_WINDOW = 12
 SEASONAL_YEARS = 5
 
-def _pick(raw, name):
-    """The original (unadjusted) series for a CPI index, matched on its exact label."""
+def _pick(raw, name, code=None):
+    """The original (unadjusted) series for a CPI index, matched on its exact label, and on its code when known: some groups share
+    their name with an expenditure class inside them (e.g. Communication, Education), so the name alone matches two series."""
     errs = []
+    term = f"| {code}: {name} |" if code else f": {name} |"
     for extra in (["Original"], ["Weighted average of eight capital cities", "Original"], []):
         try:
-            return abs_api.select_series(raw, [f": {name} |"] + extra, [], "Q")
+            return abs_api.select_series(raw, [term] + extra, [], "Q")
         except Exception as e:
             errs.append(str(e)[:150])
     raise RuntimeError(" / ".join(errs))
@@ -76,19 +78,24 @@ def fetch():
     series, idents, basis, why = {}, {}, {}, {}
     # Fourth live run: the main CPI flow (original, quarterly, Australia) holds the groups, but two of the 11 names have changed.
     # So the groups are taken from the data: every index with a group-level code (200xx) in the source that holds the headline.
-    names = list(GROUPS); source_labels = []
+    names = list(GROUPS); source_labels = []; codes = {}
     for flow, key, raw in raws:
         labs = _labels(raw)
         if any(l.startswith("10001:") for l in labs):
             found = [l.split(": ", 1)[1] for l in labs if re.fullmatch(r"200\d\d", l.split(":")[0])]
             known = [n for n in GROUPS if any(l.split(": ", 1)[-1] == n for l in labs)]
             names = list(dict.fromkeys(found + known)) or names              # group-level codes plus any known group name
+            codes = {l.split(": ", 1)[1]: l.split(":")[0] for l in labs if re.fullmatch(r"200\d\d", l.split(":")[0])}
+            codes[HEADLINE] = "10001"
             source_labels = labs
             break
     for name in names + [HEADLINE]:
         for flow, key, raw in raws:
             try:
-                lvl, ident = _pick(raw, name)
+                try:
+                    lvl, ident = _pick(raw, name, codes.get(name))
+                except Exception:
+                    lvl, ident = _pick(raw, name)
                 lvl = lvl.sort_index()
                 series[name] = (100 * (lvl / lvl.shift(1) - 1)).dropna(); idents[name] = f"{flow} {ident}"; basis[name] = "ORIG"
                 break
