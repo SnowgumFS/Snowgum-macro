@@ -159,12 +159,12 @@ def live_estimates(g, panel, specs, today, trend_errs, cfg, exclude=R.COVID, rul
                   "production_adj": prod["adj"]}
     return out
 
-def run(g, panel, specs, today, targets, cfg, fade_rules=None, rules=RULES):
+def run(g, panel, specs, today, targets, cfg, fade_rules=None, rules=RULES, start=R.START):
     panel_m = R._model_panel(panel, specs)
-    res = {"today": str(pd.Timestamp(today).date()), "headline": {}, "faded": {}, "checks": [], "big_quarters": {}}
+    res = {"today": str(pd.Timestamp(today).date()), "start": str(start), "headline": {}, "faded": {}, "checks": [], "big_quarters": {}}
     trend_errs = {}
     for h in R.HORIZONS:
-        tb = nowcast.backtest(g, panel_m, specs, h, start=R.START, **R.VARIANTS["trend_only"])
+        tb = nowcast.backtest(g, panel_m, specs, h, start=start, **R.VARIANTS["trend_only"])
         trend_errs[h] = tb["actual"] - tb["model"]
         X = nowcast.quarter_features({k: v for k, v in panel.items() if k in cfg["indicators"]}, specs, h)
         F, rb = rule_backtest(tb, X, h, cfg, rules=rules)
@@ -182,7 +182,7 @@ def run(g, panel, specs, today, targets, cfg, fade_rules=None, rules=RULES):
             from . import component_model
             fbt = {}
             for n in (fade_rules or rules):
-                bt, _ = component_model.backtest(g, targets, panel_m, specs, h, start=R.START, agg=tb["model"], adj=rb[n][0])
+                bt, _ = component_model.backtest(g, targets, panel_m, specs, h, start=start, agg=tb["model"], adj=rb[n][0])
                 fbt[n] = bt["model"]
             fb = fbt[BASE]
             res["faded"][h] = {n: score(tb["actual"], tb["model"], m, fb, F) for n, m in fbt.items()}
@@ -211,7 +211,7 @@ def verdict(res):
 def text(res):
     f = lambda x, d=3: "-" if x is None else f"{x:.{d}f}"
     L = ["INTERNAL: USES PRIVATE SURVEY VALUES. NOT FOR PUBLICATION.",
-         f"LARGE-SIGNAL WEIGHTING TEST (pipeline/adjust_regimes.py), run {res['today']}. Rules and pass mark declared in the module docstring before the run.",
+         f"LARGE-SIGNAL WEIGHTING TEST (pipeline/adjust_regimes.py), run {res['today']}, first scored quarter {res.get('start')}. Rules and pass mark declared in the module docstring before the run.",
          "RMSE of quarterly GDP growth (pp), pandemic quarters excluded. 'vs prod' = ratio to the production rule on the same quarters (<1 better).",
          f"'big' = quarters where |D| >= {BIG} at the time; 'bigmove' = quarters where D changed by >= {BIG} from the previous quarter.", "", "INTEGRITY CHECKS"]
     L += [f"  {'OK  ' if c['ok'] else 'FAIL'} {c['check']} (max diff {c['max_abs_diff']:.2e})" for c in res["checks"]]
@@ -228,6 +228,9 @@ def text(res):
             for n, s in S.items():
                 L.append(f"    {n:<15}{f(s['rmse']):>7}{f(s['ratio_trend']):>9}{f(s['ratio_base']):>8}{f(s['dm_p_vs_base'], 2):>8}{f(s['big']['rmse']):>9}"
                          f"{f(s['big']['rmse_trend']):>10}{f(s['big']['rmse_base']):>9}{f(s['bigmove']['rmse']):>8}{f(s['since2012q3']['rmse']):>8}{f(s['mean_abs_adj']):>8}")
+    for h in ("prev", "next"):
+        L += ["", f"LARGE-SIGNAL QUARTERS ({h} horizon, headline form)"] + [f"    {r['q']:<9}{f(r['D'], 2):>6}{f(r['dD'], 2):>6}{f(r['actual'], 2):>8}{f(r['trend'], 2):>7}"
+             f"{f(r['actual'] - r['trend'], 2):>7}{f(r['linear_cap03'], 2):>7}{f(r['kink_10'], 2):>8}{f(r['momentum'], 2):>9}{f(r['imposed_x2'], 2):>6}" for r in res["big_quarters"].get(h, [])]
     L += ["", "LARGE-SIGNAL QUARTERS (now horizon, headline form): actual minus trend vs the adjustment each rule made"]
     L.append(f"    {'quarter':<9}{'D':>6}{'dD':>6}{'actual':>8}{'trend':>7}{'miss':>7}{'prod':>7}{'kink_10':>8}{'momentum':>9}{'x2':>6}")
     for r in res["big_quarters"].get("now", []):
@@ -246,6 +249,8 @@ def main(argv=None):
     ap.add_argument("--private-store", required=True)
     ap.add_argument("--out", required=True)
     ap.add_argument("--no-fade", action="store_true", help="skip the component-model (faded) form")
+    ap.add_argument("--start", default=str(R.START), help="first scored quarter. ROBUSTNESS ONLY (added 8 Dec 2026 after the first results, to bring the "
+                    "1990-91 recession into the large-signal sample): the pass mark is judged on the default 2000Q1 start")
     a = ap.parse_args(argv)
     today = pd.Timestamp.today().normalize()
     g, _ = R.load_gdp(yaml.safe_load(open("config/series.yaml")))
@@ -260,7 +265,7 @@ def main(argv=None):
     if not a.no_fade:
         from . import component_model
         targets = component_model.load_targets()
-    res = run(g, panel, specs, today, targets, AJ.load_cfg())
+    res = run(g, panel, specs, today, targets, AJ.load_cfg(), start=pd.Period(a.start, "Q"))
     out = pathlib.Path(a.out); out.mkdir(parents=True, exist_ok=True)
     t = text(res); (out / "adjust_regimes_report.txt").write_text(t); print(t)
     (out / "adjust_regimes.json").write_text(json.dumps(res, default=float, indent=1))
