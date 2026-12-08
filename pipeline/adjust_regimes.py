@@ -128,7 +128,8 @@ def score(actual, trend, model, base, F, exclude=R.COVID):
            "ratio_trend": _rmse(em) / _rmse(et), "ratio_base": _rmse(em) / _rmse(eb),
            "dm_p_vs_trend": None if p_t != p_t else float(p_t), "dm_p_vs_base": None if p_b != p_b else float(p_b),
            "mean_abs_adj": float((d["model"] - d["trend"]).abs().mean())}
-    for key, mask in (("big", Fd["D"].abs() >= BIG), ("bigmove", Fd["dD"].abs() >= BIG), ("since2012q3", d.index >= pd.Period("2012Q3", "Q"))):
+    for key, mask in (("big", Fd["D"].abs() >= BIG), ("bigmove", Fd["dD"].abs() >= BIG), ("since2012q3", d.index >= pd.Period("2012Q3", "Q")),
+                      ("since2000q1", d.index >= pd.Period("2000Q1", "Q"))):
         s = d[np.asarray(mask, dtype=bool)]
         out[key] = {"n": len(s), "rmse": _rmse(s["actual"] - s["model"]), "rmse_trend": _rmse(s["actual"] - s["trend"]),
                     "rmse_base": _rmse(s["actual"] - s["base"])}
@@ -172,6 +173,9 @@ def run(g, panel, specs, today, targets, cfg, fade_rules=None, rules=RULES, star
         gap = float((prod["adj"] - rb[BASE][0].reindex(prod.index)).abs().max())
         res["checks"].append({"check": f"{h}: harness linear_cap03 reproduces production adjustment", "max_abs_diff": gap, "ok": gap < 1e-9})
         base_model = tb["model"] + rb[BASE][0].reindex(tb.index)
+        res.setdefault("series", {})[h] = {str(q): {"actual": tb.at[q, "actual"], "trend": tb.at[q, "model"],
+                                                    "D": None if F["D"].get(q) != F["D"].get(q) or q not in F.index else float(F.at[q, "D"]),
+                                                    **{n: float(a.get(q, 0.0)) for n, (a, _) in rb.items()}} for q in tb.index}
         res["headline"][h] = {n: score(tb["actual"], tb["model"], tb["model"] + a.reindex(tb.index), base_model, F) for n, (a, _) in rb.items()}
         d = F.reindex(tb.index).assign(actual=tb["actual"], trend=tb["model"])
         big = d[(d["D"].abs() >= BIG).values & np.array([not nowcast._in(q, R.COVID) for q in d.index], dtype=bool)]
