@@ -174,7 +174,7 @@ def run(g, panel, specs, today, targets, cfg, fade_rules=None, rules=RULES):
         base_model = tb["model"] + rb[BASE][0].reindex(tb.index)
         res["headline"][h] = {n: score(tb["actual"], tb["model"], tb["model"] + a.reindex(tb.index), base_model, F) for n, (a, _) in rb.items()}
         d = F.reindex(tb.index).assign(actual=tb["actual"], trend=tb["model"])
-        big = d[(d["D"].abs() >= BIG) & [not nowcast._in(q, R.COVID) for q in d.index]]
+        big = d[(d["D"].abs() >= BIG).values & np.array([not nowcast._in(q, R.COVID) for q in d.index], dtype=bool)]
         res["big_quarters"][h] = [{"q": str(q), "D": round(r.D, 2), "dD": None if r.dD != r.dD else round(r.dD, 2), "actual": round(r.actual, 2),
                                    "trend": round(r.trend, 2), **{n: round(float(rb[n][0].get(q, 0.0)), 2) for n in ("linear_cap03", "kink_10", "momentum", "imposed_x2")}}
                                   for q, r in big.iterrows()]

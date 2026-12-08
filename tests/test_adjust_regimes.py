@@ -43,3 +43,22 @@ def test_tail_slope_never_negative():
 def test_cap_applies():
     F = AR.features(pd.Series([3.0], index=_q(1)))
     assert AR.adjust(F.iloc[0], {"D": 1.0}, AR.RULES["linear_cap03"]) == 0.3
+
+def test_run_end_to_end_synthetic(monkeypatch):
+    """The whole run (headline form, no component model) on synthetic data: every rule scored, the harness reproduces production."""
+    from pipeline import nowcast, nowcast_run as R
+    rng = np.random.default_rng(2)
+    idx = pd.period_range("1995Q1", "2026Q3", freq="Q")
+    X = pd.DataFrame({"a": rng.normal(size=len(idx)), "b": rng.normal(size=len(idx))}, index=idx)
+    D_true = X.mean(axis=1)
+    tb = pd.DataFrame({"actual": 0.5 + 0.2 * D_true + rng.normal(scale=0.3, size=len(idx)), "model": 0.5}, index=idx).loc["2000Q1":]
+    cfg = {"indicators": {"a": {"sign": 1, "group": "g1"}, "b": {"sign": 1, "group": "g2"}}, "cap": 0.3, "shrink_k": 10, "min_past": 12, "min_fit": 16, "min_groups": 2}
+    monkeypatch.setattr(nowcast, "backtest", lambda *a, **k: tb.copy())
+    monkeypatch.setattr(nowcast, "quarter_features", lambda *a, **k: X)
+    monkeypatch.setattr(AR, "live_estimates", lambda *a, **k: {})
+    res = AR.run(None, {"a": None, "b": None}, {}, "2026-12-08", None, cfg)
+    assert all(c["ok"] for c in res["checks"])
+    assert set(res["headline"]["now"]) == set(AR.RULES)
+    assert res["headline"]["now"]["linear_cap03"]["ratio_base"] == 1.0
+    assert "INTEGRITY CHECKS" in AR.text(res)
+    import json; json.dumps(res, default=float)
