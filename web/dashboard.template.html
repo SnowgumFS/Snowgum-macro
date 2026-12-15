@@ -12,7 +12,6 @@ html{scroll-padding-top:env(safe-area-inset-top,0px)}
 body{margin:0;background:var(--bg);color:var(--tx);font:400 15px/1.55 Montserrat,system-ui,Arial,sans-serif}
 h1,h2,h3,.big{font-family:"Barlow Semi Condensed","Arial Narrow",Arial,sans-serif;margin:0}
 header{background:var(--g);color:#fff;padding:14px 20px;display:flex;align-items:center;gap:16px;flex-wrap:wrap}
-header img{height:46px;background:#fff;border-radius:10px;padding:6px 12px}
 header h1{font-size:24px;font-weight:600;letter-spacing:.02em}
 header p{margin:0;font-size:12px;flex-basis:100%;opacity:.85}
 .kp{display:flex;gap:10px;margin-left:auto;flex-wrap:wrap}
@@ -71,11 +70,11 @@ table.t{border-collapse:collapse;width:100%;font-size:13px}
 .empty .sg{margin-left:8px}
 </style></head>
 <body>
-<header><img src="__LOGO__" alt="Snowgum Financial Services"><h1>Australian macro dashboard</h1>
+<header><h1>Australian macro dashboard</h1>
 <div class="kp" aria-label="Key reference figures"><div><span>GDP growth (annual)</span><b id="kg">–</b><i id="kgd">ABS, year to quarter</i></div><div><span>Cash rate</span><b id="kc">–</b><i id="kcd">RBA target</i></div><div><span>Inflation (CPI)</span><b id="ki">–</b><i id="kid">ABS, year to month</i></div><div><span>Unemployment</span><b id="ku">–</b><i id="kud">ABS, seasonally adjusted</i></div></div>
 <p>Indicators used by US policy makers, built for Australia from official data and published business and consumer surveys.</p></header>
 <main>
-<p class="lead">Four indicators, one question each: how fast is the economy growing, what is underlying inflation doing, where would a rule-based central bank set interest rates, and is the jobs market starting to crack? Select a card to open the model behind it.</p>
+<p class="lead">Four indicators, each answering one question: how fast is the economy growing, where would a rule-based central bank set interest rates, what is underlying inflation doing, and is the jobs market cracking? Select a card below to open the model behind it.</p>
 <div class="tiles">
 <button class="tile on" style="background:var(--pk)" data-p="gdp"><h2>GDP nowcast</h2><div class="big" id="gv">–</div>
 <div class="sub" id="gs"><span class="qnow">Dec quarter 2026</span>: growth on the previous quarter</div>
