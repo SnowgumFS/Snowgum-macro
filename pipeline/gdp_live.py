@@ -26,6 +26,21 @@ Q_LO, Q_HI = (1 - RANGE) / 2, 1 - (1 - RANGE) / 2
 
 def now_sydney(): return pd.Timestamp.now(tz="Australia/Sydney").isoformat(timespec="minutes")
 
+SURVEY_GROUPS = {"business", "pmi", "consumer"}
+WEAK = -1.0                      # the survey index at or below this counts as unusually weak (set 8 December 2026)
+
+def weak_surveys(r, g, panel, specs, t, back, h, blob):
+    """True or False, or None if it cannot be told. The index itself is never published; only this flag is. Models that do not use the index
+    are covered too, because the risk belongs to the quarter, not to the model."""
+    from . import adjustment as AJ
+    ind = AJ.load_cfg()["indicators"]
+    if not any(ind[k]["group"] in SURVEY_GROUPS for k in panel if k in ind): return None      # public fallback: no surveys in it, so say nothing about them
+    D = (r.get("adjustment") or {}).get("D")
+    if D is None:
+        try: D = (R._live_adjustment(g, panel, specs, t, back, trend_errors(blob, h)) or {}).get("D")
+        except Exception as e: print("survey weakness not assessed:", h, type(e).__name__)
+    return None if D is None or D != D else bool(D <= WEAK)
+
 def xq(p): return p.year + (p.quarter - 1) / 4
 
 def headline(blob, h, candidates=CANDIDATES, min_n=40):
@@ -134,7 +149,7 @@ def build(g, panel, specs, today, blob=None, vint=VINTAGES, targets=None, level=
                               "hi": None if hi is None else round(hi, 2), "range": round(RANGE * 100), "sd": round(float(e.std()), 2) if len(e) >= 12 else None,
                               "trend": None if tr is None else round(tr["point"], 2),
                               "components": {k: round(float(x), 2) for k, x in r["weights"].items()} if R.VARIANTS[v].get("components") else None,
-                              "component_sources": r.get("sources"), "adjustment": r.get("adjustment"),
+                              "component_sources": r.get("sources"), "adjustment": r.get("adjustment"), "weak_surveys": weak_surveys(r, g, panel, specs, t, back, h, blob),
                               "as_of_days": r["off"], "weights": {k: round(float(w), 3) for k, w in sorted(r["weights"].items(), key=lambda kv: -kv[1])[:8]},
                               "score": sc, "beats_trend": bool(beats)}
     # the day's record, in the vintage-file shape, so the estimate made before each GDP release can be scored later
@@ -177,7 +192,7 @@ BLENDED_BASIS = ("Public ABS and RBA data blended with private survey indicators
 
 # Allow-list for what may leave the private repository: blended estimates and model metadata only, never an input value.
 SAFE_TOP = {"status", "as_of", "run_at", "backtest_date", "backtest_age_days", "backtest_stale", "rule", "horizons", "last_print", "component_view", "backtest"}
-SAFE_H = {"target", "model", "point", "lo", "hi", "range", "sd", "trend", "as_of_days", "score", "beats_trend", "yoy", "yoy_basis", "components", "component_sources", "adjustment"}
+SAFE_H = {"target", "model", "point", "lo", "hi", "range", "sd", "trend", "as_of_days", "score", "beats_trend", "yoy", "yoy_basis", "components", "component_sources", "adjustment", "weak_surveys"}
 ADJ_DP = 1                   # the survey adjustment is published to this many decimals (0.1 points of quarterly growth)
 ROUND_ESTIMATE = False       # True: the blended estimate itself is built from the ROUNDED adjustment, so trend + adjustment = estimate on the page
 

@@ -193,3 +193,20 @@ def test_real_files_are_well_formed_and_sourced():
     for d, x in st.items(): assert pd.Timestamp(d) in ds and x["source"].startswith("https://www.rba.gov.au/") and x["says"] and x["evidence"]
     a = yaml.safe_load(open("config/assumptions.yaml")); assert a["rstar"]["verified"] and (a["rstar"]["low"], a["rstar"]["high"]) == (0.5, 1.5) and "sp-so-2026-11-25" in a["rstar"]["source"]
     assert [k for k, v in a.items() if not v["verified"]] == ["okun"]
+
+def weak(point=0.22, flag=True, **k):
+    g = GR(point, -0.04, 0.61, 0.45); g["horizons"]["now"]["weak_surveys"] = flag; return g
+
+def test_unusually_weak_surveys_give_a_warning_and_drop_the_word_likely():
+    t = P.gdp(weak(), {"move": "weakened"}, CAL, TODAY)
+    assert "Surveys and other early data are unusually weak, so the risk of a fall is higher than normal. Growth fell in 2 of the 7 past quarters when they were this weak, and in 8 of the other 152." in t and "onditions" not in t
+    assert P.gdp_shown(weak()["horizons"]["now"], {"share": 0.75, "n": 59})["word"] == "range"
+    s = P.build(OUT(gdp=weak()), cash(("2029-06-01", 4.0)), R0, TODAY, None, None, CAL, ST, NONE)["plain"]["summary"][0]; assert "growth looks weaker than usual this quarter, with a higher than normal risk of a fall;" in s
+
+@pytest.mark.parametrize("flag", [False, None])
+def test_no_warning_without_the_flag(flag):
+    t = P.gdp(weak(flag=flag), {"move": "weakened"}, CAL, TODAY); assert "unusually weak" not in t and "Business conditions have weakened" in t and P.gdp_shown(weak(flag=flag)["horizons"]["now"], {"share": 0.75, "n": 59})["word"] == "likely range"
+
+def test_the_warning_survives_a_missing_record_and_a_negative_estimate(monkeypatch):
+    s = P.build(OUT(gdp=weak(-0.2)), cash(("2029-06-01", 4.0)), R0, TODAY, None, None, CAL, ST, NONE)["plain"]["summary"][0]; assert "risk of a fall" not in s and "below zero" in s
+    monkeypatch.setattr(P, "WEAK_RECORD", NONE); t = P.gdp(weak(), None, CAL, TODAY); assert "higher than normal." in t and "past quarters" not in t

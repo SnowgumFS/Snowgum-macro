@@ -1,0 +1,9 @@
+# What GDP did in past quarters when the survey index was unusually weak (-1.0 or lower), against all other quarters. Counts only.
+# Normal quarters since 1985 (the pandemic is left out), latest ABS figures rounded to 0.1 as published. Seven weak quarters in three episodes: 1990, 2000-01
+# and 2008-09. Before 1997 the index held only jobs, housing and credit. Worked out on 17 December 2026 AFTER a declared test of a wider range had failed, so
+# it describes the past and is not a tested forecast. Update by hand when a weak quarter is added or the ABS revises one of these quarters.
+weak_falls: 2
+weak_quarters: 7
+other_falls: 8
+other_quarters: 152
+weak_range_held: 4      # of those seven, quarters in which the ordinary range held the result
