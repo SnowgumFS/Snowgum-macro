@@ -100,14 +100,14 @@ def component_view(g, panel, specs, today, blob, tq, targets):
                                "effect": round(r["weights"].get(c, 0.0), 2)} for c, d in r["detail"].items() if not c.startswith("_")]}
     return view
 
-def build(g, panel, specs, today, blob=None, vint=VINTAGES, targets=None, level=None):
+def build(g, panel, specs, today, blob=None, vint=VINTAGES, targets=None, level=None, round_estimate=False):
     blob = blob if blob is not None else json.loads(BACKTEST.read_text())
     tq = R.live_targets(g.index[-1], today)
     age = (pd.Timestamp(today) - pd.Timestamp(blob["today"])).days
     out = {"status": "ok", "as_of": str(pd.Timestamp(today).date()), "backtest_date": blob["today"], "backtest_age_days": age,
            "backtest_stale": age > MAX_BACKTEST_AGE, "rule": "Headline model per horizon = lowest out-of-sample RMSE (pandemic quarters "
            "excluded) in the latest backtest; the trend benchmark is shown alongside.", "horizons": {}, "inputs": sorted(panel)}
-    live_pts, trend_pts = {}, {}
+    rec = {}
     for h, (t, back) in tq.items():
         hb = headline(blob, h, [c for c in CANDIDATES if targets or not R.VARIANTS[c].get("components")])
         if hb is None: continue
@@ -115,6 +115,9 @@ def build(g, panel, specs, today, blob=None, vint=VINTAGES, targets=None, level=
         r = run_live(g, panel, specs, today, v, h, t, back, targets, blob)
         tr = run_live(g, panel, specs, today, "trend_only", h, t, back)
         if r is None: continue
+        rec[h] = {"model": v, "target": str(t), "point": round(r["point"], 2)}      # the record keeps the model's own estimate
+        pa = public_adjustment(r.get("adjustment")) if round_estimate else None
+        if pa: r = {**r, "point": r["point"] + pa["adj"] - r["adjustment"].get("applied", r["adjustment"]["adj"])}
         e = errors(blob, v, h) * info_scale(blob, r["off"], h)     # errors from the backtest, rescaled to today's point in the quarter
         lo, hi = (float(r["point"] + e.quantile(Q_LO)), float(r["point"] + e.quantile(Q_HI))) if len(e) >= 12 else (None, None)
         beats = sc["ratio"] is not None and sc["ratio"] < 1 and sc["dm_p"] is not None and sc["dm_p"] < SIG
@@ -125,10 +128,9 @@ def build(g, panel, specs, today, blob=None, vint=VINTAGES, targets=None, level=
                               "component_sources": r.get("sources"), "adjustment": r.get("adjustment"),
                               "as_of_days": r["off"], "weights": {k: round(float(w), 3) for k, w in sorted(r["weights"].items(), key=lambda kv: -kv[1])[:8]},
                               "score": sc, "beats_trend": bool(beats)}
-        live_pts[t] = r["point"]
     # the day's record, in the vintage-file shape, so the estimate made before each GDP release can be scored later
     out["vintage"] = {"today": out["as_of"], "live": {}}
-    for h, x in out["horizons"].items():
+    for h, x in rec.items():
         out["vintage"]["live"].setdefault(x["model"], {})[h] = {"target": x["target"], "point": x["point"]}
     L = {h: {"target": x["target"], "point": x["point"]} for h, x in out["horizons"].items()}
     R.add_yoy(g, L, level)
@@ -166,35 +168,31 @@ BLENDED_BASIS = ("Public ABS and RBA data blended with private survey indicators
 # Allow-list for what may leave the private repository: blended estimates and model metadata only, never an input value.
 SAFE_TOP = {"status", "as_of", "backtest_date", "backtest_age_days", "backtest_stale", "rule", "horizons", "last_print", "component_view", "backtest"}
 SAFE_H = {"target", "model", "point", "lo", "hi", "range", "sd", "trend", "as_of_days", "score", "beats_trend", "yoy", "yoy_basis", "components", "component_sources", "adjustment"}
-SAFE_ADJ = {"D", "beta", "adj", "groups", "fade", "applied"}
+ADJ_DP = 1                   # the survey adjustment is published to this many decimals (0.1 points of quarterly growth)
+ROUND_ESTIMATE = False       # True: the blended estimate itself is built from the ROUNDED adjustment, so trend + adjustment = estimate on the page
 
-def private_only_groups(adj_cfg="config/adjustment.yaml", priv_cfg="config/private_inputs.yaml"):
-    """Diffusion-index groups built ONLY from private survey series (e.g. the S&P Global PMIs). Their group average is a transform of
-    one licensed source, so it is not published; groups that mix public and private series are blends and may be."""
-    import yaml
-    try:
-        ind = yaml.safe_load(open(adj_cfg))["indicators"]
-        priv = set(((yaml.safe_load(open(priv_cfg)) or {}).get("store_inputs")) or {})
-        groups = {v["group"] for v in ind.values()}
-        return {gname for gname in groups if all(k in priv for k, v in ind.items() if v["group"] == gname)} | {"pmi"}
-    except Exception:
-        return {"pmi"}
+def public_adjustment(a):
+    """All that is published about the survey and labour adjustment: which way it leans and its total size to 0.1 points. The direction
+    is read from the rounded size, so it says nothing more than the size does. Safe to apply twice."""
+    if not isinstance(a, dict) or ("D" in a and a["D"] is None): return None
+    v = a.get("applied", a.get("adj"))
+    if v is None: return None
+    v = round(float(v), ADJ_DP) + 0.0                      # + 0.0 turns -0.0 into 0.0
+    return {"direction": "leaning weaker" if v < 0 else "leaning stronger" if v > 0 else "neutral", "adj": v}
 
-def sanitize(out, hide_groups=None):
-    """Keep only blended estimates and metadata (allow-list). Input values, input names and weights do not pass, nor the average of
-    any diffusion group made only of private series."""
-    hide = private_only_groups() if hide_groups is None else set(hide_groups)
+def public_view(out):
+    """Every result goes through this before it reaches a public file, whichever inputs it was built from."""
+    for x in (out.get("horizons") or {}).values():
+        if "adjustment" in x: x["adjustment"] = public_adjustment(x["adjustment"])
+    return out
+
+def sanitize(out):
+    """Keep only blended estimates and metadata (allow-list). Input values, input names and weights do not pass, nor the diffusion index,
+    its coefficient or any group average: of the adjustment, only what public_adjustment allows."""
     o = {k: v for k, v in out.items() if k in SAFE_TOP}
     o["horizons"] = {h: {k: v for k, v in x.items() if k in SAFE_H} for h, x in (out.get("horizons") or {}).items()}
-    for x in o["horizons"].values():
-        if isinstance(x.get("adjustment"), dict):
-            x["adjustment"] = {k: v for k, v in x["adjustment"].items() if k in SAFE_ADJ}
-            if isinstance(x["adjustment"].get("groups"), dict):
-                gr = x["adjustment"]["groups"]
-                x["adjustment"]["groups"] = {k: v for k, v in gr.items() if k not in hide}
-                x["adjustment"]["groups_withheld"] = sorted(k for k, v in gr.items() if k in hide and v is not None)
     o["basis"] = BLENDED_BASIS
-    return o
+    return public_view(o)
 
 def blended(today, path=None, max_age=BLENDED_MAX_AGE):
     """The blended (private-survey) estimate written by the private repository's gdp-blended workflow, if it is fresh."""
@@ -205,7 +203,7 @@ def blended(today, path=None, max_age=BLENDED_MAX_AGE):
         age = (pd.Timestamp(today) - pd.Timestamp(b.get("as_of"))).days
         if b.get("status") != "ok" or age > max_age or age < 0: return None
         b["source"] = "blended"; b["blended_age_days"] = age
-        return b
+        return public_view(b)
     except Exception:
         return None
 
@@ -241,7 +239,7 @@ def blended_main(argv=None):
     targets, level = _ana()
     blob = json.loads(pathlib.Path(a.blob).read_text())
     vd = pathlib.Path(a.vintages); vd.mkdir(parents=True, exist_ok=True)
-    out = build(g, panel, specs, today, blob=blob, vint=(VINTAGES[0], vd), targets=targets, level=level)
+    out = build(g, panel, specs, today, blob=blob, vint=(VINTAGES[0], vd), targets=targets, level=level, round_estimate=ROUND_ESTIMATE)
     (vd / f"{today.date()}.json").write_text(json.dumps(out["vintage"], default=float))      # private record
     clean = sanitize(out)
     pathlib.Path(a.out).parent.mkdir(parents=True, exist_ok=True)
@@ -269,6 +267,7 @@ def daily(g, today):
         dropped = sorted(n for n, i, raw, s, sp, err in rows if n not in use)
         targets, level = _ana()                               # without targets the component model is simply not a candidate today
         out = build(g, {k: v for k, v in panel.items() if k in use}, specs, today, targets=targets, level=level)
+        out = public_view(out)
         out["inputs_not_used_today"] = dropped
         out["source"] = "public"
         d = VINTAGES[1]; d.mkdir(parents=True, exist_ok=True)

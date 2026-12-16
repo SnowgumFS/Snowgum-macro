@@ -74,19 +74,84 @@ def test_ranges_widen_earlier_in_the_quarter():
     assert G.info_scale(blob, 10, "prev") == pytest.approx(0.45 / 0.4)
     assert G.info_scale({}, 10, "prev") == 1.0
 
-def test_sanitize_lets_only_blended_estimates_through():
-    out = {"status": "ok", "as_of": "2026-12-03", "inputs": ["nab_trading"], "inputs_not_used_today": ["x"], "vintage": {},
-           "horizons": {"now": {"target": "2026Q4", "point": 0.25, "weights": {"nab_trading": 0.4}, "model": "trend_adj",
-                                "adjustment": {"D": -1.2, "adj": -0.2, "groups": {"pmi": -1.6, "business": -0.9}, "raw": 46.1}}}}
-    c = G.sanitize(out)
-    s = json.dumps(c)
-    assert "nab_trading" not in s and "46.1" not in s and "inputs" not in c and c["horizons"]["now"]["point"] == 0.25
-    # the PMI group is made only of S&P Global series, so even its average z-score stays private; mixed groups are blends and pass
-    assert c["horizons"]["now"]["adjustment"]["groups"] == {"business": -0.9} and c["horizons"]["now"]["adjustment"]["groups_withheld"] == ["pmi"]
-    assert "-1.6" not in s and "privately" in c["basis"]
+def _raw(adj, **more):
+    """A build() result as it looks before anything is removed (invented numbers)."""
+    return {"status": "ok", "as_of": "2026-12-03", "inputs": ["nab_trading"], "inputs_not_used_today": ["x"], "vintage": {},
+            "horizons": {"now": {"target": "2026Q4", "point": 0.31, "weights": {"nab_trading": 0.4}, "model": "trend_adj",
+                                 "adjustment": {"D": -1.11, "beta": 0.1777, "adj": adj, "groups": {"pmi": -1.66, "business": -0.93}, "raw": 12.3, **more}}}}
 
-def test_private_only_groups_are_read_from_the_configs():
-    assert "pmi" in G.private_only_groups() and "labour" not in G.private_only_groups() and "business" not in G.private_only_groups()
+FORBIDDEN = ("D", "beta", "groups", "groups_withheld", "fade", "applied")
+
+def test_sanitize_publishes_only_direction_and_rounded_size_of_the_adjustment():
+    c = G.sanitize(_raw(-0.197))
+    assert c["horizons"]["now"]["adjustment"] == {"direction": "leaning weaker", "adj": -0.2}
+    s = json.dumps(c)
+    for hidden in ("nab_trading", "12.3", "1.11", "0.1777", "1.66", "0.93", "0.197", "inputs", "groups"):
+        assert hidden not in s
+    assert c["horizons"]["now"]["point"] == 0.31 and "privately" in c["basis"]
+
+@pytest.mark.parametrize("adj,size,direction", [(-0.049, 0.0, "neutral"), (0.0, 0.0, "neutral"), (0.051, 0.1, "leaning stronger"), (-0.6, -0.6, "leaning weaker")])
+def test_direction_follows_the_rounded_size(adj, size, direction):
+    a = G.public_adjustment({"D": 1.0, "adj": adj})
+    assert a == {"direction": direction, "adj": size} and "-0.0" not in json.dumps(a)
+    assert G.public_adjustment(a) == a                                      # applying it twice changes nothing
+
+def test_total_adjustment_is_the_faded_one_and_a_missing_index_is_not_called_neutral():
+    assert G.public_adjustment({"D": -1.0, "adj": -0.3, "fade": 0.3, "applied": -0.09})["adj"] == -0.1
+    assert G.public_adjustment({"D": None, "adj": 0.0}) is None and G.public_adjustment(None) is None
+
+def test_daily_strips_an_old_blended_file_and_the_public_only_result(tmp_path, monkeypatch):
+    p = tmp_path / "gdp_blended.json"; p.write_text(json.dumps(_raw(-0.197)))
+    monkeypatch.setattr(G, "BLENDED", p); monkeypatch.setattr(G, "VINTAGES", (tmp_path / "a", tmp_path / "b"))
+    out = G.daily(pd.Series(dtype=float), pd.Timestamp("2026-12-04"))
+    assert set(out["horizons"]["now"]["adjustment"]) == {"direction", "adj"}
+    from pipeline import inputs
+    monkeypatch.setattr(G, "BLENDED", tmp_path / "none.json"); monkeypatch.setattr(G, "BACKTEST", p)
+    monkeypatch.setattr(inputs, "load", lambda *a: ({}, {}, [], None)); monkeypatch.setattr(G, "_ana", lambda: (None, None))
+    monkeypatch.setattr(G, "build", lambda *a, **k: _raw(-0.197))
+    out = G.daily(pd.Series(dtype=float), pd.Timestamp("2026-12-04"))
+    assert out["source"] == "public" and set(out["horizons"]["now"]["adjustment"]) == {"direction", "adj"}
+
+def test_published_files_and_page_carry_none_of_the_removed_fields():
+    def keys(x):
+        if isinstance(x, dict):
+            for k, v in x.items(): yield k; yield from keys(v)
+        elif isinstance(x, list):
+            for v in x: yield from keys(v)
+    for f in ("docs/data/gdp_blended.json", "docs/data/dashboard.json"):
+        d = json.load(open(f)); d = d.get("gdp", d)
+        assert not set(keys(d)) & set(FORBIDDEN), f
+        for x in d.get("horizons", {}).values():
+            assert set(x.get("adjustment") or {}) <= {"direction", "adj"}, f
+    for f in ("web/dashboard.template.html", "docs/dashboard.html"):
+        t = open(f).read()
+        assert "adjustment.D" not in t and "adjustment.groups" not in t and "groups_withheld" not in t, f
+
+def test_page_lists_every_private_survey_input():
+    import yaml
+    label = {"flash_pmi_composite": "composite output", "pmi_services": "services", "pmi_manufacturing": "manufacturing",
+             "nab_business_confidence": "confidence", "nab_forward_orders": "forward orders", "nab_trading": "trading",
+             "nab_profitability": "profitability", "nab_employment": "employment", "nab_capacity_util": "capacity utilisation",
+             "wmi_econ_next12": "economic conditions over the next 12 months", "wmi_fin_vs_year": "family finances compared with a year ago",
+             "wmi_buy_item": "time to buy a major household item", "wmi_unemp_exp": "unemployment expectations"}
+    used = yaml.safe_load(open("config/private_inputs.yaml"))["store_inputs"]
+    t = open("web/dashboard.template.html").read(); t = t[t.index("<h3>Inputs</h3>"):]; t = t[:t.index("</section>")]
+    assert set(used) == set(label)                                          # a new survey input must be added to the page as well
+    assert all(v in t for v in label.values()) and "never feed" not in t
+
+def test_rounded_estimate_option_makes_trend_plus_adjustment_equal_the_estimate(blob, tmp_path, monkeypatch):
+    gp, panel, specs, b = blob
+    real = G.run_live
+    def fake(g, panel, specs, today, model, *a, **k):
+        r = real(g, panel, specs, today, "trend_only", *a, **k)
+        return r if model == "trend_only" else {**r, "point": r["point"] - 0.137, "adjustment": {"D": -1.0, "beta": 0.137, "adj": -0.137, "groups": {}}}
+    monkeypatch.setattr(G, "run_live", fake)
+    a = G.build(gp, panel, specs, pd.Timestamp("2020-03-05"), blob=b, vint=tmp_path)
+    c = G.build(gp, panel, specs, pd.Timestamp("2020-03-05"), blob=b, vint=tmp_path, round_estimate=True)
+    for h, x in c["horizons"].items():
+        assert x["point"] == pytest.approx(x["trend"] - 0.1, abs=0.0101) and x["point"] - a["horizons"][h]["point"] == pytest.approx(0.037, abs=0.0101)
+        assert x["hi"] - x["lo"] == pytest.approx(a["horizons"][h]["hi"] - a["horizons"][h]["lo"], abs=0.0201)
+    assert c["vintage"] == a["vintage"]                                     # the stored record keeps the model's own estimate
 
 def test_daily_prefers_a_fresh_blended_file_and_ignores_a_stale_one(tmp_path, monkeypatch):
     p = tmp_path / "gdp_blended.json"

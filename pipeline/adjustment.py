@@ -112,13 +112,14 @@ def live(g, trend_point, X_live, err_hist, target, cfg, exclude, cap="cfg"):
     groups = {c: (None if G.empty or target not in G.index or G.at[target, c] != G.at[target, c] else round(float(G.at[target, c]), 2)) for c in G.columns}
     return {"D": None if d != d else round(float(d), 2), "beta": b, "adj": round(a, 3), "point": trend_point + a, "groups": groups}
 
-def summary(res_adj, exclude):
-    """Scores for the report: RMSE of trend and of trend+adjustment on the same quarters (pandemic out), DM p, direction hit rate."""
+def summary(res_adj, exclude, h=1):
+    """Scores for the report: RMSE of trend and of trend+adjustment on the same quarters (pandemic out), DM p, direction hit rate.
+    h = forecast horizon in quarters for the DM test (nowcast.DM_H)."""
     d = res_adj.dropna(subset=["actual"])
     d = d[~_pandemic(d.index, exclude)]
     e0, e1 = d["actual"] - d["trend"], d["actual"] - d["model"]
     r0, r1 = float(np.sqrt((e0 ** 2).mean())), float(np.sqrt((e1 ** 2).mean()))
-    _, p = nowcast.dm_test(e0.values, e1.values)
+    _, p = nowcast.dm_test(e0.values, e1.values, h=h)
     act = d[d["adj"].abs() > 0.02]
     hit = float((np.sign(act["adj"]) == np.sign(act["actual"] - act["trend"])).mean()) if len(act) else None
     cd = d.dropna(subset=["D"])

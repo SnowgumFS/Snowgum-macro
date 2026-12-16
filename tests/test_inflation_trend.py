@@ -32,6 +32,21 @@ def test_track_record_beats_last_year_when_noise_is_large():
     assert tr["n"] > 60 and tr["ratio_vs_last_year"] < 1.0
     assert out["lo80"] < out["trend"] < out["hi80"] and out["history"]
 
+def test_track_record_significance_allows_for_the_four_quarter_overlap():
+    from pipeline import nowcast
+    pi_q, _ = synthetic()
+    tr, d = T.track_record(pi_q, T.real_time_trend(T.annualise(pi_q, 4)))
+    e = {k: (d["actual"] - d[k]).values for k in ("trend", "last_year", "target")}
+    for k in ("last_year", "target"):
+        assert tr[f"p_vs_{k}"] == pytest.approx(nowcast.dm_test(e[k], e["trend"], h=4)[1]) != pytest.approx(nowcast.dm_test(e[k], e["trend"])[1])
+    assert tr["dm_h"] == 4
+
+def test_the_sector_trend_uses_the_same_corrected_test():
+    from pipeline import inflation_mct as M
+    pi_q, _ = synthetic()
+    rt = T.real_time_trend(T.annualise(pi_q, 4))
+    assert M.track(pi_q, rt["trend"]) == T.track_record(pi_q, rt)[0]
+
 def test_momentum_annualises_monthly_changes():
     m = pd.Series([0.2] * 12, index=pd.period_range("2026-01", periods=12, freq="M"))
     x = T.momentum(m)

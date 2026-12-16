@@ -9,7 +9,8 @@ and its uncertainty. This is the univariate core of the Stock-Watson unobserved-
 Core Trend extends it across CPI components, which is the planned version 2.
 
 Track record: the trend is judged as a forecast of trimmed-mean inflation over the following four quarters, against two simple rules
-(the latest year-ended trimmed mean, and the 2.5% target midpoint), with a Diebold-Mariano test.
+(the latest year-ended trimmed mean, and the 2.5% target midpoint), with a Diebold-Mariano test that allows for the overlap between
+successive four-quarter forecasts (h = 4).
 
 Momentum: 3- and 6-month annualised trimmed mean from the monthly CPI, for the latest months between quarterly releases."""
 import numpy as np, pandas as pd
@@ -20,6 +21,7 @@ KEY_M = "2.999902.20.50.M"      # the same, monthly (full monthly CPI)
 QGRID = np.logspace(-3.5, 0.5, 41)
 MIN_OBS = 40
 TARGET = 2.5
+HORIZON = 4                     # the forecasts cover the next four quarters and are made every quarter, so successive errors overlap
 
 def annualise(x, periods):
     return ((1 + x / 100.0) ** periods - 1) * 100.0
@@ -72,13 +74,13 @@ def track_record(pi_q, rt):
         yoy = (np.prod([1 + pi_q[p] / 100 for p in last4]) - 1) * 100
         rows.append((t, actual, rt.at[t, "trend"], yoy, TARGET))
     d = pd.DataFrame(rows, columns=["q", "actual", "trend", "last_year", "target"]).set_index("q")
-    out = {"n": len(d)}
+    out = {"n": len(d), "dm_h": HORIZON}
     if len(d) < 12: return out, d
     e = {k: d["actual"] - d[k] for k in ("trend", "last_year", "target")}
     r = {k: float(np.sqrt((v ** 2).mean())) for k, v in e.items()}
     out.update({f"rmse_{k}": v for k, v in r.items()})
     for k in ("last_year", "target"):
-        _, p = nowcast.dm_test(e[k].values, e["trend"].values)
+        _, p = nowcast.dm_test(e[k].values, e["trend"].values, h=HORIZON)
         out[f"ratio_vs_{k}"] = r["trend"] / r[k]; out[f"p_vs_{k}"] = None if p != p else float(p)
     out["from"], out["to"] = str(d.index[0]), str(d.index[-1])
     return out, d

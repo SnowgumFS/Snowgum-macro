@@ -37,14 +37,14 @@ def frame(bts, model):
 
 def rmse(e): return float(np.sqrt(np.mean(np.square(e)))) if len(e) else np.nan
 
-def versus(d, pred, mask=None):
+def versus(d, pred, mask=None, h=1):
     """RMSE of a prediction against trend on the same quarters, ratio, and Diebold-Mariano p (small = the difference is real)."""
     m = d.index == d.index if mask is None else np.asarray(mask)
     e_t, e_p = (d["actual"] - d["trend"])[m], (d["actual"] - pred)[m]
     ok = e_p.notna()
     e_t, e_p = e_t[ok], e_p[ok]
     if len(e_t) < 8: return dict(n=int(len(e_t)), ratio=np.nan, p=np.nan)
-    _, p = nowcast.dm_test(e_t.values, e_p.values)
+    _, p = nowcast.dm_test(e_t.values, e_p.values, h=h)
     return dict(n=int(len(e_t)), rmse_trend=rmse(e_t), rmse=rmse(e_p), ratio=rmse(e_p) / rmse(e_t), p=p)
 
 def slope(x, y):
@@ -84,8 +84,8 @@ def ex_ante(d, h, g):
         hi = st.fillna(False).astype(bool)
         pred = d["trend"] + d["tilt"].where(hi, 0.0)
         ex = ~d.pandemic
-        res[name] = dict(in_state=versus(d, d["model"], (hi & ex).values), gated=versus(d, pred, ex.values), n_state=int((hi & ex).sum()),
-                         gated_with_pandemic=versus(d, pred))
+        res[name] = dict(in_state=versus(d, d["model"], (hi & ex).values, h=k), gated=versus(d, pred, ex.values, h=k), n_state=int((hi & ex).sum()),
+                         gated_with_pandemic=versus(d, pred, h=k))
     # C. calibrated tilt: expanding slope fitted on quarters published by the as-of date, pandemic left out of the fit
     idx = list(d.index); bpath = []
     for t in idx:
@@ -94,7 +94,7 @@ def ex_ante(d, h, g):
         bpath.append(np.clip(b, 0, 1.5) if b == b else np.nan)
     b = pd.Series(bpath, index=d.index)
     cal = d["trend"] + b * d["tilt"]
-    res["calibrated"] = dict(ex=versus(d, cal, (~d.pandemic).values), all=versus(d, cal), mean_b=float(b.dropna().mean()) if b.notna().any() else np.nan,
+    res["calibrated"] = dict(ex=versus(d, cal, (~d.pandemic).values, h=k), all=versus(d, cal, h=k), mean_b=float(b.dropna().mean()) if b.notna().any() else np.nan,
                              last_b=float(b.dropna().iloc[-1]) if b.notna().any() else np.nan)
     return res
 
@@ -138,11 +138,11 @@ def breadth_and_deadzone(d, h, g, X):
         agree = hi & (np.sign(br) == np.sign(d["tilt"]))
         for name, st in (("breadth >= %.1f" % tau, hi), ("breadth >= %.1f and agrees with the tilt" % tau, agree)):
             pred = d["trend"] + d["tilt"].where(st, 0.0)
-            res[name] = dict(n_state=int((st & ex).sum()), in_state=versus(d, d["model"], (st & ex).values), gated=versus(d, pred, ex),
-                             gated_with_pandemic=versus(d, pred))
+            res[name] = dict(n_state=int((st & ex).sum()), in_state=versus(d, d["model"], (st & ex).values, h=k), gated=versus(d, pred, ex, h=k),
+                             gated_with_pandemic=versus(d, pred, h=k))
     for mult in (0.5, 1.0):
         pred = d["trend"] + deadzone(d["tilt"], k, mult)
-        res[f"dead zone {mult} sd"] = dict(n_state=None, in_state=None, gated=versus(d, pred, ex), gated_with_pandemic=versus(d, pred))
+        res[f"dead zone {mult} sd"] = dict(n_state=None, in_state=None, gated=versus(d, pred, ex, h=k), gated_with_pandemic=versus(d, pred, h=k))
     return res
 
 def _f(x, n=2): return "  n/a" if x != x else f"{x:.{n}f}"

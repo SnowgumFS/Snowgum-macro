@@ -67,6 +67,29 @@ def test_dm_test_known_cases():
     assert stat > 0 and p < 0.05
     assert n.dm_test(e, e)[1] != n.dm_test(e, e)[1]
 
+def test_dm_test_allows_for_overlapping_forecasts():
+    """Two equally good forecasts whose loss difference is an overlapping four-period sum: at h=1 the test cries wolf, at h=4 it does not."""
+    rng = np.random.default_rng(3); false1 = false4 = 0; N = 400
+    for _ in range(N):
+        u = rng.normal(size=143); d = np.convolve(u, np.ones(4), "valid")      # 140 values, correlated up to lag 3, mean zero
+        e1, e2 = np.sqrt(np.maximum(d, 0)), np.sqrt(np.maximum(-d, 0))         # e1^2 - e2^2 = d
+        false1 += n.dm_test(e1, e2)[1] < 0.10; false4 += n.dm_test(e1, e2, h=4)[1] < 0.10
+    assert false1 / N > 0.30 and false4 / N < 0.18
+
+def test_dm_test_falls_back_to_newey_west_when_the_variance_is_not_positive():
+    d = np.array([1.0, -1.0] * 15) + np.random.default_rng(5).normal(0.1, 0.3, 30)     # alternating: strong negative lag-1 autocovariance
+    e1, e2 = np.sqrt(np.maximum(d, 0)), np.sqrt(np.maximum(-d, 0))                    # e1^2 - e2^2 = d
+    k = len(d); m = d - d.mean(); g0, g1 = np.mean(m * m), np.mean(m[1:] * m[:-1])
+    assert g0 + 2 * g1 < 0                                                            # the equal-weight variance is negative
+    stat, p = n.dm_test(e1, e2, h=2)
+    var = (g0 + 2 * 0.5 * g1 * (k - 1) / k) / k
+    assert var > 0 and stat == pytest.approx(np.sqrt((k + 1 - 4 + 2 / k) / k) * d.mean() / np.sqrt(var)) and 0 < p < 1
+
+def test_next_quarter_tests_use_a_two_quarter_horizon():
+    q = pd.Period("2010Q1", "Q")
+    assert n.DM_H == {h: n.gdp_age(n.horizon_def(h)[0], q) for h in n.DM_H} == {"prev": 1, "now": 1, "next": 2}
+
+
 
 def test_short_history_series_is_kept_but_earns_weight_slowly():
     g, panel, specs = make(noise=0.1)
