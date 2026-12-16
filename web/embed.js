@@ -7,7 +7,7 @@
    the GitHub Actions refresh through the day, so data stay current while the design stays fixed. To approve a new design: tag it (or note its commit), then
    change RELEASE (steps in docs/INSTALL_SQUARESPACE.md). To go back: put the earlier tag here. Nothing is stored in Squarespace except these two lines. */
 (function () {
-  var RELEASE = "bc3ee0b21abb29fdd3f3690c33e27bd192976079";   // design approved 16 Dec 2026 (a commit or a release tag)
+  var RELEASE = "2f12dbfa4d3533a12109b477ecc2565bd0561465";   // design approved 17 Dec 2026, release 1 (a commit or a release tag)
   var host = document.getElementById("snowgum-macro");
   if (!host) { host = document.createElement("div"); document.currentScript.parentNode.insertBefore(host, document.currentScript); }
   // GitHub's raw file server first (refreshes within about 5 minutes of a change), the jsDelivr CDN as the fallback.
