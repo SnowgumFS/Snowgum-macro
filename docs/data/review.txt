@@ -1,4 +1,4 @@
-SNOWGUM MACRO REVIEW  (generated 2026-12-16T08:19+00:00 UTC)
+SNOWGUM MACRO REVIEW  (generated 2026-12-16T11:20+00:00 UTC)
 
 LATEST OFFICIAL FIGURES
 
@@ -80,3 +80,4 @@ PASS  Sahm code reproduces FRED SAHMREALTIME  -  include_current=False, max abs 
 PASS  gdp_annual: chain-volume level agrees with published q/q growth  -  ANA_EXP chain-volume GDP to 2026Q3: q/q 0.34% vs published 0.3% (2026Q3); year-ended 1.91%
 PASS  release calendar covers the next jobs, inflation and RBA dates  -  config/release_calendar.yaml, checked 2026-12-16
 PASS  RBA statement matches the latest decision  -  latest decision 2026-12-08 (held); statement on file
+PASS  every field the approved page design needs is present  -  34 fields
