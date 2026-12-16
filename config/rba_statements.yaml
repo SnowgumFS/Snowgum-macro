@@ -1,0 +1,8 @@
+# What the RBA said at each decision, in our words, with its dated source. Whether it raised, cut or held is NOT written here: the
+# pipeline reads that from the cash rate itself. A statement is shown only while its meeting is the latest one; from the next scheduled
+# decision it disappears by itself, and an integrity check is flagged until a new entry is added.
+# says: completes "The Reserve Bank raised/cut/held ... and ___."
+"2026-12-08":
+  says: says its settings are already slowing the economy
+  source: https://www.rba.gov.au/media-releases/2026/mr-26-33.html
+  evidence: "Monetary Policy Board statement, 8 December 2026: financial conditions are restrictive and that 'is weighing on domestic activity'."

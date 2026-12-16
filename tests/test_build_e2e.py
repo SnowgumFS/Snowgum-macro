@@ -32,6 +32,12 @@ def built(tmp_path, monkeypatch):
         cfg["abs"][k].update(dataflow_id=fl, match=[m], exclude=[], max_age_days=10**6, bounds=[-50, 50], key=None)
     cfg["rba"]["cash_rate_target"]["max_age_days"] = 10**6
     monkeypatch.chdir(tmp_path); (tmp_path / "config").mkdir()
+    # a calendar relative to today, so this test (which runs before every daily refresh) never fails because the real one has run out
+    from pipeline import plain
+    d = lambda n: (pd.Timestamp.today().normalize() + pd.Timedelta(days=n)).date()
+    (tmp_path / "cal.yaml").write_text(yaml.safe_dump({"checked": d(0), "labour_force": {"x": d(9)}, "cpi": {"x": d(12)}, "gdp": {}, "rba_decisions": [pd.Timestamp("2026-11-03").date(), d(30)]}))
+    (tmp_path / "st.yaml").write_text(yaml.safe_dump({"2026-11-03": {"says": "says it will watch the data", "source": "https://x.test"}}))
+    monkeypatch.setattr(plain, "CALENDAR", tmp_path / "cal.yaml"); monkeypatch.setattr(plain, "STATEMENTS", tmp_path / "st.yaml")
     build.run(cfg, ass)
     return json.loads((tmp_path / "docs/data/dashboard.json").read_text()), tmp_path, u
 
@@ -44,6 +50,24 @@ def test_json_has_everything_the_dashboard_reads(built):
     assert {"us", "uo", "av", "la", "lb", "ct", "prev", "last", "next", "next2"} <= set(s["watch"])
     assert set(d["latest"]) == {"unemployment_rate", "gdp_qoq", "trimmed_mean_annual", "cash_rate_target"}
     assert len(s["series"]) > 400 and all(len(r) == 4 for r in s["series"])
+
+def test_plain_wording_is_published_with_the_numbers(built):
+    d, _, _ = built
+    p = d["plain"]
+    assert len(p["summary"]) == 3 and p["taylor"].startswith("A standard rule of thumb") and "raised the rate to 4.85% on 3 November" in p["taylor"] and p["sahm"] and {"low", "high"} <= set(d["taylor"]["range"])
+    assert p["gdp"] is None and p["inflation"] is None                  # those two models are not available in this offline run, so nothing is said
+
+def test_a_wording_fault_never_blocks_the_numbers(tmp_path, monkeypatch, built):
+    from pipeline import plain
+    d, root, _ = built
+    monkeypatch.setattr(plain, "build", lambda *a, **k: 1 / 0)
+    cfg = yaml.safe_load(open(plain.ROOT / "config/series.yaml")); ass = yaml.safe_load(open(plain.ROOT / "config/assumptions.yaml"))
+    for k, (fl, m) in {"unemployment_rate": ("UR", "UR"), "gdp_qoq": ("GDP", "GDP"), "trimmed_mean_annual": ("TM", "TM")}.items():
+        cfg["abs"][k].update(dataflow_id=fl, match=[m], exclude=[], max_age_days=10**6, bounds=[-50, 50], key=None)
+    cfg["rba"]["cash_rate_target"]["max_age_days"] = 10**6
+    build.run(cfg, ass)
+    x = json.loads((root / "docs/data/dashboard.json").read_text())
+    assert "plain" not in x and x["sahm"]["watch"] == d["sahm"]["watch"] and [c["check"] for c in x["checks"] if not c["ok"]] == ["plain-English wording generated"]
 
 def test_published_sahm_series_matches_the_unit_tested_function(built):
     from pipeline import models
