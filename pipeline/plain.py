@@ -28,6 +28,7 @@ US, RBA_STAFF = 0.5, 0.75
 H3 = ("https://www.rba.gov.au/statistics/tables/csv/h3-data.csv", "GICNBC", "Business conditions")
 
 BASELINES = pathlib.Path("archive/baselines.json")      # the headline figures as they stood just before each major release
+WEAK_RECORD = ROOT / "config/weak_survey_record.yaml"
 LIKELY = 0.66                # "likely" is used for a range only if ranges made the same way have held the result at least this often
 
 # ---------- small formatters ----------
@@ -106,9 +107,23 @@ def due(d, today):
 # ---------- one function per card ----------
 def about(x): return "about zero" if rnd(x, 1) == 0 else f"about {pct(x)}"
 
+def weak_record(path=None):
+    """How often growth fell in past quarters when surveys were this weak, and otherwise. None if the file is missing: the count is then left out."""
+    try: r = yaml.safe_load(open(path or WEAK_RECORD)); return r if all(isinstance(r[k], int) for k in ("weak_falls", "weak_quarters", "other_falls", "other_quarters", "weak_range_held")) else None
+    except (OSError, KeyError, TypeError): return None
+
+def risk(x, rec):
+    """The warning for a quarter with unusually weak surveys. It states what happened before; it is not a forecast."""
+    if not x.get("weak_surveys"): return None
+    s = "Surveys are unusually weak, so the risk of a fall is higher than normal."
+    if rec: s += f" Growth fell in {rec['weak_falls']} of the {rec['weak_quarters']} past quarters when surveys were this weak, and in {rec['other_falls']} of the other {rec['other_quarters']}."
+    return s
+
 def gdp_shown(x, record=None):
     """What the card prints for one horizon: a figure and range rounded to 0.1 points, and the word that past performance supports."""
     lo, hi = x.get("lo"), x.get("hi"); word = "likely range" if record and record["share"] >= LIKELY else "range"
+    if x.get("weak_surveys"):                          # the same rule applied to weak quarters, where ranges have held less often
+        w = weak_record(); word = word if w and w["weak_range_held"] / w["weak_quarters"] >= LIKELY else "range"
     return {"about": about(x["point"]), "range": None if lo is None or hi is None else f"{pct(lo)} to {pct(hi)}", "word": word}
 
 def gdp_lead(x, word="range"):
@@ -129,8 +144,9 @@ def gdp(G, move, cal, today):
     x = G["horizons"]["now"]
     if x.get("trend") is None: return None
     s = [gdp_lead(x, gdp_shown(x, (G.get("range_record") or {}).get("now"))["word"])[0]]
-    mv = (move or {}).get("move"); lean = (x.get("adjustment") or {}).get("direction")
-    if mv == "dropped sharply": s.append("Business conditions have dropped sharply, and that has sometimes come before a slowdown.")
+    warn = risk(x, weak_record()); mv = None if warn else (move or {}).get("move"); lean = (x.get("adjustment") or {}).get("direction")
+    if warn: s.append(warn)
+    elif mv == "dropped sharply": s.append("Business conditions have dropped sharply, and that has sometimes come before a slowdown.")
     elif mv == "weakened": s.append("Business conditions have weakened over the past six months.")
     elif mv == "improved sharply": s.append("Business conditions have improved sharply.")
     elif mv == "improved": s.append("Business conditions have improved over the past six months.")
@@ -269,7 +285,7 @@ def summary(out, base, cal, today):
     if B: a.append(f"the economy grew {pct(B['value'])} over the year to {MONTHS[pd.Period(B['period'], 'Q').quarter * 3 - 1]}" if B["value"] >= 0 else f"the economy shrank {pct(-B['value'])} over the year to {MONTHS[pd.Period(B['period'], 'Q').quarter * 3 - 1]}")
     g = (out.get("plain_parts") or {}).get("gdp")
     if g:
-        c = gdp_lead(out["gdp"]["horizons"]["now"])[1]; a.append("it" + c[len("the economy"):] if B and c.startswith("the economy") else c)
+        n = out["gdp"]["horizons"]["now"]; c = gdp_lead(n)[1] + (", with a higher than normal risk of a fall" if n.get("weak_surveys") and n["point"] >= 0 else ""); a.append("it" + c[len("the economy"):] if B and c.startswith("the economy") else c)
     M = out.get("inflation_trend") or {}
     if M.get("status") == "ok":
         t = rnd(M["trend"], 1); a.append(f"underlying inflation, near {pct(t)}, is {'above' if t > BAND[1] else 'below' if t < BAND[0] else 'inside'} the target band")
