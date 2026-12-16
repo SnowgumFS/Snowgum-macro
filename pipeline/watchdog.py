@@ -13,7 +13,9 @@ from . import official
 TZ = "Australia/Sydney"
 PUBLIC, PRIVATE = "SnowgumFS/Snowgum-macro", "SnowgumFS/snowgum-macro-private"
 # workflow file -> longest acceptable gap between successful scheduled runs, in hours (a day or a week, plus room for GitHub starting late)
-SCHEDULES = {PUBLIC: {"daily.yml": 28, "nowcast-backtest.yml": 8 * 24}, PRIVATE: {"gdp-blended.yml": 28, "collect-surveys.yml": 28, "nowcast-private.yml": 8 * 24}}
+SCHEDULES = {PUBLIC: {"daily.yml": 28, "nowcast-backtest.yml": 8 * 24, "tests.yml": 8 * 24, "release-watch.yml": 4 * 24},
+             PRIVATE: {"gdp-blended.yml": 28, "collect-surveys.yml": 28, "nowcast-private.yml": 8 * 24, "release-watch.yml": 4 * 24}}
+FIRST = {"tests.yml": "2026-12-22", "release-watch.yml": "2026-12-19"}      # schedules added on 17 December 2026: no 'never ran' alert before their first turn has passed
 BAD = {"failure", "timed_out", "startup_failure", "action_required"}
 RECENT = 26                     # hours looked back for failures (the watchdog runs at least once a day)
 TOKEN_DAYS = (30, 14, 7, 3, 1)
@@ -33,6 +35,7 @@ def check_runs(runs, now):
                 later = any(t(x) > t(r) for x in good)
                 out.append(P(f"run:{r['id']}", f"A scheduled run of {name} failed at {t(r).tz_convert(TZ):%-d %b %H:%M}" + (" (a later run succeeded)" if later else "") + f": {r['html_url']}"))
         age = (now - t(good[0])).total_seconds() / 3600 if good else None
+        if not good and now < pd.Timestamp(FIRST.get(wf, "2026-01-01"), tz=TZ): continue
         if age is None or age > SCHEDULES[repo][wf]: out.append(P(f"late:{wf}", f"{name} has had no successful scheduled run " + ("on record." if age is None else f"for {age / 24:.1f} days.")))
     return out
 

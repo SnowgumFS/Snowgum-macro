@@ -247,6 +247,7 @@ def baseline(out, prev_out, cal, today, path=None):
     try: store = json.loads(f.read_text())
     except (OSError, ValueError): store = []
     ev = new_events(out, prev_out, cal, today) if prev_out else []
+    known = {(e["kind"], e["period"]) for s in store for e in s["events"]}; ev = [e for e in ev if (e["kind"], e["period"]) not in known]      # a source that briefly steps back does not count twice
     if ev:
         last = max(e["date"] for e in ev); ev = [e for e in ev if e["date"] == last]         # if two arrive at once, the later is the one looked back on
         store.append({"events": ev, "figures_from": prev_out["generated_at"], "values": headlines(prev_out)})

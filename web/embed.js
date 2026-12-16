@@ -10,10 +10,9 @@
   var RELEASE = "ae1f344e5f4fba7fe0130892aaf9e2019f210e77";   // design approved 17 Dec 2026, release 2 (a commit or a release tag)
   var host = document.getElementById("snowgum-macro");
   if (!host) { host = document.createElement("div"); document.currentScript.parentNode.insertBefore(host, document.currentScript); }
-  // GitHub's raw file server first (refreshes within about 5 minutes of a change), the jsDelivr CDN as the fallback.
-  var sources = host.getAttribute("data-src") ? [host.getAttribute("data-src")] :
-    ["https://raw.githubusercontent.com/SnowgumFS/Snowgum-macro/" + RELEASE + "/docs/dashboard.html",
-     "https://cdn.jsdelivr.net/gh/SnowgumFS/Snowgum-macro@" + RELEASE + "/docs/dashboard.html"];
+  var RAW = "https://raw.githubusercontent.com/SnowgumFS/Snowgum-macro/", sources = [];
+  // GitHub's raw file server first, the jsDelivr CDN as the fallback.
+  function from(release) { return [RAW + release + "/docs/dashboard.html", "https://cdn.jsdelivr.net/gh/SnowgumFS/Snowgum-macro@" + release + "/docs/dashboard.html"]; }
   var f = document.createElement("iframe");
   f.title = "Snowgum macro dashboard";
   f.style.cssText = "width:100%;border:0;display:block;min-height:900px";
@@ -31,7 +30,16 @@
       host.innerHTML = "<p style='font:14px sans-serif'>The macro dashboard could not be loaded (" + String(e.message || e) + "). Please refresh later.</p>";
     });
   }
-  load(0);
+  function go(release) { sources = release && release !== RELEASE ? from(release).concat(from(RELEASE)) : from(RELEASE); load(0); }
+  // A browser may keep this file for days. So the RELEASE line is also read fresh from main (within about 5 minutes of a change): a new
+  // design, or a return to the old one, then reaches every visitor. If that takes over 2.5 seconds or fails, the release named above is used.
+  if (host.getAttribute("data-src")) { sources = [host.getAttribute("data-src")]; load(0); }
+  else {
+    var done = false, start = function (release) { if (!done) { done = true; go(release); } };
+    setTimeout(start, 2500);
+    fetch(RAW + "main/web/embed.js", { cache: "no-store" }).then(function (r) { return r.ok ? r.text() : ""; })
+      .then(function (t) { var m = /RELEASE = "([0-9a-f]{40}|v\d+\.\d+\.\d+)"/.exec(t); start(m && m[1]); }).catch(function () { start(); });
+  }
   // Counts which cards are opened and whether the page is printed, using the site's own Google Analytics if it is there. Nothing is stored, no
   // cookie is set and nothing about the visitor is read: only a fixed event name and the card's name are passed on. Without analytics it does nothing.
   var ITEMS = { card_open: ["gdp", "tay", "mct", "sah"], print: ["page"] };
