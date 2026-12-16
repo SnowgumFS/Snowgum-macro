@@ -31,3 +31,14 @@ def test_technical_content_is_still_there_inside_the_notes():
 def test_the_sector_trend_is_off_the_page_but_its_code_stays():
     t = _page(); assert "sector by sector" not in t.lower() and "multivariate trend" not in t.lower()
     from pipeline import inflation_mct; assert callable(inflation_mct.build)
+
+def test_gdp_notes_are_split_into_closed_drop_downs():
+    t = _page(); c = t[t.index('id="c-gdp"'):]; c = c[:c.index("</article>")]
+    where = {"n-est": "h1 h3 m1 m2 m3 d1 d2 d3 rrec gsub", "sbwrap": "sbn sbt sbx", "cwrap": "cnote ctab", "n-bt": "bm bt by bfc bch bst bnote", "n-meth": "inote"}
+    ids = list(where); pos = [c.index(f'<details class="tn sub" id="{i}"') for i in ids] + [len(c)]; assert pos == sorted(pos)
+    for i, a, b in zip(ids, pos, pos[1:]):
+        for x in where[i].split(): assert f'id="{x}"' in c[a:b], (i, x)
+
+def test_the_page_does_not_describe_a_model_by_hand():
+    t = _page(); assert "moves as each month" not in t and "has the quarter’s hard data" not in t and "with the widest range" not in t and "until the models pass" not in t
+    assert "G.describe" in t and "parts_used" in t                       # the words come from the model in use (pipeline/describe.py)

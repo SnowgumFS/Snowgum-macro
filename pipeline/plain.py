@@ -6,13 +6,16 @@ sentence can never contradict the number beside it.
 
 Rules (thresholds fixed here, not tuned to any outcome):
   GDP        estimate against trend: within 0.1 points = about as usual; otherwise weaker or stronger than usual.
+             An estimate below zero is called shrinking only when the whole range is below zero as printed; otherwise the words say that
+             growth is still possible. A figure that prints as 0.0% is called close to zero.
              Business conditions (NAB, as published by the RBA in Table H3): the change over six months, divided by the usual size of
              such changes (standard deviation, pandemic left out). 2 or more = sharply; 1 to 2 = weakened or improved; otherwise not mentioned.
   Taylor     the balanced rule at the low and high ends of the RBA's range for the real neutral rate, against the cash rate.
   Inflation  trend against the 2-3% band; the latest three months, annualised, against the trend (0.3 points = faster or slower).
   Sahm       the reading against each threshold, and the unemployment rate that would reach the next one.
 Only public data are used for the words. The survey adjustment is mentioned through its published direction alone."""
-import pathlib
+import json, pathlib
+from decimal import Decimal, ROUND_HALF_UP
 import pandas as pd, yaml
 from . import models
 
@@ -20,13 +23,21 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 CALENDAR, STATEMENTS = ROOT / "config/release_calendar.yaml", ROOT / "config/rba_statements.yaml"
 MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"]
 GAP, SHARP, MILD, PACE, BAND = 0.1, 2.0, 1.0, 0.3, (2.0, 3.0)
-MOVE = 0.02                  # smaller day-to-day moves in a growth estimate are not reported as a change
+MOVE = 0.05                  # a growth estimate is said to have moved only if it changed by this much and prints differently
 US, RBA_STAFF = 0.5, 0.75
 H3 = ("https://www.rba.gov.au/statistics/tables/csv/h3-data.csv", "GICNBC", "Business conditions")
 
+BASELINES = pathlib.Path("archive/baselines.json")      # the headline figures as they stood just before each major release
+LIKELY = 0.66                # "likely" is used for a range only if ranges made the same way have held the result at least this often
+
 # ---------- small formatters ----------
+def rnd(x, d=0):
+    """Rounds halves away from zero on the figure as written (0.35 gives 0.4). The page's script rounds the same way, so a figure in a sentence
+    always equals the figure beside it."""
+    return float(Decimal(repr(float(x))).quantize(Decimal(1).scaleb(-d), rounding=ROUND_HALF_UP)) + 0.0
+
 def pct(x, d=1, trim=False):
-    s = f"{round(float(x), d) + 0.0:.{d}f}"
+    s = f"{rnd(x, d):.{d}f}"
     return (s.rstrip("0").rstrip(".") if trim and "." in s else s) + "%"
 
 def day(d, today=None):
@@ -67,13 +78,13 @@ def rba_decision(cash, today, cal, statements):
     that is later. The statement is attached only if it belongs to that same meeting, so it cannot outlive it."""
     cash = cash.dropna().sort_index(); cash.index = pd.DatetimeIndex(cash.index)
     today = pd.Timestamp(today)
-    out = {"cash": round(float(cash.iloc[-1]), 2), "date": None, "action": None, "says": None, "source": None}
+    out = {"cash": rnd(float(cash.iloc[-1]), 2), "date": None, "action": None, "says": None, "source": None}
     past = [pd.Timestamp(d) for d in cal["rba_decisions"] if pd.Timestamp(d) <= today]
     chg = cash[cash.diff().abs() > 1e-9]
     if past:
         d = past[-1]; before, after = cash[cash.index <= d], cash[cash.index > d]
         if len(before) and len(after):
-            step = round(float(after.iloc[0] - before.iloc[-1]), 4)
+            step = rnd(float(after.iloc[0] - before.iloc[-1]), 4)
             out.update(date=str(d.date()), action="held" if step == 0 else "raised" if step > 0 else "cut")
             st = statements.get(str(d.date()))
             if st: out.update(says=st["says"], source=st["source"])
@@ -93,14 +104,31 @@ def due(d, today):
     return "" if d is None else " due today" if d == pd.Timestamp(today) else f" due on {day(d, today)}"
 
 # ---------- one function per card ----------
+def about(x): return "about zero" if rnd(x, 1) == 0 else f"about {pct(x)}"
+
+def gdp_shown(x, record=None):
+    """What the card prints for one horizon: a figure and range rounded to 0.1 points, and the word that past performance supports."""
+    lo, hi = x.get("lo"), x.get("hi"); word = "likely range" if record and record["share"] >= LIKELY else "range"
+    return {"about": about(x["point"]), "range": None if lo is None or hi is None else f"{pct(lo)} to {pct(hi)}", "word": word}
+
+def gdp_lead(x, word="range"):
+    """(first sentence of the card, the same idea as a clause for the summary), for an estimate x with a trend."""
+    p, hi = x["point"], x.get("hi")
+    if rnd(p, 1) == 0: return "Growth looks close to zero this quarter.", "growth looks close to zero this quarter"
+    if p < 0:
+        if hi is None: return "Our estimate for this quarter is below zero.", "our growth estimate for this quarter is below zero"
+        if rnd(hi, 1) < 0: return "The economy looks to be shrinking this quarter.", "the economy looks to be shrinking this quarter"
+        if rnd(hi, 1) == 0: return f"Our estimate for this quarter is below zero, and the top of the {word} is about zero.", "our growth estimate for this quarter is below zero"
+        return f"Our estimate for this quarter is below zero, but the {word} still includes growth.", "our estimate for this quarter is below zero, though growth is still possible"
+    gap = rnd(rnd(p, 2) - rnd(x["trend"], 2), 2)
+    how = "weaker than" if gap <= -GAP else "stronger than" if gap >= GAP else "about as"
+    return f"Growth looks {how} usual this quarter.", f"growth looks {how} usual this quarter"
+
 def gdp(G, move, cal, today):
     if not G or G.get("status") != "ok" or "now" not in (G.get("horizons") or {}): return None
     x = G["horizons"]["now"]
     if x.get("trend") is None: return None
-    gap = round(round(x["point"], 2) - round(x["trend"], 2), 2)
-    side = -1 if gap <= -GAP else 1 if gap >= GAP else 0
-    s = [{-1: "Growth looks weaker than usual this quarter.", 0: "Growth looks about as usual this quarter.", 1: "Growth looks stronger than usual this quarter."}[side]]
-    if x["point"] < 0: s = ["The economy looks to be shrinking this quarter."]
+    s = [gdp_lead(x, gdp_shown(x, (G.get("range_record") or {}).get("now"))["word"])[0]]
     mv = (move or {}).get("move"); lean = (x.get("adjustment") or {}).get("direction")
     if mv == "dropped sharply": s.append("Business conditions have dropped sharply, and that has sometimes come before a slowdown.")
     elif mv == "weakened": s.append("Business conditions have weakened over the past six months.")
@@ -114,7 +142,7 @@ def gdp(G, move, cal, today):
 
 def taylor_range(inputs, rstar):
     kw = dict(nairu=inputs["nairu"], pi=inputs["pi"], u=inputs["u"], pit=inputs["pit"], okun=inputs["okun"], rule="balanced")
-    lo, hi = (round(models.taylor(rstar[k], **kw), 1) + 0.0 for k in ("low", "high"))
+    lo, hi = (rnd(models.taylor(rstar[k], **kw), 1) + 0.0 for k in ("low", "high"))
     return {"low": lo, "high": hi, "rstar_low": rstar["low"], "rstar_high": rstar["high"], "rule": "balanced"}
 
 def taylor(r, dec, cal, today):
@@ -132,19 +160,19 @@ def taylor(r, dec, cal, today):
 
 def inflation(M, cal, today, last_month):
     if not M or M.get("status") != "ok": return None
-    t = round(M["trend"], 1)
+    t = rnd(M["trend"], 1)
     where = "above the 2% to 3% target" if t > BAND[1] else "below the 2% to 3% target" if t < BAND[0] else "inside the 2% to 3% target"
     s = [f"Underlying inflation is running near {pct(t)}, {where}."]
     m3 = (M.get("momentum") or {}).get("m3")
     if m3 is not None:
-        g = round(round(m3, 1) - t, 1)
+        g = rnd(rnd(m3, 1) - t, 1)
         s.append("The latest months have been faster." if g >= PACE else "The latest months have been slower." if g <= -PACE else "The latest months have been running at a similar pace.")
     p, d = next_release(cal, "cpi", last_month, today)
     s.append(f"{month(p)} inflation figures are{due(d, today)}." if d is not None else f"The next figures will cover {month(p)}.")
     return " ".join(s)
 
 def sahm(H, cal, today):
-    w = H["watch"]; x = round(w["av"] - w["la"], 2); thr = round(H["calibrated"]["thr"], 2)
+    w = H["watch"]; x = rnd(w["av"] - w["la"], 2); thr = rnd(H["calibrated"]["thr"], 2)
     lv = [(US, "the US warning level"), (RBA_STAFF, "the higher level RBA researchers suggested for Australia")]
     below = [n for t, n in lv if x < t]
     if len(below) == 2:
@@ -155,7 +183,7 @@ def sahm(H, cal, today):
     nxt = next((t for t in sorted({US, RBA_STAFF, thr}) if x < t), None)
     p, d = next_release(cal, "labour_force", w["last"], today)
     need = ((H.get("trigger_levels") or {}).get(f"{nxt}") or {}).get("h1") if nxt is not None else None
-    if need and need <= round(w["uo"], 1) + 1.0:
+    if need and need <= rnd(w["uo"], 1) + 1.0:
         s.append(f"It would take a {month(p)} jobless rate of about {pct(need)}, up from {pct(w['uo'])}, to reach the next level" + (f"; that figure is{due(d, today)}." if d is not None else "."))
     else:
         s.append(f"{month(p)} jobs figures are{due(d, today)}." if d is not None else f"The next figures will cover {month(p)}.")
@@ -163,54 +191,91 @@ def sahm(H, cal, today):
 
 # ---------- three-sentence summary ----------
 def headlines(out):
-    """The figures a reader would notice changing, as printed."""
+    """The figures a reader would notice changing. GDP estimates carry their model and inputs, so a change of method is never reported as news."""
     G, M, H, L = out.get("gdp") or {}, out.get("inflation_trend") or {}, out["sahm"], out["latest"]
-    h = {"unemployment": [L["unemployment_rate"]["period"], round(L["unemployment_rate"]["value"], 1)], "cash": ["", round(L["cash_rate_target"]["value"], 2)],
-         "sahm": [H["watch"]["last"], round(H["watch"]["av"] - H["watch"]["la"], 2)], "gdp_official": [L["gdp_qoq"]["period"], round(L["gdp_qoq"]["value"], 1)]}
-    if M.get("status") == "ok": h["inflation"] = [M["quarter"], round(M["trend"], 1)]
-    for k, x in (G.get("horizons") or {}).items(): h["gdp_" + k] = [x["target"], round(x["point"], 2)]
+    h = {"unemployment": [L["unemployment_rate"]["period"], rnd(L["unemployment_rate"]["value"], 1)], "cash": ["", rnd(L["cash_rate_target"]["value"], 2)],
+         "trimmed": [L["trimmed_mean_annual"]["period"], rnd(L["trimmed_mean_annual"]["value"], 1)],
+         "sahm": [H["watch"]["last"], rnd(H["watch"]["av"] - H["watch"]["la"], 2)], "gdp_official": [L["gdp_qoq"]["period"], rnd(L["gdp_qoq"]["value"], 1)]}
+    if M.get("status") == "ok": h["inflation"] = [M["quarter"], rnd(M["trend"], 1)]
+    for k, x in (G.get("horizons") or {}).items(): h["gdp_" + k] = [x["target"], rnd(x["point"], 2), f"{x.get('model')}/{G.get('source')}"]
     return h
 
-def changes(new, old):
-    """Plain list of what moved between two sets of headlines, most important first."""
+def changes(new, old, kinds=()):
+    """What the release brought and what has moved since, most important first. kinds: the release or releases being looked back on, whose
+    own figure is always mentioned, changed or not."""
     out = []
-    def moved(k): return k in new and k in old and new[k] != old[k]
-    if moved("gdp_official"): out.append(f"the ABS reported {pct(new['gdp_official'][1])} growth for the {qname(new['gdp_official'][0])}")
-    if moved("cash"): out.append(f"the cash rate went from {pct(old['cash'][1], 2)} to {pct(new['cash'][1], 2)}")
-    if moved("unemployment") and new["unemployment"][0] != old["unemployment"][0]:
-        a, b = old["unemployment"][1], new["unemployment"][1]
-        out.append(f"{month(new['unemployment'][0])} unemployment came in at {pct(b)}" + (f", {'up' if b > a else 'down'} from {pct(a)}" if a != b else ", unchanged"))
-    est = {v[0]: v[1] for k, v in old.items() if k in ("gdp_prev", "gdp_now", "gdp_next")}
+    has = lambda k: k in new and k in old
+    def versus(a, b): return f"unchanged at {pct(b)}" if a == b else f"{pct(b)}, {'up' if b > a else 'down'} from {pct(a)}"
+    if has("gdp_official") and new["gdp_official"][0] != old["gdp_official"][0]:
+        v = new["gdp_official"][1]; q = qname(new["gdp_official"][0])
+        out.append(f"the ABS has reported that the economy {'grew' if v > 0 else 'shrank' if v < 0 else 'was flat'}" + (f" {pct(abs(v))}" if v else "") + f" in the {q}")
+    if has("cash"):
+        a, b = old["cash"][1], new["cash"][1]
+        if a != b: out.append(f"the cash rate has gone from {pct(a, 2)} to {pct(b, 2)}")
+        elif "rba" in kinds: out.append(f"the cash rate is unchanged at {pct(b, 2)}")
+    if has("unemployment") and new["unemployment"][0] != old["unemployment"][0]: out.append("unemployment is " + versus(old["unemployment"][1], new["unemployment"][1]))
+    if has("trimmed") and new["trimmed"][0] != old["trimmed"][0]: out.append("trimmed mean inflation over the year is " + versus(old["trimmed"][1], new["trimmed"][1]))
+    est = {v[0]: v for k, v in old.items() if k in ("gdp_prev", "gdp_now", "gdp_next")}
     for k in ("gdp_prev", "gdp_now", "gdp_next"):
-        if k in new and new[k][0] in est and abs(round(new[k][1] - est[new[k][0]], 2)) >= MOVE:
-            out.append(f"our {qname(new[k][0])} growth estimate moved from {pct(est[new[k][0]], 2)} to {pct(new[k][1], 2)}")
-    if moved("inflation"): out.append(f"our inflation trend moved from {pct(old['inflation'][1])} to {pct(new['inflation'][1])}" if old["inflation"][1] != new["inflation"][1] else f"inflation data for the {qname(new['inflation'][0])} were added")
+        o = est.get(new[k][0]) if k in new else None
+        if o and o[2:] == new[k][2:] and abs(rnd(new[k][1] - o[1], 2)) >= MOVE and rnd(new[k][1], 1) != rnd(o[1], 1):
+            out.append(f"our {qname(new[k][0])} growth estimate has moved from {about(o[1])} to {about(new[k][1])}")
+    if has("inflation") and old["inflation"][1] != new["inflation"][1]: out.append(f"our inflation trend has moved from {pct(old['inflation'][1])} to {pct(new['inflation'][1])}")
     return out
 
-def baseline(prev_out, today):
-    """What to compare with: the last figures published on an EARLIER day. Several refreshes on one day keep the same comparison."""
-    if not prev_out: return None
-    b = (prev_out.get("plain") or {}).get("baseline")
-    made = pd.Timestamp(prev_out["generated_at"]).tz_convert("Australia/Sydney").tz_localize(None).normalize()
-    if made < pd.Timestamp(today): return {"date": str(made.date()), "values": headlines(prev_out)}
-    return b
+EVENTS = ("gdp", "labour_force", "cpi", "rba")           # the major releases the summary looks back on
+def markers(out):
+    L = out["latest"]
+    return {"gdp": L["gdp_qoq"]["period"], "labour_force": L["unemployment_rate"]["period"], "cpi": L["trimmed_mean_annual"]["period"],
+            "rba": ((out.get("taylor") or {}).get("decision") or {}).get("date")}
+
+def new_events(out, prev_out, cal, today):
+    """Major releases that reached our data since the last published file, with their official dates."""
+    a, b = markers(prev_out), markers(out); ev = []
+    if a["rba"] is None and "decision" in (prev_out.get("taylor") or {}): a["rba"] = "0"       # on decision day, before the outcome is in the data, no date is on file
+    for k in EVENTS:
+        if a[k] is None or b[k] is None or str(b[k]) <= str(a[k]): continue
+        d = b[k] if k == "rba" else (cal.get(k) or {}).get(str(b[k]))
+        d = pd.Timestamp(d) if d is not None and pd.Timestamp(d) <= pd.Timestamp(today) else pd.Timestamp(today)
+        ev.append({"kind": k, "period": str(b[k]), "date": str(d.date())})
+    return ev
+
+def baseline(out, prev_out, cal, today, path=None):
+    """The figures as they stood just before the latest major release. A new entry is written the first time a release reaches our data, from
+    the file published before it; every later refresh compares with that same entry, however many run. Nothing on file: None."""
+    f = pathlib.Path(path or BASELINES)
+    try: store = json.loads(f.read_text())
+    except (OSError, ValueError): store = []
+    ev = new_events(out, prev_out, cal, today) if prev_out else []
+    if ev:
+        last = max(e["date"] for e in ev); ev = [e for e in ev if e["date"] == last]         # if two arrive at once, the later is the one looked back on
+        store.append({"events": ev, "figures_from": prev_out["generated_at"], "values": headlines(prev_out)})
+        f.parent.mkdir(parents=True, exist_ok=True); f.write_text(json.dumps(store, indent=1) + "\n")
+    return store[-1] if store else None
+
+def event_name(e):
+    return {"gdp": lambda: f"the {qname(e['period'])} GDP figures", "labour_force": lambda: f"the {month(e['period'])} jobs figures",
+            "cpi": lambda: f"the {month(e['period'])} inflation figures", "rba": lambda: "the Reserve Bank’s decision"}[e["kind"]]()
+
+def looking_back(out, base, today):
+    if not base: return None
+    ev = base["events"]; ch = changes(headlines(out), base["values"], [e["kind"] for e in ev])
+    return f"Compared with just before {join([event_name(e) for e in ev])} on {day(ev[0]['date'], today)}, " + (join(ch[:3]) if ch else "none of the main readings has changed materially") + "."
 
 def summary(out, base, cal, today):
     L, B = out["latest"], (out.get("banner") or {}).get("gdp_annual")
     a = []
     if B: a.append(f"the economy grew {pct(B['value'])} over the year to {MONTHS[pd.Period(B['period'], 'Q').quarter * 3 - 1]}" if B["value"] >= 0 else f"the economy shrank {pct(-B['value'])} over the year to {MONTHS[pd.Period(B['period'], 'Q').quarter * 3 - 1]}")
     g = (out.get("plain_parts") or {}).get("gdp")
-    if g: a.append(g.split(".")[0].replace("Growth looks", "growth looks").replace("The economy looks", "the economy looks"))
+    if g:
+        c = gdp_lead(out["gdp"]["horizons"]["now"])[1]; a.append("it" + c[len("the economy"):] if B and c.startswith("the economy") else c)
     M = out.get("inflation_trend") or {}
     if M.get("status") == "ok":
-        t = round(M["trend"], 1); a.append(f"underlying inflation, near {pct(t)}, is {'above' if t > BAND[1] else 'below' if t < BAND[0] else 'inside'} the target band")
-    av = [r[1] for r in out["sahm"]["series"][-4:]]; step = round(av[-1] - av[0], 2) if len(av) == 4 else 0
+        t = rnd(M["trend"], 1); a.append(f"underlying inflation, near {pct(t)}, is {'above' if t > BAND[1] else 'below' if t < BAND[0] else 'inside'} the target band")
+    av = [r[1] for r in out["sahm"]["series"][-4:]]; step = rnd(av[-1] - av[0], 2) if len(av) == 4 else 0
     a.append(f"unemployment is {pct(L['unemployment_rate']['value'])}" + (" and rising" if step >= 0.1 else " and falling" if step <= -0.1 else ""))
     s1 = cap("; ".join([", and ".join(a[:2]) if g and B else a[0]] + (a[2:] if g and B else a[1:]))) + "."
-    if base:
-        ch = changes(headlines(out), base["values"])
-        s2 = f"Since {day(base['date'], today)}, " + (join(ch[:3]) if ch else "none of the main readings has changed materially") + "."
-    else: s2 = "This is the first update, so there is nothing to compare with yet."
+    s2 = looking_back(out, base, today)
     c = [("labour_force", L["unemployment_rate"]["period"], "M", lambda p: f"{month(p)} jobs figures"), ("cpi", L["trimmed_mean_annual"]["period"], "M", lambda p: f"{month(p)} inflation figures"),
          ("gdp", L["gdp_qoq"]["period"], "Q", lambda p: f"{qname(p)} GDP")]
     ev = []
@@ -221,7 +286,7 @@ def summary(out, base, cal, today):
     if ev:
         first = min(e[0] for e in ev); s3 = "Watch next: " + join([n for d, n in ev if d == first]) + due(first, today).replace(" due", ", due", 1) + "."
     else: s3 = "Watch next: the monthly jobs and inflation figures from the ABS."
-    return [s1, s2, s3]
+    return [x for x in (s1, s2, s3) if x]
 
 def checks(dec, cal, today):
     """Non-critical integrity checks, so the two hand-kept files cannot go stale unnoticed."""
@@ -232,7 +297,7 @@ def checks(dec, cal, today):
     return [r("release calendar covers the next jobs, inflation and RBA dates", ok1, f"config/{CALENDAR.name}, checked {cal.get('checked')}"),
             r("RBA statement matches the latest decision", ok2, f"latest decision {dec['date']} ({dec['action']}); " + ("statement on file" if dec["says"] else f"no statement on file, so none is shown: add it to config/{STATEMENTS.name}"))]
 
-def build(out, cash, rstar, today, prev_out=None, move=None, cal=None, statements=None):
+def build(out, cash, rstar, today, prev_out=None, move=None, cal=None, statements=None, baselines=None):
     """Adds out['plain'], out['taylor']['range'] and the two checks. Raises nothing that should stop the numbers being published."""
     cal = cal or yaml.safe_load(open(CALENDAR)); statements = {str(k): v for k, v in (statements if statements is not None else yaml.safe_load(open(STATEMENTS)) or {}).items()}
     today = pd.Timestamp(today).normalize()
@@ -240,9 +305,10 @@ def build(out, cash, rstar, today, prev_out=None, move=None, cal=None, statement
     rng = taylor_range(out["taylor"]["inputs"], rstar)
     parts = {"gdp": gdp(out.get("gdp"), move, cal, today), "taylor": taylor(rng, dec, cal, today),
              "inflation": inflation(out.get("inflation_trend"), cal, today, out["latest"]["trimmed_mean_annual"]["period"]), "sahm": sahm(out["sahm"], cal, today)}
-    base = baseline(prev_out, today)
     out["taylor"]["range"], out["taylor"]["decision"] = rng, dec
+    base = baseline(out, prev_out, cal, today, baselines)
+    G = out.get("gdp") or {}; shown = {h: gdp_shown(x, (G.get("range_record") or {}).get(h)) for h, x in (G.get("horizons") or {}).items()} if G.get("status") == "ok" else {}
     s = summary({**out, "plain_parts": parts}, base, cal, today)
-    out["plain"] = {"as_of": str(today.date()), "summary": s, **parts, "business_conditions": move, "baseline": base}
+    out["plain"] = {"as_of": str(today.date()), "summary": s, **parts, "gdp_shown": shown, "business_conditions": move, "baseline": base}
     out["checks"] += checks(dec, cal, today)
     return out
