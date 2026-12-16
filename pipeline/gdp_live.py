@@ -256,6 +256,17 @@ def blended_main(argv=None):
     pathlib.Path(a.out).write_text(json.dumps(clean, default=float, separators=(",", ":")))
     print("blended estimate written:", {h: x.get("point") for h, x in clean["horizons"].items()})
 
+def range_record(G, window=40, start=40, pandemic=(2020.0, 2021.75)):
+    """How often ranges made the way the page makes them (central 68% of the previous 40 errors) have held the published figure, replayed
+    over the backtest with only the errors known at the time, pandemic quarters left out. {horizon: {share, n}}."""
+    B = G.get("backtest") or {}; act = {round(x, 2): y for x, y in B.get("actual", [])}; out = {}
+    for h, rows in (B.get("models") or {}).items():
+        e = [act[round(x, 2)] - m for x, m in rows if round(x, 2) in act and not pandemic[0] <= x <= pandemic[1]]; hit = []
+        for i in range(start, len(e)):
+            past = np.array(e[max(0, i - window):i - 1]); hit.append(bool(np.quantile(past, Q_LO) <= e[i] <= np.quantile(past, Q_HI)))      # the latest past error is not yet known
+        if len(hit) >= 20: out[h] = {"share": round(float(np.mean(hit)), 2), "n": len(hit)}
+    return out
+
 def drop_published(b, g):
     """Between an 11:30 am GDP release and the next blended run, the blended file still carries an estimate for a quarter the ABS has now
     published. It is dropped here, so the page never shows a forecast of a figure that is already out."""
@@ -266,6 +277,16 @@ def drop_published(b, g):
     return b
 
 def daily(g, today):
+    """The day's estimate with what is said about it: how its ranges have performed and what each model really uses."""
+    G = estimate(g, today)
+    if G.get("status") == "ok":
+        try:
+            from . import describe
+            G["range_record"] = range_record(G); G["describe"] = describe.build(G)
+        except Exception as e: print("::warning::descriptions of the GDP estimates not generated:", type(e).__name__, e)      # words only: the numbers still publish
+    return G
+
+def estimate(g, today):
     """Entry point for the daily build. Never raises: a failure here must not stop the Taylor and Sahm indicators publishing.
     Prefers the blended (private-survey) estimate when the private workflow has delivered a fresh one; otherwise public inputs only."""
     import yaml

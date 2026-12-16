@@ -54,7 +54,7 @@ def test_json_has_everything_the_dashboard_reads(built):
 def test_plain_wording_is_published_with_the_numbers(built):
     d, _, _ = built
     p = d["plain"]
-    assert len(p["summary"]) == 3 and p["taylor"].startswith("A standard rule of thumb") and "raised the rate to 4.85% on 3 November" in p["taylor"] and p["sahm"] and {"low", "high"} <= set(d["taylor"]["range"])
+    assert len(p["summary"]) == 2 and not any("first update" in s or "Compared" in s for s in p["summary"]) and p["taylor"].startswith("A standard rule of thumb") and "raised the rate to 4.85% on 3 November" in p["taylor"] and p["sahm"] and {"low", "high"} <= set(d["taylor"]["range"])
     assert p["gdp"] is None and p["inflation"] is None                  # those two models are not available in this offline run, so nothing is said
 
 def test_a_wording_fault_never_blocks_the_numbers(tmp_path, monkeypatch, built):

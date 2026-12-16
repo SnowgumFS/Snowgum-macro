@@ -40,6 +40,8 @@ main{max-width:1180px;margin:0 auto;padding:20px}
 .tn>summary:focus-visible{outline:3px solid var(--au);outline-offset:-3px}
 .tn>summary:hover{text-decoration:underline}
 .tb{padding:4px 18px 20px}
+.tn.sub{margin:0}.tn.sub:last-child{border-bottom:0}.tn.sub>summary{padding-left:0;padding-right:0}.tn.sub>.tb{padding:2px 0 14px}.tn.sub[hidden]{display:none}
+.rng{margin:-4px 0 8px;font-size:13.5px;font-weight:600}
 .tb h3{font-size:18px;margin:18px 0 6px}
 .scale{margin:2px 0 6px;width:100%;max-width:440px;height:auto;display:block}
 .hm th.inr{color:var(--tx);border-bottom:3px solid var(--au)}
@@ -98,29 +100,35 @@ a{color:inherit}
 <div class="cards">
 <article class="ic" id="c-gdp" style="--ac:var(--pk)"><div class="hd"><h2>GDP nowcast</h2><div class="big" id="gv">–</div></div>
 <div class="bd"><p class="cap" id="gs"><span class="qnow">Dec quarter 2026</span>: growth on the previous quarter</p>
+<p class="rng" id="grg" hidden></p>
 <p class="plain" id="w-gdp">Loading the latest reading…</p>
-<p class="cap" id="gc">Models in development</p>
+<p class="cap" id="gc"></p>
 <details class="tn"><summary>Technical notes<span class="vh">: GDP nowcast</span></summary><div class="tb">
-<p class="note"><b class="qprev">Sep quarter 2026</b>: <span id="h1">Model pending</span><br><b class="qnext">Mar quarter 2027</b>: <span id="h3">Model pending</span></p>
-<p>ABS GDP arrives about two months after a quarter ends. These estimates update every morning, and again on weekday afternoons when new official figures are out, and every estimate is scored against what the ABS later published and against a simple trend.</p>
+<details class="tn sub" id="n-est"><summary>The estimates, quarter by quarter</summary><div class="tb">
+<p class="note"><b class="qprev">Sep quarter 2026</b>: <span id="h1">Not available yet</span><br><b class="qnext">Mar quarter 2027</b>: <span id="h3">Not available yet</span></p>
+<p>The ABS publishes GDP about two months after a quarter ends. These estimates fill the gap. They are redone every morning, and again on weekdays when official figures or new surveys come out.</p>
 <div class="grid3">
-<div class="mini"><b>Previous quarter: <span class="qpl">Sep 2026</span></b><div class="mbig" id="m1">–</div><div class="msub" id="m1s">Quarterly growth</div>Shown only while a quarter has ended and the ABS has not yet published it. By the day before release it has the quarter’s hard data: household spending, trade, construction work done, business investment and inventories. Once published, this slot shows the ABS figure beside our last estimate.</div>
-<div class="mini"><b>Current quarter: <span class="qnl">Dec 2026</span></b><div class="mbig" id="m2">–</div><div class="msub" id="m2s">Quarterly growth</div>The nowcast. Starts from the trend and the indicators available, and moves as each month’s data land.</div>
-<div class="mini"><b>Next quarter: <span class="qxl">Mar 2027</span></b><div class="mbig" id="m3">–</div><div class="msub" id="m3s">Quarterly growth</div>A forecast from what is known today, with the widest range.</div></div>
-<p class="note" id="gsub"></p>
-<div id="sbwrap" hidden><h3>Scoreboard: our last estimate before each GDP release</h3>
+<div class="mini"><b>Previous quarter: <span class="qpl">Sep 2026</span></b><div class="mbig" id="m1">–</div><div class="msub" id="m1s">Quarterly growth</div><span id="d1">Once a quarter has ended, our estimate of it is shown here until the ABS publishes the figure. The rest of the time this shows the ABS figure beside our last estimate.</span></div>
+<div class="mini"><b>Current quarter: <span class="qnl">Dec 2026</span></b><div class="mbig" id="m2">–</div><div class="msub" id="m2s">Quarterly growth</div><span id="d2">The estimate for the quarter we are in.</span></div>
+<div class="mini"><b>Next quarter: <span class="qxl">Mar 2027</span></b><div class="mbig" id="m3">–</div><div class="msub" id="m3s">Quarterly growth</div><span id="d3">A forecast from what is known today.</span></div></div>
+<p class="note" id="rrec"></p>
+<p class="note" id="gsub"></p></div></details>
+<details class="tn sub" id="sbwrap" hidden><summary>Scoreboard: our last estimate before each GDP release</summary><div class="tb">
 <p class="note" id="sbn"></p>
-<div class="sc"><table class="t" id="sbt"></table></div><p class="note" id="sbx"></p></div>
-<div id="cwrap" hidden><h3>What the hard data say, by part of spending</h3>
+<div class="sc"><table class="t" id="sbt"></table></div><p class="note" id="sbx"></p></div></details>
+<details class="tn sub" id="cwrap" hidden><summary>What official figures say, by part of spending</summary><div class="tb">
 <p class="note" id="cnote"></p>
-<div class="sc"><table class="t" id="ctab"></table></div></div>
-<h3>Backtest and projections: each model against published GDP</h3>
+<div class="sc"><table class="t" id="ctab"></table></div></div></details>
+<details class="tn sub" id="n-bt"><summary>Backtest: each model against published GDP</summary><div class="tb">
 <div class="bar"><div class="seg" id="bm"></div><div class="seg" id="bt"></div><div class="seg" id="by"></div></div>
 <div class="empty" id="bempty">No backtest yet. Once the pipeline runs, this chart will show each model’s past estimates against the quarterly GDP the ABS later published, with the typical miss, R² and correlation for the period you choose.<button class="sg demo"></button></div>
 <div id="bwrap" hidden><div class="grid3" id="bfc" style="margin-bottom:12px"></div><div class="sc"><svg id="bch" class="cv" viewBox="0 0 860 300" role="img" aria-label="Model estimates against published GDP growth"></svg></div><div class="lg" id="bchl"></div><div class="grid3" id="bst" style="margin-top:12px"></div><p class="note" id="bnote"></p><button class="sg demo"></button></div>
+</div></details>
+<details class="tn sub" id="n-meth"><summary>Method and sources</summary><div class="tb">
 <h3>How accuracy is judged</h3>
-<p>For each horizon: error against a simple benchmark, R² and correlation with the figures the ABS later published, a significance test of the improvement, and a rolling error chart. Inputs are chosen to cut out-of-sample error, not to maximise in-sample R², which only rewards overfitting.</p>
+<p>For each quarter: the size of the error against a simple trend, R² and correlation with the figures the ABS later published, and a test of whether any improvement could be luck. The model with the smallest past error is used. A good fit to the past that does not hold up on new quarters is not counted.</p>
 <h3>Inputs</h3>
+<p class="note" id="inote">Which of these feed an estimate depends on the model in use.</p>
 <div class="sc"><table class="t"><tr><th>Input</th><th>Source</th></tr>
 <tr><td>GDP and its expenditure components; household spending; labour force and hours worked; goods trade with export and import price indexes; construction work done; building activity and private house approvals; private capital expenditure; business inventories; job vacancies; housing lending</td><td>ABS Data API (free, no key)</td></tr>
 <tr><td>Cash rate, bank bill and bond yields, commodity prices, business credit</td><td>RBA statistical tables</td></tr>
@@ -128,7 +136,8 @@ a{color:inherit}
 <tr><td>NAB Monthly Business Survey: confidence, forward orders, trading, profitability, employment, capacity utilisation</td><td>NAB survey reports (blended in; values not published here)</td></tr>
 <tr><td>Westpac–Melbourne Institute consumer survey: economic conditions over the next 12 months, family finances compared with a year ago, time to buy a major household item, unemployment expectations</td><td>Westpac–Melbourne Institute reports (blended in; values not published here)</td></tr>
 <tr><td>S&amp;P Global flash PMI for Australia: composite output, services, manufacturing</td><td>S&amp;P Global releases (blended in; values not published here)</td></tr></table></div>
-<p class="note">The last three rows feed the GDP estimates above. Their values are held privately, and only the blended result is shown. If the blended estimate is not available on a given day, the page uses the first three rows only and says so in the note under the estimates.</p>
+<p class="note">The values of the last three rows are held privately, and only the blended result is shown. If the blended estimate has not arrived for more than two days, the page uses public data only and says so under the estimates.</p>
+</div></details>
 </div></details></div></article>
 <article class="ic" id="c-tay" style="--ac:var(--au)"><div class="hd"><h2>Taylor Rule rate</h2><div class="big" id="tv">–</div></div>
 <div class="bd"><p class="plain" id="w-tay">Loading the latest reading…</p>
@@ -190,6 +199,8 @@ a{color:inherit}
 <p class="note" style="margin:8px 0 0">Snowgum Financial Services. General information only, not personal financial advice. Models are statistical estimates and can be wrong.</p>
 </main>
 <script>
+/* Round halves away from zero on the number as written (0.35 gives 0.4), as pipeline/plain.py does, so words and figures always agree. */
+(()=>{const n=Number.prototype.toFixed;Number.prototype.toFixed=function(d=0){const x=Number(this),a=Math.abs(x),r=Number(Math.round(Number(a+"e"+d))+"e-"+d);return Number.isFinite(r)?n.call(x<0&&r?-r:r,d):n.call(x,d)}})();
 const CFG={dataUrl:window.SNOWGUM_DATA_URL||"https://raw.githubusercontent.com/SnowgumFS/Snowgum-macro/main/docs/data/dashboard.json"};
 let RR=null;
 let S={cash:4.85,pi:3.8,u:4.9,nairu:4.9,pit:2.5,rstar:1.0,okun:2,rule:"bal",rho:.85};
@@ -210,7 +221,7 @@ function render(){
  $("#hm").innerHTML=h}
 function controls(){
  const F=[["cash","Cash rate %"],["pi","Inflation π %"],["u","Unemployment %"],["nairu","NAIRU %"],["rstar","Neutral rate r* %"],["pit","Inflation target %"],["okun","Okun coefficient"]];
- $("#ctl").innerHTML=F.map(([k,l])=>'<label>'+l+'<input type="number" step="0.05" data-k="'+k+'" value="'+S[k]+'"></label>').join("")+
+ $("#ctl").innerHTML=F.map(([k,l])=>'<label>'+l+'<input type="number" step="0.05" data-k="'+k+'" value="'+(+S[k].toFixed(2))+'"></label>').join("")+
  '<label>Rule<select id="rl"><option value="bal">Balanced approach</option><option value="tay">Taylor (1993)</option><option value="inr">Inertial</option></select></label><label>Inertia ρ<input type="number" step="0.05" min="0" max="1" data-k="rho" value="'+S.rho+'"></label>';
  $("#rl").value=S.rule;$("#rl").onchange=e=>{S.rule=e.target.value;render()};
  document.querySelectorAll("#ctl input").forEach(i=>i.oninput=e=>{const v=parseFloat(e.target.value);if(!isNaN(v)){S[e.target.dataset.k]=v;render()}})}
@@ -277,6 +288,7 @@ const pm=(s,l)=>{const m=/^(\d{4})-(\d{2})/.exec(s||"");return m?(l?MONL:MON)[+m
 const mname=s=>{const m=/^(\d{4})-(\d{2})/.exec(s||"");return m?MONL[+m[2]-1]:""};
 const qlab=p=>{const m=/^(\d{4})Q([1-4])/.exec(p||"");return m?{y:+m[1],q:+m[2]}:null};
 function qshift(o,n){let t=o.y*4+(o.q-1)+n;return{y:Math.floor(t/4),q:t%4+1}}
+const cap=s=>s.charAt(0).toUpperCase()+s.slice(1);
 const qname=o=>["Mar","Jun","Sep","Dec"][o.q-1]+" "+o.y;
 function drawLiveW(){const w=SH.watch,tl=SH.trigger_levels||{},c=SH.calibrated,nx=mname(w.next),n2=mname(w.next2);
  $("#wc").hidden=true;
@@ -333,7 +345,7 @@ function applyLive(d){
  if(gl){const p=qshift(gl,1),n=qshift(gl,2),x=qshift(gl,3);
   document.querySelectorAll(".qprev").forEach(e=>e.textContent=qname(p)+" quarter");document.querySelectorAll(".qnow").forEach(e=>e.textContent=qname(n)+" quarter");document.querySelectorAll(".qnext").forEach(e=>e.textContent=qname(x)+" quarter");
   document.querySelectorAll(".qpl").forEach(e=>e.textContent=qname(p));document.querySelectorAll(".qnl").forEach(e=>e.textContent=qname(n));document.querySelectorAll(".qxl").forEach(e=>e.textContent=qname(x));
-  $("#gsub").textContent="Latest published GDP: "+qname(gl)+" quarter, "+f(g.value,1)+"% q/q (ABS). Snowgum estimates are not shown until the models pass out-of-sample testing."}
+  $("#gsub").textContent="Latest published GDP: "+qname(gl)+" quarter, "+f(g.value,1)+"% q/q (ABS). "}
  if(tm){$("#mv").textContent=f(tm.value,1)+"%";$("#ms").textContent="Reference only: ABS trimmed mean, year to "+pm(tm.period)+". Snowgum trend model pending.";$("#mc").textContent="Official data, "+pm(tm.period)}
  if(SH&&SH.watch){const w=SH.watch,c=SH.calibrated;$("#sv").textContent=f(w.av-w.la);
   $("#ss2").textContent="Points above the 12-month low in unemployment, "+pm(w.last)+" (unemployment "+f(w.uo,1)+"%)."+(c?" Calibrated trigger "+f(c.thr)+" (range "+f(c.range[0])+" to "+f(c.range[1])+").":"");
@@ -346,10 +358,10 @@ const MNAME={trend_adj:"Trend, nudged by a survey and labour-market index (cappe
 const adjTxt=a=>{const v=Math.round(a.adj*10)/10;return(a.direction||(v<0?"leaning weaker":v>0?"leaning stronger":"neutral"))+(v?" (moves the estimate about "+(v>0?"+":"−")+Math.abs(v).toFixed(1)+" points from trend)":" (no material change to trend)")};
 const CN={"household consumption":"Household consumption","dwelling investment":"Dwelling investment","other private investment":"Business and other private investment","public investment":"Public investment","government consumption":"Government consumption","change in inventories":"Inventories","exports":"Exports","imports":"Imports (subtracted)","statistical discrepancy":"Statistical discrepancy"};
 function applyComponents(V){if(!V||!V.quarters)return;const q=V.quarters.prev||V.quarters.now;if(!q)return;
- const tr=V.track_record||{},sg=x=>x==null?"–":(x>=0?"+":"")+x.toFixed(2),rows=q.rows.filter(r=>r.hard!=null||(tr[r.component]&&tr[r.component].n));
- $("#ctab").innerHTML="<tr><th>Component</th><th>Implied by the overall estimate</th><th>Its own hard data say</th><th>Track record: error of hard data vs implied</th><th>Share that has passed to GDP</th></tr>"+
- q.rows.map(r=>{const t=tr[r.component];return"<tr><td>"+(CN[r.component]||r.component)+"</td><td>"+sg(r.implied)+"</td><td>"+(r.hard==null?"not out yet":sg(r.hard))+"</td><td>"+(t?t.rmse_hard.toFixed(2)+" vs "+t.rmse_implied.toFixed(2)+(t.better?" ✓":""):"–")+"</td><td>"+(r.hard==null?"–":Math.round(r.pass_through*100)+"%")+"</td></tr>"}).join("");
- $("#cnote").textContent="Points of GDP growth, "+qname(qlab(q.target))+" quarter. ✓ = over the backtest (pandemic excluded), this component’s own hard data tracked it better than the share implied by the overall estimate. Components often offset each other within a quarter (for example inventories against imports), so only a small part of each one’s news has historically carried through to total GDP; the last column shows that share.";
+ const tr=V.track_record||{},used=!!((LIVE&&LIVE.gdp&&LIVE.gdp.describe||{}).parts_used),sg=x=>x==null?"–":(x>=0?"+":"")+x.toFixed(2),rows=q.rows.filter(r=>r.hard!=null||(tr[r.component]&&tr[r.component].n));
+ $("#ctab").innerHTML="<tr><th>Part of spending</th><th>Its usual share of our estimate</th><th>What its official figures point to</th><th>Past error: official figures against usual share</th>"+(used?"<th>Share passed on to the estimate</th>":"")+"</tr>"+
+ q.rows.map(r=>{const t=tr[r.component];return"<tr><td>"+(CN[r.component]||r.component)+"</td><td>"+sg(r.implied)+"</td><td>"+(r.hard==null?"not out yet":sg(r.hard))+"</td><td>"+(t?t.rmse_hard.toFixed(2)+" vs "+t.rmse_implied.toFixed(2)+(t.better?" ✓":""):"–")+"</td>"+(used?"<td>"+(r.hard==null?"–":Math.round(r.pass_through*100)+"%")+"</td>":"")+"</tr>"}).join("");
+ $("#cnote").textContent=((LIVE&&LIVE.gdp&&LIVE.gdp.describe||{}).parts||"")+" Points of GDP growth, "+qname(qlab(q.target))+" quarter. ✓ means that over the backtest (pandemic left out) the official figures for that part tracked it better than its usual share did. Parts often offset each other within a quarter, for example inventories against imports, so good figures for one part need not improve the total.";
  $("#cwrap").hidden=false}
 function applyBanner(d){const L=d.latest||{},B=d.banner||{},mo=p=>{try{const[y,m]=String(p).slice(0,7).split("-");return["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"][+m-1]+" "+y}catch(e){return p}};
  const ga=B.gdp_annual;if(ga){const q=qlab(ga.period);$("#kg").textContent=ga.value.toFixed(1)+"%";$("#kgd").textContent="ABS, year to "+(q?["Mar","Jun","Sep","Dec"][q.q-1]+" qtr "+q.y:ga.period)+"; "+(ga.qoq>=0?"+":"")+ga.qoq.toFixed(1)+"% q/q"}
@@ -384,11 +396,14 @@ function applyGDP(G){if(!G)return;applyComponents(G.component_view);applyScore(G
   $("#m1").textContent=sg(H.prev.point);$("#m1s").textContent="Estimate, quarterly growth"+yy(H.prev.yoy)+rg(H.prev)}
  else if(lp){set(".qprev",nm(lp.quarter)+" quarter, published");set(".qpl",nm(lp.quarter));$("#h1").textContent="ABS "+pub(lp.published)+" · our estimate "+sg(lp.estimate);
   $("#m1").textContent=pub(lp.published);$("#m1s").textContent="ABS published, quarterly growth"+yy(lp.published_yoy)+" · our last estimate "+sg(lp.estimate)}
- if(H.now){set(".qnow",nm(H.now.target)+" quarter");set(".qnl",nm(H.now.target));$("#gv").textContent=sg(H.now.point);
+ if(H.now){set(".qnow",nm(H.now.target)+" quarter");set(".qnl",nm(H.now.target));const w=((LIVE.plain||{}).gdp_shown||{}).now;$("#gv").textContent=w?w.about:"about "+H.now.point.toFixed(1)+"%";
+  if(w&&w.range){$("#grg").hidden=false;$("#grg").textContent=cap(w.word)+" "+w.range}
   $("#gs").innerHTML="<b>"+nm(H.now.target)+" quarter</b>, growth on the previous quarter"+(H.now.yoy!=null?" ("+H.now.yoy.toFixed(1)+"% over the year)":"");
   $("#m2").textContent=sg(H.now.point);$("#m2s").textContent="Nowcast, quarterly growth"+yy(H.now.yoy)+rg(H.now)}
  if(H.next){set(".qnext",nm(H.next.target)+" quarter, forecast");set(".qxl",nm(H.next.target));$("#h3").textContent=both(H.next);
   $("#m3").textContent=sg(H.next.point);$("#m3s").textContent="Forecast, quarterly growth"+yy(H.next.yoy)+rg(H.next)}
+ const D=G.describe||{},rr=G.range_record||{};[["prev","d1"],["now","d2"],["next","d3"]].forEach(([k,i])=>{if(H[k]&&D[k])$("#"+i).textContent=D[k]});if(D.inputs)$("#inote").textContent=D.inputs;
+ if(rr.now&&H.now&&H.now.lo!=null)$("#rrec").textContent="The ranges come from each model’s own past errors and are built to hold the middle "+(H.now.range||68)+"% of them. Replayed over "+rr.now.n+" past quarters, with the pandemic left out, ranges made this way held the published figure "+Math.round(rr.now.share*100)+"% of the time for the current quarter"+(rr.next?" and "+Math.round(rr.next.share*100)+"% for the next":"")+". In a shock such as the pandemic they would not hold.";
  const any=Object.values(H).some(h=>h.beats_trend),tr=Object.entries(H).filter(([k,h])=>h.trend!=null).map(([k,h])=>MN[k][0].toLowerCase()+" "+sg(h.trend));
  const adjn=Object.entries(H).filter(([k,h])=>h.adjustment&&h.adjustment.adj!=null).map(([k,h])=>MN[k][0].toLowerCase()+" "+adjTxt(h.adjustment));
  $("#gsub").textContent="Quarterly growth, seasonally adjusted. Simple trend: "+tr.join(", ")+(adjn.length?"; survey and labour signal: "+adjn.join(", "):"")+". "+(any?"At least one model beats trend on the backtest.":"No model yet beats trend significantly on the backtest: read each estimate as trend plus a modest tilt from the data.")+(G.source==="blended"?" Includes private survey indicators (NAB, Westpac–Melbourne Institute, S&P Global flash PMI), blended; survey values are held privately.":" Public data only today.");

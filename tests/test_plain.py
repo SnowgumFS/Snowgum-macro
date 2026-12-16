@@ -16,7 +16,7 @@ def G(point, trend=0.5, direction="neutral", adj=0.0):
     return {"status": "ok", "horizons": {"now": {"target": "2030Q1", "point": point, "trend": trend, "adjustment": {"direction": direction, "adj": adj}},
                                           "next": {"target": "2030Q2", "point": 0.4, "trend": trend}}}
 
-@pytest.mark.parametrize("point,words", [(0.40, "weaker than usual"), (0.41, "about as usual"), (0.59, "about as usual"), (0.60, "stronger than usual"), (-0.05, "shrinking")])
+@pytest.mark.parametrize("point,words", [(0.40, "weaker than usual"), (0.41, "about as usual"), (0.59, "about as usual"), (0.60, "stronger than usual"), (0.04, "close to zero")])
 def test_gdp_level_words_follow_the_gap_to_trend(point, words):
     assert words in P.gdp(G(point), None, CAL, TODAY)
 
@@ -99,28 +99,71 @@ def OUT(**k):
          "latest": {"unemployment_rate": {"period": "2030-02", "value": 4.9}, "cash_rate_target": {"period": "2030-04-09", "value": 4.0}, "gdp_qoq": {"period": "2029Q4", "value": 0.3}, "trimmed_mean_annual": {"period": "2030-02", "value": 3.4}}}
     o.update(k); return o
 
-def test_summary_has_three_sentences_built_from_the_figures():
-    prev = OUT(generated_at="2030-04-08T22:00+00:00", gdp=G(0.36)); o = P.build(OUT(), cash(("2029-06-01", 4.0)), {"low": 0.5, "high": 1.5}, TODAY, prev, None, CAL, ST)
-    s = o["plain"]["summary"]
-    assert len(s) == 3 and s[0] == "The economy grew 1.9% over the year to December, and growth looks weaker than usual this quarter; underlying inflation, near 3.4%, is above the target band; unemployment is 4.9%."
-    assert s[1] == "Since 9 April, our March quarter growth estimate moved from 0.36% to 0.30%." and s[2] == "Watch next: March jobs figures, due on 18 April."
-    assert o["taylor"]["decision"]["cash"] == 4.0 and len(o["checks"]) == 2 and all(c["ok"] and not c["critical"] for c in o["checks"])
+def GR(point, lo=None, hi=None, trend=0.5, share=0.75):
+    g = G(point, trend); g["horizons"]["now"].update(lo=lo, hi=hi); g["range_record"] = {"now": {"share": share, "n": 59}}; return g
 
-def test_several_refreshes_on_one_day_keep_comparing_with_the_day_before():
-    c = cash(("2029-06-01", 4.0)); r = {"low": 0.5, "high": 1.5}
-    a = P.build(OUT(generated_at="2030-04-09T21:00+00:00"), c, r, TODAY, OUT(generated_at="2030-04-08T22:00+00:00", gdp=G(0.36)), None, CAL, ST)      # 7 am Sydney, 10 April
-    b = P.build(OUT(gdp=G(0.28)), c, r, TODAY, json.loads(json.dumps(a)), None, CAL, ST)
-    assert b["plain"]["summary"][1] == "Since 9 April, our March quarter growth estimate moved from 0.36% to 0.28%."
-    assert "first update" in P.build(OUT(), c, r, TODAY, None, None, CAL, ST)["plain"]["summary"][1]
+@pytest.mark.parametrize("point,lo,hi,words,no", [
+    (-0.30, -0.6, -0.1, "The economy looks to be shrinking this quarter.", "still includes"), (-0.10, -0.4, 0.3, "below zero this quarter" , "shrinking"), (-0.10, -0.4, 0.03, "top of the likely range is about zero", "shrinking"),
+    (-0.04, -0.3, 0.3, "close to zero", "shrinking"), (0.04, -0.3, 0.4, "close to zero", "weaker"), (-0.2, None, None, "Our estimate for this quarter is below zero.", "shrinking"), (0.2, -0.04, 0.6, "weaker than usual", "below zero")])
+def test_a_negative_estimate_is_called_shrinking_only_when_the_whole_range_is(point, lo, hi, words, no):
+    t = P.gdp(GR(point, lo, hi), None, CAL, TODAY); words = words if words != "below zero this quarter" else "Our estimate for this quarter is below zero, but the likely range still includes growth."
+    assert words in t and no not in t
+    s = P.build(OUT(gdp=GR(point, lo, hi)), cash(("2029-06-01", 4.0)), {"low": 0.5, "high": 1.5}, TODAY, None, None, CAL, ST, NONE)["plain"]["summary"][0]
+    assert ("shrinking" in s) == ("shrinking" in t) and ("below zero" in s) == ("below zero" in t) and ("close to zero" in s) == ("close to zero" in t)
+
+def test_likely_is_said_only_when_past_ranges_earned_it():
+    x = {"point": 0.22, "lo": -0.04, "hi": 0.61}
+    assert P.gdp_shown(x, {"share": 0.75, "n": 59}) == {"about": "about 0.2%", "range": "0.0% to 0.6%", "word": "likely range"}
+    assert P.gdp_shown(x, {"share": 0.60, "n": 59})["word"] == "range" and P.gdp_shown(x, None)["word"] == "range" and P.gdp_shown({"point": -0.35}, None) == {"about": "about -0.4%", "range": None, "word": "range"}
+    assert P.gdp_shown({"point": -0.04}, None)["about"] == "about zero"
+    assert "likely" not in P.gdp(GR(-0.1, -0.4, 0.3, share=0.5), None, CAL, TODAY)
+
+def test_rounding_is_the_same_as_on_the_page():
+    assert [P.rnd(x, 1) for x in (0.35, 0.25, -0.25, 1.95, -0.04, 4.865)] == [0.4, 0.3, -0.3, 2.0, 0.0, 4.9] and str(P.rnd(-0.04, 1)) == "0.0" and P.rnd(4.865, 2) == 4.87
+
+NONE = "/nonexistent/none.json"
+R0 = {"low": 0.5, "high": 1.5}
+def day_out(gen, period="2030-02", u=4.9, g=0.3, **k):
+    o = OUT(generated_at=gen, gdp=G(g), **k); o["latest"] = {**o["latest"], "unemployment_rate": {"period": period, "value": u}}; return o
+def go(o, prev, path, today, c=None): return json.loads(json.dumps(P.build(o, c if c is not None else cash(("2029-06-01", 4.0)), R0, pd.Timestamp(today), prev, None, CAL, ST, path)))
+
+def test_summary_with_nothing_to_compare_leaves_the_sentence_out(tmp_path):
+    s = go(OUT(), None, tmp_path / "b.json", TODAY)["plain"]["summary"]
+    assert s == ["The economy grew 1.9% over the year to December, and growth looks weaker than usual this quarter; underlying inflation, near 3.4%, is above the target band; unemployment is 4.9%.", "Watch next: March jobs figures, due on 18 April."]
+    assert not any("first update" in x for x in s)
+
+def test_summary_compares_with_the_figures_before_the_last_major_release(tmp_path):
+    f = tmp_path / "b.json"; a = go(day_out("2030-04-17T22:00+00:00", g=0.42), None, f, "2030-04-18")                             # the morning of the release
+    b = go(day_out("2030-04-18T02:00+00:00", "2030-03", 5.1, 0.42), a, f, "2030-04-18")
+    assert b["plain"]["summary"][1] == "Compared with just before the March jobs figures on 18 April, unemployment is 5.1%, up from 4.9%."
+    for d, g in (("2030-04-18", 0.31), ("2030-04-19", 0.31), ("2030-04-22", 0.31)):                                              # later refreshes keep the same comparison, not yesterday's
+        b = go(day_out(f"{d}T05:00+00:00", "2030-03", 5.1, g), b, f, d)
+        assert b["plain"]["summary"][1] == "Compared with just before the March jobs figures on 18 April, unemployment is 5.1%, up from 4.9% and our March quarter growth estimate has moved from about 0.4% to about 0.3%."
+    assert len(json.loads(f.read_text())) == 1
+    c = day_out("2030-04-24T02:00+00:00", "2030-03", 5.1, 0.31); c["latest"]["trimmed_mean_annual"] = {"period": "2030-03", "value": 3.4}
+    s = go(c, b, f, "2030-04-24")["plain"]["summary"][1]; assert s == "Compared with just before the March inflation figures on 24 April, trimmed mean inflation over the year is unchanged at 3.4%."
+
+def test_an_interest_rate_decision_is_a_major_release_too(tmp_path):
+    f = tmp_path / "b.json"; before = cash(("2029-06-01", 4.0)); before = before[before.index <= "2030-04-02"]; a = go(OUT(), None, f, "2030-04-02", before)
+    assert a["taylor"]["decision"]["date"] is None
+    s = go(OUT(), a, f, "2030-04-03")["plain"]["summary"][1]; assert s == "Compared with just before the Reserve Bank’s decision on 2 April, the cash rate is unchanged at 4.00%."
+
+def test_a_change_of_method_or_inputs_is_never_reported_as_news():
+    a = P.headlines(OUT()); b = copy.deepcopy(a); b["gdp_now"] = [a["gdp_now"][0], 0.9, "another/blended"]; assert P.changes(b, a) == []
+    b["gdp_now"] = [a["gdp_now"][0], 0.9, a["gdp_now"][2]]; assert len(P.changes(b, a)) == 1
 
 def test_changes_report_new_data_rolls_and_ignore_tiny_moves():
-    a = P.headlines(OUT()); b = copy.deepcopy(a)
+    a = P.headlines(OUT()); b = copy.deepcopy(a); m = a["gdp_now"][2]
     assert P.changes(b, a) == []
-    b["gdp_now"][1] = a["gdp_now"][1] + 0.01; assert P.changes(b, a) == []
-    b["unemployment"] = ["2030-03", 5.1]; b["cash"] = ["", 4.25]; b["gdp_official"] = ["2030Q1", 0.2]
-    b["gdp_now"], b["gdp_next"] = ["2030Q2", 0.1], ["2030Q3", 0.4]                            # quarters rolled on: compare like with like
-    assert P.changes(b, a) == ["the ABS reported 0.2% growth for the March quarter", "the cash rate went from 4.00% to 4.25%", "March unemployment came in at 5.1%, up from 4.9%",
-                               "our June quarter growth estimate moved from 0.40% to 0.10%"]
+    b["gdp_now"][1] = a["gdp_now"][1] + 0.04; assert P.changes(b, a) == []
+    b["unemployment"] = ["2030-03", 5.1]; b["cash"] = ["", 4.25]; b["gdp_official"] = ["2030Q1", -0.2]
+    b["gdp_now"], b["gdp_next"] = ["2030Q2", 0.1, m], ["2030Q3", 0.4, m]                      # quarters rolled on: compare like with like
+    assert P.changes(b, a) == ["the ABS has reported that the economy shrank 0.2% in the March quarter", "the cash rate has gone from 4.00% to 4.25%", "unemployment is 5.1%, up from 4.9%",
+                               "our June quarter growth estimate has moved from about 0.4% to about 0.1%"]
+
+def test_the_recovered_baseline_matches_what_was_published():
+    b = json.loads(pathlib.Path("archive/baselines.json").read_text())
+    assert b[0]["events"][0]["date"] == "2026-12-08" and b[0]["values"]["gdp_now"][1] == 0.25 and all(x["events"] and x["values"]["unemployment"] for x in b)
 
 def test_calendar_running_out_is_flagged_and_dates_are_then_left_out():
     late = pd.Timestamp("2031-01-10"); d = {"cash": 4.0, "date": "2030-06-18", "action": "held", "says": "x"}
