@@ -102,12 +102,15 @@ a{color:inherit}
 <p class="cap" id="gc">Models in development</p>
 <details class="tn"><summary>Technical notes<span class="vh">: GDP nowcast</span></summary><div class="tb">
 <p class="note"><b class="qprev">Sep quarter 2026</b>: <span id="h1">Model pending</span><br><b class="qnext">Mar quarter 2027</b>: <span id="h3">Model pending</span></p>
-<p>ABS GDP arrives about two months after a quarter ends. These estimates update every morning as new data are published, and every estimate is scored against what the ABS later published and against a simple trend.</p>
+<p>ABS GDP arrives about two months after a quarter ends. These estimates update every morning, and again on weekday afternoons when new official figures are out, and every estimate is scored against what the ABS later published and against a simple trend.</p>
 <div class="grid3">
 <div class="mini"><b>Previous quarter: <span class="qpl">Sep 2026</span></b><div class="mbig" id="m1">–</div><div class="msub" id="m1s">Quarterly growth</div>Shown only while a quarter has ended and the ABS has not yet published it. By the day before release it has the quarter’s hard data: household spending, trade, construction work done, business investment and inventories. Once published, this slot shows the ABS figure beside our last estimate.</div>
 <div class="mini"><b>Current quarter: <span class="qnl">Dec 2026</span></b><div class="mbig" id="m2">–</div><div class="msub" id="m2s">Quarterly growth</div>The nowcast. Starts from the trend and the indicators available, and moves as each month’s data land.</div>
 <div class="mini"><b>Next quarter: <span class="qxl">Mar 2027</span></b><div class="mbig" id="m3">–</div><div class="msub" id="m3s">Quarterly growth</div>A forecast from what is known today, with the widest range.</div></div>
 <p class="note" id="gsub"></p>
+<div id="sbwrap" hidden><h3>Scoreboard: our last estimate before each GDP release</h3>
+<p class="note" id="sbn"></p>
+<div class="sc"><table class="t" id="sbt"></table></div><p class="note" id="sbx"></p></div>
 <div id="cwrap" hidden><h3>What the hard data say, by part of spending</h3>
 <p class="note" id="cnote"></p>
 <div class="sc"><table class="t" id="ctab"></table></div></div>
@@ -368,7 +371,13 @@ function applyMCT(M){if(!M||M.status!=="ok")return;
  g+='<polyline fill="none" stroke="var(--bl)" stroke-width="2" points="'+H.map((h,i)=>xs(i)+","+ys(h[2])).join(" ")+'"/>';
  g+='<polyline fill="none" stroke="var(--g)" stroke-width="3" points="'+H.map((h,i)=>xs(i)+","+ys(h[1])).join(" ")+'"/>';
  $("#mch").innerHTML=g}
-function applyGDP(G){if(!G)return;applyComponents(G.component_view);
+function applyScore(S){if(!S||!S.rows||!S.rows.length)return;$("#sbwrap").hidden=false;
+ const f=x=>x==null?"–":(x>=0?"+":"")+x.toFixed(2)+"%",f1=x=>x==null?"Not out yet":(x>=0?"+":"")+x.toFixed(1)+"%",m=x=>x==null?"–":x.toFixed(2),t=$("#sbt"),row=(c,h)=>{const r=t.insertRow();c.forEach(x=>{const e=document.createElement(h?"th":"td");e.textContent=x;r.appendChild(e)});return r};
+ t.innerHTML="";row(["Quarter","Our estimate","Simple trend","ABS first figure","Our miss","Trend’s miss","Closer"],true);
+ S.rows.forEach(r=>{row([qname(qlab(r.quarter)),f(r.estimate),f(r.trend),f1(r.published),m(r.miss),m(r.trend_miss),r.closer==null?"–":r.closer==="estimate"?"Our estimate":r.closer==="trend"?"Trend":"Equal"])});
+ $("#sbx").textContent=S.rows.filter(r=>r.note).map(r=>qname(qlab(r.quarter))+": "+r.note).join(" ");
+ $("#sbn").textContent="The official estimate is the last one made on the day before the ABS release, after that day’s 11:30 am figures. It is compared with the first figure the ABS publishes and is never changed afterwards. Misses are in percentage points. "+(S.enough?"Average miss over "+S.settled+" quarters: ours "+m(S.mean_miss)+", trend "+m(S.mean_trend_miss)+".":S.settled?S.settled+" quarter"+(S.settled>1?"s":"")+" counted so far: too few to judge.":"No quarter counted yet: the first will be the next GDP release.")}
+function applyGDP(G){if(!G)return;applyComponents(G.component_view);applyScore(G.scoreboard);
  if(G.status!=="ok"){$("#gc").textContent=G.status==="awaiting_backtest"?"Awaiting first backtest":"Model unavailable today";return}
  const H=G.horizons||{},lp=G.last_print,sg=x=>(x>=0?"+":"")+x.toFixed(2)+"%",yy=x=>x==null?"":" · "+x.toFixed(1)+"% y/y",both=h=>sg(h.point)+" q/q"+yy(h.yoy),rg=h=>h.lo!=null?" · "+(h.range||80)+"% range "+h.lo.toFixed(2)+" to "+h.hi.toFixed(2):"",pub=x=>sg(x).replace(/0%$/,"%"),set=(c,t)=>document.querySelectorAll(c).forEach(e=>e.textContent=t),nm=t=>qname(qlab(t));
  if(H.prev){set(".qprev",nm(H.prev.target)+" quarter");set(".qpl",nm(H.prev.target));$("#h1").textContent=both(H.prev);

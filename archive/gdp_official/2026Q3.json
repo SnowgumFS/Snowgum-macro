@@ -1,0 +1,16 @@
+{
+ "quarter": "2026Q3",
+ "estimate": 0.35,
+ "trend": 0.47,
+ "model": "combo_anchored_ex",
+ "made": "morning",
+ "run_at": "2026-12-02T08:26+11:00",
+ "release": "2026-12-02T11:30+11:00",
+ "inputs": "public only",
+ "published": 0.3,
+ "published_unrounded": 0.34,
+ "settled": "2026-12-02",
+ "counts": false,
+ "note": "An earlier method, not today’s. Made on the release morning as one of nine test estimates and picked after the release, by lowest past error, so it is not counted in the averages.",
+ "evidence": "archive/nowcast_vintages/2026-12-01.json at commit 487948b (file dated by UTC; committed 08:25:59 Sydney time on 2 Dec 2026). The rule that picks the headline was first committed at 13:10 that day (c9f6838)."
+}
