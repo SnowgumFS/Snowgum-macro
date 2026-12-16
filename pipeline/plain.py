@@ -115,8 +115,8 @@ def weak_record(path=None):
 def risk(x, rec):
     """The warning for a quarter with unusually weak surveys. It states what happened before; it is not a forecast."""
     if not x.get("weak_surveys"): return None
-    s = "Surveys are unusually weak, so the risk of a fall is higher than normal."
-    if rec: s += f" Growth fell in {rec['weak_falls']} of the {rec['weak_quarters']} past quarters when surveys were this weak, and in {rec['other_falls']} of the other {rec['other_quarters']}."
+    s = "Surveys and other early data are unusually weak, so the risk of a fall is higher than normal."
+    if rec: s += f" Growth fell in {rec['weak_falls']} of the {rec['weak_quarters']} past quarters when they were this weak, and in {rec['other_falls']} of the other {rec['other_quarters']}."
     return s
 
 def gdp_shown(x, record=None):

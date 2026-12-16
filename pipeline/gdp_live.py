@@ -26,11 +26,15 @@ Q_LO, Q_HI = (1 - RANGE) / 2, 1 - (1 - RANGE) / 2
 
 def now_sydney(): return pd.Timestamp.now(tz="Australia/Sydney").isoformat(timespec="minutes")
 
+SURVEY_GROUPS = {"business", "pmi", "consumer"}
 WEAK = -1.0                      # the survey index at or below this counts as unusually weak (set 8 December 2026)
 
 def weak_surveys(r, g, panel, specs, t, back, h, blob):
     """True or False, or None if it cannot be told. The index itself is never published; only this flag is. Models that do not use the index
     are covered too, because the risk belongs to the quarter, not to the model."""
+    from . import adjustment as AJ
+    ind = AJ.load_cfg()["indicators"]
+    if not any(ind[k]["group"] in SURVEY_GROUPS for k in panel if k in ind): return None      # public fallback: no surveys in it, so say nothing about them
     D = (r.get("adjustment") or {}).get("D")
     if D is None:
         try: D = (R._live_adjustment(g, panel, specs, t, back, trend_errors(blob, h)) or {}).get("D")

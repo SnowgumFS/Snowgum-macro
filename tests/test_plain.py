@@ -199,7 +199,7 @@ def weak(point=0.22, flag=True, **k):
 
 def test_unusually_weak_surveys_give_a_warning_and_drop_the_word_likely():
     t = P.gdp(weak(), {"move": "weakened"}, CAL, TODAY)
-    assert "Surveys are unusually weak, so the risk of a fall is higher than normal. Growth fell in 2 of the 7 past quarters when surveys were this weak, and in 8 of the other 152." in t and "onditions" not in t
+    assert "Surveys and other early data are unusually weak, so the risk of a fall is higher than normal. Growth fell in 2 of the 7 past quarters when they were this weak, and in 8 of the other 152." in t and "onditions" not in t
     assert P.gdp_shown(weak()["horizons"]["now"], {"share": 0.75, "n": 59})["word"] == "range"
     s = P.build(OUT(gdp=weak()), cash(("2029-06-01", 4.0)), R0, TODAY, None, None, CAL, ST, NONE)["plain"]["summary"][0]; assert "growth looks weaker than usual this quarter, with a higher than normal risk of a fall;" in s
 

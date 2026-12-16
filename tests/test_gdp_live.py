@@ -177,10 +177,17 @@ def test_yoy_from_chain_volume_levels_is_exact_for_the_published_part():
 def test_published_range_is_the_central_68_percent():
     assert abs(G.Q_LO - 0.16) < 1e-9 and abs(G.Q_HI - 0.84) < 1e-9 and G.RANGE == 0.68
 
+PANEL_S = {"nab_trading": None, "hours_worked": None}
+
 def test_weak_survey_flag_is_yes_or_no_and_never_the_index(monkeypatch):
-    f = lambda D: G.weak_surveys({"adjustment": {"D": D}}, None, None, None, None, None, "now", {})
+    f = lambda D: G.weak_surveys({"adjustment": {"D": D}}, None, PANEL_S, None, None, None, "now", {})
     assert f(-1.0) is True and f(-0.99) is False and f(-2.5) is True
-    monkeypatch.setattr(G.R, "_live_adjustment", lambda *a: {"D": -3.0}); assert G.weak_surveys({"adjustment": None}, None, None, None, None, None, "prev", {}) is True      # a model without the index is covered too
-    monkeypatch.setattr(G.R, "_live_adjustment", lambda *a: None); assert G.weak_surveys({"adjustment": None}, None, None, None, None, None, "prev", {}) is None
+    monkeypatch.setattr(G.R, "_live_adjustment", lambda *a: {"D": -3.0}); assert G.weak_surveys({"adjustment": None}, None, PANEL_S, None, None, None, "prev", {}) is True      # a model without the index is covered too
+    monkeypatch.setattr(G.R, "_live_adjustment", lambda *a: None); assert G.weak_surveys({"adjustment": None}, None, PANEL_S, None, None, None, "prev", {}) is None
     s = G.sanitize({"status": "ok", "horizons": {"now": {"target": "2030Q1", "weak_surveys": True, "adjustment": {"D": -7.7, "applied": -9.0, "beta": 5.5}}}}); n = s["horizons"]["now"]
     assert n["weak_surveys"] is True and "7.7" not in str(s) and "5.5" not in str(s) and set(n["adjustment"]) == {"direction", "adj"}      # adj was public already; the index and its coefficient never are
+
+def test_public_fallback_never_speaks_about_surveys():
+    f = lambda panel: G.weak_surveys({"adjustment": {"D": -3.0}}, None, panel, None, None, None, "now", {})
+    assert f({"hours_worked": None, "housing_lending": None}) is None and f({}) is None
+    assert all(f({k: None, "hours_worked": None}) is True for k in ("nab_trading", "flash_pmi_composite", "wmi_buy_item"))
