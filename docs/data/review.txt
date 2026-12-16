@@ -1,4 +1,4 @@
-SNOWGUM MACRO REVIEW  (generated 2026-12-16T05:07+00:00 UTC)
+SNOWGUM MACRO REVIEW  (generated 2026-12-16T08:19+00:00 UTC)
 
 LATEST OFFICIAL FIGURES
 
@@ -17,7 +17,7 @@ inputs: cash=4.85, pi=3.8, u=4.86483265, nairu=4.9, rstar=1.0, pit=2.5, okun=2.0
   taylor   : 5.49%   (cash rate 4.85%)
   balanced : 5.52%   (cash rate 4.85%)
   inertial : 4.95%   (cash rate 4.85%)
-  UNVERIFIED assumptions still in use: rstar, okun
+  UNVERIFIED assumptions still in use: okun
 
 SAHM RULE (monthly: 3-month average, its 12-month low, and the gap)
 
@@ -78,3 +78,5 @@ PASS  cash_rate_target: fresh  -  latest 2026-12-15 00:00:00, 1 days old (limit 
 PASS  cash_rate_target: revisions vs previous snapshot  -  max revision 0.00 (tolerance 1.0)
 PASS  Sahm code reproduces FRED SAHMREALTIME  -  include_current=False, max abs difference 0.130 over 60 months (tolerance 0.15; real-time vs revised data explains small gaps)
 PASS  gdp_annual: chain-volume level agrees with published q/q growth  -  ANA_EXP chain-volume GDP to 2026Q3: q/q 0.34% vs published 0.3% (2026Q3); year-ended 1.91%
+PASS  release calendar covers the next jobs, inflation and RBA dates  -  config/release_calendar.yaml, checked 2026-12-16
+PASS  RBA statement matches the latest decision  -  latest decision 2026-12-08 (held); statement on file
