@@ -205,6 +205,14 @@ def run(cfg, ass):
     out["inflation_trend"] = inflation_trend.daily()
     print("Core inflation trend:", out["inflation_trend"].get("status"), out["inflation_trend"].get("reason", ""))
     print("GDP nowcast:", out["gdp"].get("status"), out["gdp"].get("reason", ""))
+    try:                                         # the plain-English wording; a fault here must not stop the numbers publishing
+        from . import plain
+        prev_out = json.loads(OUT.read_text()) if OUT.exists() else None
+        plain.build(out, cash, ass["rstar"], today, prev_out, plain.fetch_business_move())
+        print("Summary:", " ".join(out["plain"]["summary"]))
+    except Exception as e:
+        print("::warning::plain-English wording not generated:", type(e).__name__, e)
+        out["checks"].append(verify._res("plain-English wording generated", False, f"{type(e).__name__}: {str(e)[:200]}", critical=False))
     OUT.parent.mkdir(parents=True, exist_ok=True)
     OUT.write_text(json.dumps(out, separators=(",", ":"), default=float))
     try:
