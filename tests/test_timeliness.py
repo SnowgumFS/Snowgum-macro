@@ -13,6 +13,17 @@ def test_short_set_is_allowed_only_for_code_the_full_suite_has_passed():
     assert tested.same_code("x", lambda *a, **k: R(0)) and not tested.same_code("x", lambda *a, **k: R(1)) and not tested.same_code("x", lambda *a, **k: R(128))      # unknown commit: not tested
     assert {"pipeline", "tests", "config", "web", "requirements.txt", "constraints.txt"} <= set(tested.CODE)
 
+def test_helper_scripts_run_the_way_the_workflows_run_them():
+    """Run as separate programs, from the repository root, with no network: a fault in how they start would not show in an import."""
+    import os, re, subprocess, sys
+    env = {**os.environ, "HTTPS_PROXY": "http://127.0.0.1:9", "https_proxy": "http://127.0.0.1:9", "GITHUB_TOKEN": "x"}
+    cmd = re.search(r"run: python3 (.*?) >> .* \|\| echo \"tested=false\"", open(".github/workflows/daily.yml").read()).group(1).split()
+    r = subprocess.run([sys.executable, *cmd], capture_output=True, text=True, env=env); assert r.returncode == 0 and r.stdout.strip() == "tested=false", r.stderr[-500:]
+    for args in (["--release-today", "labour_force,cpi,gdp"], ["--event", "schedule", "--schedule", when.AFTERNOON]):
+        r = subprocess.run([sys.executable, "pipeline/when.py", "--calendar", "config/release_calendar.yaml", *args], capture_output=True, text=True, env=env); assert r.returncode == 0 and r.stdout.strip() in ("run=true", "run=false"), r.stderr[-500:]
+    for mod in ("pipeline.release_watch", "pipeline.watchdog", "pipeline.gdp_live", "pipeline.gdp_trial", "pipeline.history"):
+        assert subprocess.run([sys.executable, "-m", mod, "--help"], capture_output=True, text=True, env=env).returncode == 0, mod
+
 def test_the_refresh_falls_back_to_the_full_suite():
     s = open(".github/workflows/daily.yml").read(); assert 'then pytest -q -m essential; else pytest -q; fi' in s and "constraints.txt" in s
     t = yaml.safe_load(open(".github/workflows/tests.yml")); assert "pull_request" in t[True] and "pytest -q --durations=10" in [x.get("run") for x in t["jobs"]["full"]["steps"]]

@@ -1,6 +1,7 @@
 """Decides whether a data refresh may use the short test set. It may only if this exact code, with these exact tests, settings and library versions,
 has already passed the FULL suite in the `tests` workflow. Otherwise, or if that cannot be established, the refresh runs the full suite itself.
-    python pipeline/tested.py       prints tested=true or tested=false   (standard library only)"""
+    python -m pipeline.tested       prints tested=true or tested=false   (standard library only; run as a module, because pipeline/http.py would
+                                    otherwise hide Python's own http package)"""
 import json, os, subprocess, sys, urllib.request
 
 REPO = "SnowgumFS/Snowgum-macro"

@@ -31,7 +31,7 @@ jobs:
       - name: Has the full suite passed on this exact code?
         id: code
         env: {GITHUB_TOKEN: "${{ github.token }}"}
-        run: python3 pipeline/tested.py >> "$GITHUB_OUTPUT"
+        run: python3 -m pipeline.tested >> "$GITHUB_OUTPUT" || echo "tested=false" >> "$GITHUB_OUTPUT"      # if this check itself fails, the full suite runs
       - name: Model verification tests (short set if it has, the full suite if not)
         run: |
           if [ "${{ steps.code.outputs.tested }}" = "true" ]; then pytest -q -m essential; else pytest -q; fi
