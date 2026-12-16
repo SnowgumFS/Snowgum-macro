@@ -15,11 +15,11 @@ def load_gdp(cfg_series):
     s, ident = abs_api.select_series(raw, spec["match"], spec.get("exclude", []), "Q")
     return s, ident
 
-def score_windows(bt):
+def score_windows(bt, h=1):
     out = {"all scored quarters": bt}
     out["excluding 2020Q1-2021Q4 (pandemic)"] = bt[(bt.index < COVID[0]) | (bt.index > COVID[1])]
     out["2012Q3 onward (household-spending era)"] = bt[bt.index >= pd.Period("2012Q3", "Q")]
-    return {k: nowcast.score(v) for k, v in out.items()}
+    return {k: nowcast.score(v, h) for k, v in out.items()}
 
 def interval(bt, horizon_point, n=40, lo=0.1, hi=0.9):
     e = (bt["actual"] - bt["model"]).tail(n)
@@ -115,7 +115,7 @@ def backtest_blob(res, g):
             common = a.index.intersection(b.index)
             if len(common) < 8: continue
             e1, e0 = (a.loc[common, "actual"] - a.loc[common, "model"]), (b.loc[common, "actual"] - b.loc[common, "model"])
-            _, p = nowcast.dm_test(e0.values, e1.values)
+            _, p = nowcast.dm_test(e0.values, e1.values, h=nowcast.DM_H[h])
             r1, r0 = float(np.sqrt((e1 ** 2).mean())), float(np.sqrt((e0 ** 2).mean()))
             x, y = a.loc[common, "model"], a.loc[common, "actual"]
             out["scores"][v][h] = dict(n=int(len(common)), rmse=r1, rmse_trend=r0, ratio=r1 / r0 if r0 else None, dm_p=None if p != p else float(p),
@@ -136,9 +136,9 @@ def _adjust_backtest(g, panel, specs, h, start, res):
     tr = res["horizons"]["trend_only"][h][1]
     X = nowcast.quarter_features({k: v for k, v in panel.items() if k in cfg["indicators"]}, specs, h)
     adjbt, G = AJ.backtest(tr, X, h, cfg, COVID)
-    sens = {str(c): AJ.summary(AJ.backtest(tr, X, h, cfg, COVID, cap=c)[0], COVID) for c in cfg.get("cap_sensitivity", [])}
+    sens = {str(c): AJ.summary(AJ.backtest(tr, X, h, cfg, COVID, cap=c)[0], COVID, nowcast.DM_H[h]) for c in cfg.get("cap_sensitivity", [])}
     last = adjbt.dropna(subset=["D"]).tail(1)
-    res.setdefault("adjust", {})[h] = {"summary": AJ.summary(adjbt, COVID), "sensitivity": sens, "series": adjbt,
+    res.setdefault("adjust", {})[h] = {"summary": AJ.summary(adjbt, COVID, nowcast.DM_H[h]), "sensitivity": sens, "series": adjbt,
                                        "indicators": sorted(X.columns), "groups": sorted(G.columns),
                                        "latest": None if last.empty else {"q": str(last.index[0]), "D": float(last["D"].iloc[0]),
                                                                           "beta": None if last["beta"].iloc[0] != last["beta"].iloc[0] else float(last["beta"].iloc[0]),
@@ -214,7 +214,7 @@ def run_models(g, panel, specs, today, start=START, loo=("household_spending", "
         res["horizons"][vname] = {}
         for h in HORIZONS:
             bt = _backtest(g, panel, specs, h, start, opt, targets, res)
-            info = {"scores": score_windows(bt), "n": len(bt),
+            info = {"scores": score_windows(bt, nowcast.DM_H[h]), "n": len(bt),
                     "mean_weights": pd.DataFrame(list(bt["weights"])).fillna(0).mean().sort_values(ascending=False).round(3).to_dict() if len(bt) else {},
                     "recent": [(str(q), round(r.actual, 2), round(r.model, 2), round(r.bench_roll, 2) if r.bench_roll == r.bench_roll else float("nan")) for q, r in bt.tail(8).iterrows()],
                     "without": {}}
@@ -224,7 +224,7 @@ def run_models(g, panel, specs, today, start=START, loo=("household_spending", "
                     drop = {k for k in pm if k == name or specs[k].get("group") == name}
                     if drop and len(pm) > len(drop):
                         p2 = {k: v for k, v in pm.items() if k not in drop}
-                        info["without"][name] = score_windows(nowcast.backtest(g, p2, specs, h, start=start, **opt))
+                        info["without"][name] = score_windows(nowcast.backtest(g, p2, specs, h, start=start, **opt), nowcast.DM_H[h])
             res["horizons"][vname][h] = (info, bt)
         for h in HORIZONS:
             info, bt = res["horizons"][vname][h]
@@ -257,7 +257,7 @@ def _ex(bt):
 def ladder(res):
     """One table per horizon: every variant against the two benchmarks on the SAME quarters, pandemic excluded from the score."""
     L = ["===== BENCHMARK LADDER (pandemic quarters excluded from the score; ratio = this row's RMSE / the reference's RMSE on the same quarters, below 1 is better; "
-         "DM p tests that difference, two-sided, small-sample corrected)"]
+         "DM p tests that difference, two-sided, small-sample corrected, allowing for overlapping errors at the next-quarter horizon)"]
     flags = []
     for h in HORIZONS:
         L.append(f"  {h.upper()}: {LABEL[h]}")
@@ -273,7 +273,7 @@ def ladder(res):
                 idx = bt.index.intersection(bts[r].index)
                 if len(idx) < 8: continue
                 ev, er = (bt["actual"] - bt["model"]).loc[idx], (bts[r]["actual"] - bts[r]["model"]).loc[idx]
-                ratio = float(np.sqrt((ev ** 2).mean()) / np.sqrt((er ** 2).mean())); _, p = nowcast.dm_test(er, ev)
+                ratio = float(np.sqrt((ev ** 2).mean()) / np.sqrt((er ** 2).mean())); _, p = nowcast.dm_test(er, ev, h=nowcast.DM_H[h])
                 t += f"  | vs {r} {ratio:.2f} (p {p:.2f})"
                 if r == "nab_only" and v not in BENCHMARKS and ratio > 1.02: flags.append(f"{h}/{v}: {ratio:.2f} times the NAB-only error")
             L.append(t)

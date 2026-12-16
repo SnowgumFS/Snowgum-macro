@@ -308,14 +308,21 @@ def live_nowcast(g, panel, specs, target, today, back=0, min_train=40, anchor=No
     return None if r is None else {"point": float(r[0]), "weights": r[1], "off": off, "back": back,
                                    "anchor": None if A is None else float(A[target])}
 
+DM_H = {"prev": 1, "now": 1, "next": 2}      # forecast horizon in quarters: how far the target is past the latest GDP published at the as-of date
+
 def dm_test(e1, e2, h=1):
-    """Diebold-Mariano with Harvey-Leybourne-Newbold correction; squared-error loss. Positive stat favours model 2."""
+    """Diebold-Mariano with Harvey-Leybourne-Newbold correction; squared-error loss. Positive stat favours model 2.
+    h = the forecast horizon in periods. Errors of h-step forecasts made every period overlap, so they are correlated up to lag h-1;
+    leaving h at 1 for them understates the variance and overstates significance. The variance uses the h-1 autocovariances with equal
+    weight; if that is not positive (possible in small samples) it falls back to Newey-West (Bartlett) weights, which cannot be negative."""
     d = np.asarray(e1) ** 2 - np.asarray(e2) ** 2; n = len(d)
-    if n < 8:
+    if n < max(8, 2 * h):
         return np.nan, np.nan
     dbar = d.mean()
     gam = [np.mean((d[k:] - dbar) * (d[:n - k] - dbar)) for k in range(h)]
     var = (gam[0] + 2 * sum(gam[1:])) / n
+    if var <= 0 and h > 1:
+        var = (gam[0] + 2 * sum((1 - k / h) * gam[k] * (n - k) / n for k in range(1, h))) / n      # divisor n: needed for non-negativity
     if var <= 0:
         return np.nan, np.nan
     hln = sqrt((n + 1 - 2 * h + h * (h - 1) / n) / n)
@@ -325,14 +332,14 @@ def dm_test(e1, e2, h=1):
 def _div(a, b):
     return float(a / b) if b else float("nan")
 
-def score(bt):
+def score(bt, h=1):
     """Out-of-sample scorecard for one horizon against two benchmarks: the expanding historical mean and,
-    where available, the rolling-mean anchor (the harder test)."""
+    where available, the rolling-mean anchor (the harder test). h = forecast horizon in quarters for the significance tests (DM_H)."""
     if len(bt) < 8:
         return None
     e, eb = bt["actual"] - bt["model"], bt["actual"] - bt["bench"]
     sse, sst = (e ** 2).sum(), ((bt["actual"] - bt["actual"].mean()) ** 2).sum()
-    stat, p = dm_test(eb, e)
+    stat, p = dm_test(eb, e, h=h)
     rm, rb = sqrt((e ** 2).mean()), sqrt((eb ** 2).mean())
     corr = float(np.corrcoef(bt["actual"], bt["model"])[0, 1]) if bt["actual"].std() > 0 and bt["model"].std() > 0 else float("nan")
     out = dict(n=int(len(bt)), rmse=float(rm), rmse_bench=float(rb), rel_rmse=_div(rm, rb), mae=float(e.abs().mean()),
@@ -341,7 +348,7 @@ def score(bt):
     ok = bt["bench_roll"].notna() if "bench_roll" in bt else None
     if ok is not None and ok.sum() >= 8:
         er = (bt["actual"] - bt["bench_roll"])[ok]
-        sr, pr = dm_test(er, e[ok])
+        sr, pr = dm_test(er, e[ok], h=h)
         out.update(rmse_roll=float(sqrt((er ** 2).mean())), rel_rmse_roll=_div(rm if ok.all() else sqrt((e[ok] ** 2).mean()), sqrt((er ** 2).mean())), dm_p_roll=float(pr))
     return out
 
