@@ -215,3 +215,68 @@ def scores(actual, preds, D, start=START):
     e = lambda p: (d["actual"] - d[p])[c].values
     out["p"] = {f"{a} vs {b}": nowcast.dm_test(e(b), e(a))[1] for a in preds for b in preds if a != b}
     return out
+
+# ---------- the declared run ----------
+def saved(path):
+    """Trend, actual and index D by quarter and horizon, as saved by the 8 December job with a 1985Q1 start."""
+    J = json.load(open(path))["series"]; out = {}
+    for h, d in J.items():
+        f = pd.DataFrame(d).T; f.index = pd.PeriodIndex(f.index, freq="Q"); out[h] = f.astype(float).sort_index()
+    return out
+
+def run(D, data, blend=None):
+    C, act, nom, cover = data; N, Na = news(C), news(act)
+    res = {"checks": [], "survey": {}, "stages": {}}; adj = {}
+    for h, age in (("prev", 1), ("now", 1), ("next", 2)):
+        d = D[h]; err = d["actual"] - d["trend"]
+        cur, _ = survey_adj(d["D"], err, age, cap=0.3, shrink=10, transform=False)
+        res["checks"].append((f"{h}: current rule reproduced, max difference", float((cur - d["linear_cap03"]).abs().max())))
+        adj[h] = cur
+        if h == "next": continue
+        P = {"trend": d["trend"], "fixed": d["trend"] + cur}
+        for k in (1.0, 0.8, 1.2): P["rule" if k == 1.0 else f"rule_{k}"] = d["trend"] + survey_adj(d["D"], err, age, knot=k)[0]
+        adj[h] = P["rule"] - d["trend"]; res["survey"][h] = scores(d["actual"], P, d["D"])
+    bt = {}
+    for st, (h, px, of) in STAGES.items():
+        d = D[h]; bt[st] = stage_backtest(d["actual"], d["trend"], adj[h], share_known(nom, cover, st), N, px, of)
+        res["stages"][st] = scores(bt[st]["actual"], {"trend": bt[st]["trend"], "model": bt[st]["model"]}, d["D"])
+    p = D["prev"]; g, tr, ad = p["actual"], p["trend"], adj["prev"]; sk = share_known(nom, cover, "d62")
+    G = N.copy(); G["net_exports"] = N["goods_exports"] + N["goods_imports"]
+    P = {"trend": tr, "fixed": tr + p["linear_cap03"], "rule_only": tr + ad, "d55": bt["d55"]["model"], "d61": bt["d61"]["model"], "full": bt["d62"]["model"],
+         "no_income": stage_backtest(g, tr, ad, sk, N, [c for c in PROXY61 if c not in ("profits", "wages")], OFFICIAL)["model"],
+         "straight": stage_backtest(g, tr, ad, sk, N, (), OFFICIAL, joint=False)["model"],
+         "goods_only": stage_backtest(g, tr, ad, sk, G, (), ("net_exports",), joint=False)["model"],
+         "oracle_exp": stage_backtest(g, tr, ad * 0, None, N, (), OFFICIAL, joint=False, extra=Na[["household", "private_investment", "inventories"]].sum(axis=1, skipna=False))["model"],
+         "oracle_hh": stage_backtest(g, tr, ad, sk, N, [c for c in PROXY61 if c != "consumption"], OFFICIAL, extra=Na["household"])["model"]}
+    if blend is not None: P["blend"] = blend
+    res["day_before"] = scores(g, P, p["D"])
+    s = act["discrepancy"]; res["discrepancy_sd"] = {f"{a} to {b}": float(s[a:b].std()) for a, b in (("2000Q1", "2011Q4"), ("2012Q1", "2019Q4"), ("2022Q1", str(s.dropna().index[-1])))}
+    S, B = res["survey"], res["day_before"]
+    res["verdict"] = {"survey rule": all(S[h][k]["rule"] < min(S[h][k]["trend"], S[h][k]["fixed"]) for h in ("now", "prev") for k in ("all", "strong")),
+                      "day before": all(B[k]["full"] < B[k][m] for k in ("all", "since2012") for m in ("trend", "fixed", "blend") if m in P),
+                      "0.25 point aim": B["all"]["full"] <= 0.25}
+    return res, bt
+
+def text(res):
+    tab = lambda s: "\n".join(f"  {m:<12}" + "".join(f"{s[k][m]:>11.3f}" if s[k][m] is not None else f"{'-':>11}" for k in ("all", "strong", "calm", "since2012", "pandemic"))
+                              for m in s["all"] if m != "n")
+    head = lambda s: f"  {'RMSE, points':<12}" + "".join(f"{k + ' ' + str(s[k]['n']):>11}" for k in ("all", "strong", "calm", "since2012", "pandemic"))
+    L = ["GDP METHOD 2: BACKTEST (pipeline/gdp_method2.py; rules declared in commit 7db7627 before the run). INTERNAL.", "Latest-vintage data. Pandemic quarters are information only.", ""]
+    L += [f"  check: {n} {v:.1e}" for n, v in res["checks"]]
+    for h, s in res["survey"].items():
+        L += ["", f"SURVEY RULE, {h}", head(s), tab(s)] + [f"  p {k}: {v:.2f}" for k, v in s["p"].items() if k in ("rule vs trend", "rule vs fixed")]
+    for st, s in res["stages"].items(): L += ["", f"STAGE {st}", head(s), tab(s), f"  p model vs trend: {s['p']['model vs trend']:.2f}"]
+    s = res["day_before"]; L += ["", "DAY BEFORE, all comparisons", head(s), tab(s)] + [f"  p {k}: {v:.2f}" for k, v in s["p"].items() if k.startswith("full vs")]
+    L += ["", "Standard deviation of the statistical discrepancy's contribution to growth: " + "; ".join(f"{k}: {v:.2f}" for k, v in res["discrepancy_sd"].items())]
+    return "\n".join(L + ["", "PASS MARK"] + [f"  {k}: {'met' if v else 'NOT met'}" for k, v in res["verdict"].items()])
+
+def main(argv=None):
+    ap = argparse.ArgumentParser(); ap.add_argument("--series", required=True); ap.add_argument("--blob"); ap.add_argument("--out", required=True)
+    a = ap.parse_args(argv); blend = None
+    if a.blob: blend = pd.Series({pd.Period(q, "Q"): m for q, _, m in json.load(open(a.blob))["variants"]["combo_anchored_ex"]["prev"]})
+    res, _ = run(saved(a.series), load(), blend); t = text(res); print(t)
+    o = pathlib.Path(a.out); o.mkdir(parents=True, exist_ok=True)
+    (o / "report.txt").write_text(t); (o / "results.json").write_text(json.dumps(res, default=float, indent=1))
+
+if __name__ == "__main__":
+    main()
