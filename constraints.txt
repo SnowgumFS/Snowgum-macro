@@ -1,0 +1,21 @@
+# The exact library versions the full test suite last passed with. Every workflow installs these, so a new release of a library cannot change
+# a result on the day of a data refresh. To update: raise them in a pull request; the full suite runs on it.
+certifi==2026.11.20
+charset-normalizer==3.5.3
+et-xmlfile==2.0.0
+idna==3.22
+iniconfig==2.3.1
+numpy==2.5.5
+openpyxl==3.1.5
+packaging==26.4
+pandas==3.1.2
+pluggy==1.7.0
+pygments==2.21.0
+pypdf==7.4.0
+pytest==9.2.0
+python-dateutil==4.0.0
+pyyaml==6.0.5
+requests==2.34.2
+scipy==1.18.1
+tzdata==2026.6
+urllib3==2.8.1

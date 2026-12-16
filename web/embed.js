@@ -7,7 +7,7 @@
    the GitHub Actions refresh through the day, so data stay current while the design stays fixed. To approve a new design: tag it (or note its commit), then
    change RELEASE (steps in docs/INSTALL_SQUARESPACE.md). To go back: put the earlier tag here. Nothing is stored in Squarespace except these two lines. */
 (function () {
-  var RELEASE = "2f12dbfa4d3533a12109b477ecc2565bd0561465";   // design approved 17 Dec 2026, release 1 (a commit or a release tag)
+  var RELEASE = "ae1f344e5f4fba7fe0130892aaf9e2019f210e77";   // design approved 17 Dec 2026, release 2 (a commit or a release tag)
   var host = document.getElementById("snowgum-macro");
   if (!host) { host = document.createElement("div"); document.currentScript.parentNode.insertBefore(host, document.currentScript); }
   // GitHub's raw file server first (refreshes within about 5 minutes of a change), the jsDelivr CDN as the fallback.
@@ -32,7 +32,18 @@
     });
   }
   load(0);
+  // Counts which cards are opened and whether the page is printed, using the site's own Google Analytics if it is there. Nothing is stored, no
+  // cookie is set and nothing about the visitor is read: only a fixed event name and the card's name are passed on. Without analytics it does nothing.
+  var ITEMS = { card_open: ["gdp", "tay", "mct", "sah"], print: ["page"] };
+  function count(kind, item) {
+    try {
+      if (!Object.prototype.hasOwnProperty.call(ITEMS, kind) || ITEMS[kind].indexOf(item) < 0) return;
+      if (typeof window.gtag === "function") window.gtag("event", "macro_" + kind, { macro_item: item });
+      else if (Array.isArray(window.dataLayer)) window.dataLayer.push({ event: "macro_" + kind, macro_item: item });
+    } catch (err) { /* counting must never disturb the page */ }
+  }
   window.addEventListener("message", function (e) {
+    if (e.source === f.contentWindow && e.data && typeof e.data.snowgumEvent === "string") count(e.data.snowgumEvent, e.data.item);
     if (e.source === f.contentWindow && e.data && typeof e.data.snowgumHeight === "number") f.style.height = (e.data.snowgumHeight + 24) + "px";
   });
 })();

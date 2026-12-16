@@ -27,6 +27,7 @@ def built(tmp_path, monkeypatch):
     monkeypatch.setattr(abs_api, "list_dataflows", lambda: [("UR", "x"), ("GDP", "y"), ("TM", "z")])
     monkeypatch.setattr(abs_api, "fetch_csv", lambda f, key="all", **k: ("mock://" + f, raw[f]))
     monkeypatch.setattr(rba, "fetch_series", lambda *a: (b"x", cash, "FIRMMCRTD | Cash Rate Target"))
+    monkeypatch.setattr(rba, "announced", lambda c: (c, "mock"))
     monkeypatch.setattr(verify, "check_sahm_vs_fred", lambda: (verify._res("fred (mocked)", True, "mock"), False))
     for k, (fl, m) in {"unemployment_rate": ("UR", "UR"), "gdp_qoq": ("GDP", "GDP"), "trimmed_mean_annual": ("TM", "TM")}.items():
         cfg["abs"][k].update(dataflow_id=fl, match=[m], exclude=[], max_age_days=10**6, bounds=[-50, 50], key=None)
@@ -89,6 +90,7 @@ def test_a_failed_critical_check_publishes_nothing(tmp_path, monkeypatch):
     monkeypatch.setattr(abs_api, "list_dataflows", lambda: [("UR", "x")])
     monkeypatch.setattr(abs_api, "fetch_csv", lambda f, key="all", **k: ("mock://" + f, raw["UR"]))
     monkeypatch.setattr(rba, "fetch_series", lambda *a: (b"x", pd.Series([4.85], index=pd.to_datetime(["2020-01-01"])), "x | Cash Rate Target"))
+    monkeypatch.setattr(rba, "announced", lambda c: (c, "mock"))
     monkeypatch.setattr(verify, "check_sahm_vs_fred", lambda: (verify._res("fred (mocked)", True, "mock"), False))
     for k in ("unemployment_rate", "gdp_qoq", "trimmed_mean_annual"):
         cfg["abs"][k].update(dataflow_id="UR", match=["UR"], exclude=[], key=None, bounds=[-50, 50], max_age_days=10**6)

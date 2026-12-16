@@ -1,0 +1,42 @@
+name: release-watch
+# On days with a jobs, inflation, GDP or Reserve Bank release, waits for the figure and starts the ordinary refresh as soon as it is out
+# (pipeline/release_watch.py). Started about two hours early because GitHub begins scheduled runs late. On other days it stops within seconds.
+# The refresh runs in its usual queue, so two can never write at once; the 11:45 am and 2:45 pm schedules stay as the backup.
+on:
+  schedule:
+    - cron: "20 9 * * 1-5"     # for 11:30 am ABS releases
+      timezone: "Australia/Sydney"
+    - cron: "15 12 * * 1-5"    # for 2:30 pm Reserve Bank decisions
+      timezone: "Australia/Sydney"
+  workflow_dispatch:
+    inputs:
+      kinds: {description: "labour_force,cpi,gdp or rba_decisions", default: "labour_force,cpi,gdp"}
+permissions:
+  contents: read
+  actions: write               # to start the refresh
+concurrency: {group: "release-watch-${{ github.event.schedule || inputs.kinds }}", cancel-in-progress: false}
+env:
+  TZ: Australia/Sydney
+  KINDS: ${{ github.event_name == 'workflow_dispatch' && inputs.kinds || (github.event.schedule == '15 12 * * 1-5' && 'rba_decisions' || 'labour_force,cpi,gdp') }}
+jobs:
+  watch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+    steps:
+      - uses: actions/checkout@v4
+      - name: Is anything released today?
+        id: day
+        run: python3 pipeline/when.py --calendar config/release_calendar.yaml --release-today "$KINDS" >> "$GITHUB_OUTPUT"
+      - if: steps.day.outputs.run == 'true'
+        uses: actions/setup-python@v5
+        with: {python-version: "3.12", cache: pip}
+      - if: steps.day.outputs.run == 'true'
+        run: pip install -r requirements.txt -c constraints.txt
+      - name: Wait for the release
+        if: steps.day.outputs.run == 'true'
+        id: watch
+        run: python -m pipeline.release_watch --kinds "$KINDS"
+      - name: Start the refresh
+        if: steps.watch.outputs.found == 'true'
+        env: {GH_TOKEN: "${{ github.token }}"}
+        run: gh workflow run daily.yml --repo "$GITHUB_REPOSITORY" --ref main

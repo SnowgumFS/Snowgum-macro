@@ -4,9 +4,9 @@
 <title>Snowgum Macro Dashboard</title>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@600;700&family=Montserrat:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-:root{--g:#2A653B;--pk:#DCA1A1;--au:#D4AF37;--bl:#A5C4D4;--bg:#EDF1EE;--card:#fff;--tx:#1b2a20;--mu:#5b6a60;--ln:#dde4df;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1a13;--card:#18271e;--tx:#e8efe9;--mu:#a3b3a8;--ln:#2b3d31;color-scheme:dark}}
-:root[data-theme="dark"]{--bg:#0f1a13;--card:#18271e;--tx:#e8efe9;--mu:#a3b3a8;--ln:#2b3d31;color-scheme:dark}
+:root{--g:#2A653B;--pk:#DCA1A1;--au:#D4AF37;--bl:#A5C4D4;--bg:#EDF1EE;--card:#fff;--tx:#1b2a20;--mu:#5b6a60;--ln:#dde4df;--ln2:#2A653B;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1a13;--card:#18271e;--tx:#e8efe9;--mu:#a3b3a8;--ln:#2b3d31;--ln2:#8FC3A0;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0f1a13;--card:#18271e;--tx:#e8efe9;--mu:#a3b3a8;--ln:#2b3d31;--ln2:#8FC3A0;color-scheme:dark}
 html{scroll-padding-top:env(safe-area-inset-top,0px)}
 *{box-sizing:inherit}
 body{margin:0;background:var(--bg);color:var(--tx);font:400 15px/1.55 Montserrat,system-ui,Arial,sans-serif}
@@ -87,9 +87,22 @@ table.t{border-collapse:collapse;width:100%;font-size:13px}
 .empty{border:2px dashed var(--ln);border-radius:14px;padding:18px;color:var(--mu);margin:10px 0}
 .empty .sg{margin-left:8px}
 a{color:inherit}
+.hv{width:100%;height:250px;display:block;touch-action:pan-y}
+.foot{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:14px 0 6px}.foot p{margin:0}
+.po{display:none}
 .bd{display:flex;flex-direction:column;flex:1}.ic{display:flex;flex-direction:column}
 @media (max-width:820px){.cards{grid-template-columns:minmax(0,1fr)}}
 @media (max-width:640px){main{padding:12px}header{padding:12px;gap:10px}header h1{font-size:21px}header p{display:none}.kp{margin-left:0;width:100%;display:grid;grid-template-columns:1fr 1fr;gap:8px}.kp div{min-width:0;padding:5px 10px}.kp b{font-size:18px}.sum{padding:11px 14px;margin-bottom:12px}.cards{gap:12px}.hd{padding:9px 14px}.hd h2{font-size:18px}.big{font-size:28px}.bd{padding:10px 14px 0}.plain{font-size:15px;line-height:1.45}.tn{margin:auto -14px 0}.tn>summary{padding:10px 14px}.tb{padding:4px 14px 16px}}
+@page{size:A4 portrait;margin:11mm}
+@media print{:root,:root[data-theme="dark"],:root:not([data-theme="light"]){--bg:#fff;--card:#fff;--tx:#1b2a20;--mu:#46554b;--ln:#cfd8d2;color-scheme:light;padding:0}
+*{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+body{font-size:13px;line-height:1.45}main{padding:10px 0 0;max-width:none}header{padding:12px 16px;gap:8px 14px;border-radius:8px;flex-wrap:nowrap}header h1{font-size:21px;flex:0 0 auto;max-width:150px;line-height:1.15}header p{display:none}
+.kp{display:flex;flex-wrap:nowrap;gap:6px;width:auto;margin-left:auto}.kp div{min-width:0;flex:1;padding:5px 9px}.kp span{font-size:10px}.kp b{font-size:17px}.kp i{font-size:9px}
+.sum{padding:10px 14px;margin:0 0 10px;border-radius:8px}.sum p{max-width:none;margin:0 0 4px}
+.cards{grid-template-columns:1fr 1fr;gap:10px;grid-auto-flow:row}.ic,.ic.open{grid-column:auto;border-radius:10px;break-inside:avoid}.hd{padding:8px 13px}.hd h2{font-size:16px}.big{font-size:24px}
+.bd{padding:10px 13px 8px}.plain{font-size:13px;line-height:1.45;margin:0 0 7px}.cap,.note{font-size:11px;margin:0 0 5px}.rng{font-size:13px;margin:0 0 6px}.duo div{border:1px solid var(--ln);padding:5px 9px;font-size:11px}.duo b{font-size:15px}.scale{max-width:290px}
+details,.foot button,main>p.note{display:none!important}.foot{margin:8px 0 3px}.foot p{font-size:11px}
+.po{display:block;border-top:1px solid var(--ln);padding-top:5px}.po p{margin:0 0 5px;font-size:10.5px;line-height:1.42;color:var(--mu)}.po b{color:var(--tx)}a{text-decoration:none}}
 </style></head>
 <body>
 <header><h1>Australian macro dashboard</h1>
@@ -113,9 +126,17 @@ a{color:inherit}
 <div class="mini"><b>Next quarter: <span class="qxl">Mar 2027</span></b><div class="mbig" id="m3">–</div><div class="msub" id="m3s">Quarterly growth</div><span id="d3">A forecast from what is known today.</span></div></div>
 <p class="note" id="rrec"></p>
 <p class="note" id="gsub"></p></div></details>
+<details class="tn sub" id="n-hist" hidden><summary>How this estimate has moved</summary><div class="tb">
+<p class="note" id="hnote"></p>
+<svg id="hch" class="hv" role="img" aria-labelledby="hsum"></svg>
+<p class="note" id="hpt" aria-live="polite"></p>
+<p class="vh" id="hsum"></p></div></details>
 <details class="tn sub" id="sbwrap" hidden><summary>Scoreboard: our last estimate before each GDP release</summary><div class="tb">
 <p class="note" id="sbn"></p>
 <div class="sc"><table class="t" id="sbt"></table></div><p class="note" id="sbx"></p></div></details>
+<details class="tn sub" id="n-cmp" hidden><summary>How we compare with other forecasts</summary><div class="tb">
+<p class="note" id="cmn"></p>
+<div class="sc"><table class="t" id="cmt"></table></div></div></details>
 <details class="tn sub" id="cwrap" hidden><summary>What official figures say, by part of spending</summary><div class="tb">
 <p class="note" id="cnote"></p>
 <div class="sc"><table class="t" id="ctab"></table></div></div></details>
@@ -192,11 +213,14 @@ a{color:inherit}
 <p>The pipeline fits the threshold for the standard definition on the downturns above, then leaves out one downturn at a time to check the fit is not one lucky draw. Other smoothing and lookback choices are tested separately as a sensitivity check and never change the headline. As a code check, the pipeline reproduces the US Sahm series from FRED every day.</p>
 </div></details></div></article>
 </div>
-<p class="note" id="fresh" style="margin:14px 0 6px">Loading…</p>
+<div class="foot"><p class="note" id="fresh">Loading…</p><button class="sg" id="prt" type="button">Print or save as PDF</button></div>
 <details class="tn abt"><summary>About this page</summary><div class="tb"><p>Four indicators, each answering one question: how fast is the economy growing, where would a rule-based central bank set interest rates, what is underlying inflation doing, and is the jobs market cracking? Open “Technical notes” on any card for the model behind it.</p>
 <div id="st"><b>Loading.</b> Waiting for the live data feed.</div></div></details>
 
 <p class="note" style="margin:8px 0 0">Snowgum Financial Services. General information only, not personal financial advice. Models are statistical estimates and can be wrong.</p>
+<div class="po"><p id="pdate"></p>
+<p><b>Sources.</b> Australian Bureau of Statistics (national accounts, labour force, consumer price index) and Reserve Bank of Australia (cash rate and statistical tables), with Snowgum estimates. <span id="psrc"></span>Full notes, track record and live figures: www.snowgumfs.com/macro-dashboard</p>
+<p><b>General advice warning.</b> This is general information only. It was prepared without taking into account your objectives, financial situation or needs. Before acting on it, consider whether it is appropriate for you and speak with an adviser. The figures are model estimates and can be wrong. Snowgum Financial Services is a Corporate Authorised Representative (No. 001001581) of Peter Vickers Insurance Brokers Pty Ltd, AFSL 229302.</p></div>
 </main>
 <script>
 /* Round halves away from zero on the number as written (0.35 gives 0.4), as pipeline/plain.py does, so words and figures always agree. */
@@ -389,7 +413,36 @@ function applyScore(S){if(!S||!S.rows||!S.rows.length)return;$("#sbwrap").hidden
  S.rows.forEach(r=>{row([qname(qlab(r.quarter)),f(r.estimate),f(r.trend),f1(r.published),m(r.miss),m(r.trend_miss),r.closer==null?"–":r.closer==="estimate"?"Our estimate":r.closer==="trend"?"Trend":"Equal"])});
  $("#sbx").textContent=S.rows.filter(r=>r.note).map(r=>qname(qlab(r.quarter))+": "+r.note).join(" ");
  $("#sbn").textContent="The official estimate is the last one made on the day before the ABS release, after that day’s 11:30 am figures. It is compared with the first figure the ABS publishes and is never changed afterwards. Misses are in percentage points. "+(S.enough?"Average miss over "+S.settled+" quarters: ours "+m(S.mean_miss)+", trend "+m(S.mean_trend_miss)+".":S.settled?S.settled+" quarter"+(S.settled>1?"s":"")+" counted so far: too few to judge.":"No quarter counted yet: the first will be the next GDP release.")}
-function applyGDP(G){if(!G)return;applyComponents(G.component_view);applyScore(G.scoreboard);
+const dl=s=>{const q=s.split("-");return(+q[2])+" "+MON[+q[1]-1]};
+function applyHistory(H){if(!H||!H.rows||H.rows.length<2)return;$("#n-hist").hidden=false;
+ const R=H.rows.map(r=>({t:Date.parse(r[0]),d:r[0],y:r[1],lo:r[2],hi:r[3]})),el=$("#hch"),W=Math.max(280,el.clientWidth||860),Ht=250,L=44,Rt=62,T=30,B=28,a=R[0],z=R[R.length-1],sg=x=>(x>0?"+":"")+x.toFixed(2)+"%",
+  E=(H.releases||[]).map(e=>({t:Date.parse(e.date),d:e.date,l:e.label})),t0=a.t,t1=Math.max(z.t,...E.map(e=>e.t)),v=R.flatMap(r=>[r.y,r.lo==null?r.y:r.lo,r.hi==null?r.y:r.hi]).concat([0]),lo=Math.floor(Math.min(...v)*5-.2)/5,hi=Math.ceil(Math.max(...v)*5+.2)/5,
+  X=t=>L+(t-t0)/(t1-t0||1)*(W-L-Rt),Y=y=>T+(hi-y)/(hi-lo)*(Ht-T-B),days=Math.round((t1-t0)/864e5),st=Math.max(1,Math.ceil(days/Math.max(2,Math.floor((W-L-Rt)/70))))*864e5;let g="";
+ for(let y=lo;y<=hi+1e-9;y+=.2){const q=Math.abs(y)<1e-9?0:y;g+='<line class="gl" x1="'+L+'" x2="'+(W-Rt)+'" y1="'+Y(q)+'" y2="'+Y(q)+'"'+(q===0?' style="stroke:var(--mu)"':"")+'/><text class="ax" x="'+(L-6)+'" y="'+(Y(q)+4)+'" text-anchor="end">'+q.toFixed(1)+"%</text>"}
+ for(let t=t0;t<=t1;t+=st)g+='<text class="ax" x="'+X(t)+'" y="'+(Ht-8)+'" text-anchor="middle">'+dl(new Date(t).toISOString().slice(0,10))+"</text>";
+ const P=R.filter(r=>r.lo!=null);if(P.length>1)g+='<path fill="var(--g)" opacity=".13" d="M'+P.map(r=>X(r.t)+","+Y(r.hi)).join("L")+"L"+P.slice().reverse().map(r=>X(r.t)+","+Y(r.lo)).join("L")+'Z"/>';
+ E.forEach(e=>{g+='<line x1="'+X(e.t)+'" x2="'+X(e.t)+'" y1="'+(T-8)+'" y2="'+(Ht-B)+'" stroke="var(--mu)" stroke-dasharray="3 4"/><text class="ax" x="'+X(e.t)+'" y="'+(T-13)+'" text-anchor="middle">'+e.l+"</text>"});
+ let d="M"+X(a.t)+","+Y(a.y);R.slice(1).forEach(r=>d+="H"+X(r.t)+"V"+Y(r.y));
+ g+='<path d="'+d+'" fill="none" stroke="var(--ln2)" stroke-width="2.5"/><circle cx="'+X(z.t)+'" cy="'+Y(z.y)+'" r="4.5" fill="var(--ln2)" stroke="var(--card)" stroke-width="2"/><text x="'+(X(z.t)+9)+'" y="'+(Y(z.y)+(E.some(e=>Math.abs(X(e.t)-X(z.t))<70&&e.t>=z.t)?-9:4))+'" font-size="13" font-weight="600" fill="var(--tx)">'+sg(z.y)+'</text><circle id="hcur" r="5" fill="none" stroke="var(--au)" stroke-width="2.5" visibility="hidden"/>';
+ el.setAttribute("viewBox","0 0 "+W+" "+Ht);el.innerHTML=g;
+ const qn=qname(qlab(H.quarter))+" quarter",say=r=>dl(r.d)+": "+sg(r.y)+(r.lo!=null?", range "+r.lo.toFixed(2)+"% to "+r.hi.toFixed(2)+"%":"");
+ $("#hnote").textContent="Our published estimate of "+qn+" growth, day by day. The shaded area is the range around it. Dashed lines mark official releases. They are there for timing only and do not say what moved the estimate."+(H.before?" The line starts on "+dl(a.d)+", when today’s method began. The method before it last showed "+sg(H.before.point)+" on "+dl(H.before.date)+"; that step was a change of method, not news about the economy.":"")+((H.public_days||[]).length?" Public data only on "+H.public_days.map(dl).join(", ")+".":"");
+ $("#hpt").textContent="Latest, "+say(z)+". Point at or tap the chart for other days.";
+ $("#hsum").textContent="Line chart. On "+dl(a.d)+" the estimate was "+sg(a.y)+"; on "+dl(z.d)+" it was "+sg(z.y)+". Highest "+sg(Math.max(...R.map(r=>r.y)))+", lowest "+sg(Math.min(...R.map(r=>r.y)))+". Official releases: "+(E.map(e=>e.l+" "+dl(e.d)).join(", ")||"none yet")+".";
+ const pick=e=>{const b=el.getBoundingClientRect(),x=(e.clientX-b.left)/b.width*W;let m=R[0];R.forEach(r=>{if(Math.abs(X(r.t)-x)<Math.abs(X(m.t)-x))m=r});const c=$("#hcur");c.setAttribute("cx",X(m.t));c.setAttribute("cy",Y(m.y));c.setAttribute("visibility","visible");$("#hpt").textContent=say(m)};
+ el.onpointermove=pick;el.onpointerdown=pick}
+document.querySelector("#n-hist").addEventListener("toggle",()=>applyHistory(((LIVE||{}).gdp||{}).history));addEventListener("resize",()=>{if($("#n-hist").open)applyHistory(((LIVE||{}).gdp||{}).history)});
+function applyCompare(C){if(!C||!C.length)return;$("#n-cmp").hidden=false;const t=$("#cmt");t.innerHTML="";
+ const per=p=>{const q=qlab(p);return q?qname(q)+" quarter":pm(p)},N={gdp:{annual:"GDP growth over the year to the ",quarterly:"GDP growth in the "},unemployment:{level:"Unemployment rate, average for the "},trimmed_mean:{annual:"Trimmed mean inflation over the year to the "}},p1=x=>x==null?null:x.toFixed(1)+"%",
+  row=(c,h)=>{const r=t.insertRow();c.forEach(x=>{const e=document.createElement(h?"th":"td");if(x&&typeof x==="object"){const a=document.createElement("a");a.href=x.link;a.target="_blank";a.rel="noopener";a.textContent=x.text;e.append(a)}else e.textContent=x;r.appendChild(e)})};
+ row(["What is forecast","Snowgum","Other forecast","From","Latest official figure"],true);
+ C.forEach(c=>row([N[c.measure][c.basis]+per(c.period),p1(c.ours)||"We make no forecast",p1(c.value),{text:c.publisher+", "+c.edition,link:c.link},c.latest?p1(c.latest.value)+" ("+per(c.latest.period)+")":"–"]));
+ $("#cmn").textContent="Each line compares forecasts for the same period, measured the same way. The other forecasts were made on the dates of their reports, so they may not reflect later data. The last column is the latest official figure for its own period, for context."}
+function tell(k,i){try{parent!==window&&parent.postMessage({snowgumEvent:k,item:i},"*")}catch(e){}}
+const seen=new Set(),once=(k,i)=>{if(!seen.has(k+i)){seen.add(k+i);tell(k,i)}};
+document.querySelectorAll(".ic>.bd>.tn").forEach(d=>d.addEventListener("toggle",()=>{if(d.open)once("card_open",d.closest(".ic").id.slice(2))}));
+$("#prt").onclick=()=>{tell("print","page");window.print()};
+function applyGDP(G){if(!G)return;applyComponents(G.component_view);applyScore(G.scoreboard);applyHistory(G.history);applyCompare((LIVE||{}).comparisons);
  if(G.status!=="ok"){$("#gc").textContent=G.status==="awaiting_backtest"?"Awaiting first backtest":"Model unavailable today";return}
  const H=G.horizons||{},lp=G.last_print,sg=x=>(x>=0?"+":"")+x.toFixed(2)+"%",yy=x=>x==null?"":" · "+x.toFixed(1)+"% y/y",both=h=>sg(h.point)+" q/q"+yy(h.yoy),rg=h=>h.lo!=null?" · "+(h.range||80)+"% range "+h.lo.toFixed(2)+" to "+h.hi.toFixed(2):"",pub=x=>sg(x).replace(/0%$/,"%"),set=(c,t)=>document.querySelectorAll(c).forEach(e=>e.textContent=t),nm=t=>qname(qlab(t));
  if(H.prev){set(".qprev",nm(H.prev.target)+" quarter");set(".qpl",nm(H.prev.target));$("#h1").textContent=both(H.prev);
@@ -420,6 +473,7 @@ async function load(){if(!CFG.dataUrl&&!window.SNOWGUM_SNAPSHOT&&!window.SNOWGUM
   asof="Data as of "+gen.toLocaleDateString("en-AU",{day:"numeric",month:"short",year:"numeric"});
   $("#st").innerHTML=(snap?"<b>Snapshot.</b> This copy could not reach the live data feed, so it shows the published data saved into it. ":"<b>Live.</b> ")+asof+". "+(d.checks||[]).filter(c=>c.ok).length+" of "+(d.checks||[]).length+" integrity checks passed"+(bad?" ("+bad+" flagged)":"")+". Source series are official ABS and RBA releases"+(d.gdp&&d.gdp.source==="blended"?"; the GDP nowcast also blends in private survey indicators (values held privately, not published)":"")+"."+(age>3?" <b>Warning: this data is "+Math.floor(age)+" days old; the daily refresh may have failed.</b>":"")+(d.gdp&&d.gdp.status==="ok"?" GDP nowcast: live (backtest of "+d.gdp.backtest_date+(d.gdp.backtest_stale?", <b>stale: rerun the backtest</b>":"")+").":" The GDP nowcast is not running yet ("+((d.gdp&&d.gdp.status)||"no data")+"), so no estimates are shown for it.")+(d.inflation_trend&&d.inflation_trend.status==="ok"?" Core inflation trend: live.":" Core inflation trend: not available today.");
   applyLive(d);applyBanner(d);applyPlain(d);
+  $("#pdate").textContent="Printed "+new Date().toLocaleDateString("en-AU",{day:"numeric",month:"long",year:"numeric"})+".";$("#psrc").textContent=d.gdp&&d.gdp.source==="blended"?"The GDP estimate also draws on private business and consumer surveys, whose values are not published here. ":"";
   $("#fresh").innerHTML=asof+" · "+(bad?(d.checks.length-bad)+" of "+d.checks.length+" data checks passed":"all "+d.checks.length+" data checks passed")+(age>3?" · <b>Warning: this page is "+Math.floor(age)+" days old. Treat the wording above as out of date.</b>":"");applyGDP(d.gdp);applyMCT(d.inflation_trend)}
  catch(e){const t="The latest figures could not be loaded. Please refresh the page later.";$("#sum").innerHTML="<p>"+t+"</p>";$("#fresh").textContent="No live data.";document.querySelectorAll(".plain").forEach(x=>x.textContent="Not available right now.");
   $("#st").innerHTML="<b>Preview mode.</b> The live data feed could not be loaded ("+String(e.message||e).slice(0,80)+"), so the Taylor Rule inputs are a dated snapshot (30 Nov 2026) from public reports. Nothing on the GDP and inflation cards is estimated. Charts marked “synthetic demo” use invented numbers purely to show how the controls work."}}

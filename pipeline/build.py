@@ -157,6 +157,7 @@ def run(cfg, ass):
         sys.exit("Integrity checks failed; nothing published.")
 
     u, g, tm, cash = S["unemployment_rate"], S["gdp_qoq"], S["trimmed_mean_annual"], S["cash_rate_target"]
+    cash, cash_note = rba.announced(cash); print("cash rate:", cash_note)          # on decision day the RBA's own table has the outcome before table F1 does
     A = {k: v["value"] for k, v in ass.items()}
     inputs = dict(cash=float(cash.iloc[-1]), pi=float(tm.iloc[-1]), u=float(u.iloc[-1]), **A)
     sh = models.sahm(u, include_current=inc)
@@ -195,7 +196,7 @@ def run(cfg, ass):
                                   prev=str(u.index[-2]), last=str(u.index[-1]),
                                   next=str(u.index[-1] + 1), next2=str(u.index[-1] + 2)),
                     "trigger_levels": trig},
-           "latest": {n: {"period": str(s.index[-1])[:10], "value": round(float(s.iloc[-1]), 3)} for n, s in S.items()},
+           "latest": {n: {"period": str(s.index[-1])[:10], "value": round(float(s.iloc[-1]), 3)} for n, s in {**S, "cash_rate_target": cash}.items()},
            "sources": prov, "checks": checks}
     ga, gchk = headline_gdp(g)
     if gchk: out["checks"].append(gchk)
@@ -209,6 +210,12 @@ def run(cfg, ass):
         print("::warning::pre-release record not updated:", type(e).__name__, e)
         out["checks"].append(verify._res("pre-release GDP record updated", False, f"{type(e).__name__}: {str(e)[:200]}", critical=False))
     out["inflation_trend"] = inflation_trend.daily()
+    try:                                         # the estimate's history and the comparison table: extras, so a fault leaves them out and is flagged
+        from . import history, compare, plain as _p
+        history.update(out["gdp"], yaml.safe_load(open(_p.CALENDAR)), today); out["comparisons"] = compare.build(out, today)
+    except Exception as e:
+        print("::warning::history or comparisons not updated:", type(e).__name__, e)
+        out["checks"].append(verify._res("estimate history and comparisons updated", False, f"{type(e).__name__}: {str(e)[:200]}", critical=False))
     print("Core inflation trend:", out["inflation_trend"].get("status"), out["inflation_trend"].get("reason", ""))
     print("GDP nowcast:", out["gdp"].get("status"), out["gdp"].get("reason", ""))
     try:                                         # the plain-English wording; a fault here must not stop the numbers publishing
