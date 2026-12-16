@@ -11,13 +11,14 @@ nairu:
   verified: true
 rstar:
   value: 1.0
+  low: 0.5
+  high: 1.5
   source: >-
-    Snowgum assumption (real neutral rate). The RBA (Statement on Monetary Policy, Nov 2026, section 1.1) says the cash
-    rate is 'slightly above the range of model-based and market economists' estimates of neutral' but publishes the
-    range only as a chart. With the cash rate at 4.85% and a 2.5% inflation target, that bounds the real neutral rate
-    below about 2.3%. The value 1.0 is not taken from an RBA figure. The heatmap shows the rate across a range of r*.
-    https://www.rba.gov.au/publications/smp/2026/nov/financial-conditions.html
-  verified: false
+    RBA speech, David Jacobs (Head of Domestic Markets), 'Real Interest Rates - Restrictive Amid Cross-Currents', 25 November 2026,
+    first section and footnote 7: estimates put the real neutral rate at around 0.5 to 1.5 per cent, with wide uncertainty bands.
+    1.0 is the midpoint of that range and is our choice; the RBA does not name a single figure. The page leads with the full range.
+    https://www.rba.gov.au/speeches/2026/sp-so-2026-11-25.html
+  verified: true
 pit: {value: 2.5, source: "Midpoint of the RBA 2-3% inflation target", verified: true}
 okun:
   value: 2.0

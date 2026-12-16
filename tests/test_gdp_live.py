@@ -135,7 +135,7 @@ def test_page_lists_every_private_survey_input():
              "wmi_econ_next12": "economic conditions over the next 12 months", "wmi_fin_vs_year": "family finances compared with a year ago",
              "wmi_buy_item": "time to buy a major household item", "wmi_unemp_exp": "unemployment expectations"}
     used = yaml.safe_load(open("config/private_inputs.yaml"))["store_inputs"]
-    t = open("web/dashboard.template.html").read(); t = t[t.index("<h3>Inputs</h3>"):]; t = t[:t.index("</section>")]
+    t = open("web/dashboard.template.html").read(); t = t[t.index("<h3>Inputs</h3>"):]; t = t[:t.index("</article>")]
     assert set(used) == set(label)                                          # a new survey input must be added to the page as well
     assert all(v in t for v in label.values()) and "never feed" not in t
 
