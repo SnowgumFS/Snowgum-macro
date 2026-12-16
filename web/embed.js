@@ -2,16 +2,18 @@
    Usage on the page:
      <div id="snowgum-macro"></div>
      <script src="https://cdn.jsdelivr.net/gh/SnowgumFS/Snowgum-macro@main/web/embed.js"></script>
-   It loads the dashboard page from the same repository into an isolated iframe (so the site's styles and the dashboard's
-   styles cannot clash) and sizes the iframe to its content. The dashboard itself fetches docs/data/dashboard.json, which the
-   daily GitHub Action refreshes. Nothing is stored in Squarespace except these two lines. */
+   It loads the APPROVED page design (the release tag named in RELEASE below) from the same repository into an isolated iframe (so the site's styles and the dashboard's
+   styles cannot clash) and sizes the iframe to its content. The dashboard itself fetches docs/data/dashboard.json from main, which
+   the GitHub Actions refresh through the day, so data stay current while the design stays fixed. To approve a new design: tag it, then
+   change RELEASE (steps in docs/INSTALL_SQUARESPACE.md). To go back: put the earlier tag here. Nothing is stored in Squarespace except these two lines. */
 (function () {
+  var RELEASE = "v1.0.0";
   var host = document.getElementById("snowgum-macro");
   if (!host) { host = document.createElement("div"); document.currentScript.parentNode.insertBefore(host, document.currentScript); }
   // GitHub's raw file server first (refreshes within about 5 minutes of a change), the jsDelivr CDN as the fallback.
   var sources = host.getAttribute("data-src") ? [host.getAttribute("data-src")] :
-    ["https://raw.githubusercontent.com/SnowgumFS/Snowgum-macro/main/docs/dashboard.html",
-     "https://cdn.jsdelivr.net/gh/SnowgumFS/Snowgum-macro@main/docs/dashboard.html"];
+    ["https://raw.githubusercontent.com/SnowgumFS/Snowgum-macro/" + RELEASE + "/docs/dashboard.html",
+     "https://cdn.jsdelivr.net/gh/SnowgumFS/Snowgum-macro@" + RELEASE + "/docs/dashboard.html"];
   var f = document.createElement("iframe");
   f.title = "Snowgum macro dashboard";
   f.style.cssText = "width:100%;border:0;display:block;min-height:900px";

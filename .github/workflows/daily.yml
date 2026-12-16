@@ -2,6 +2,10 @@ name: daily-macro-refresh
 on:
   schedule:
     - cron: "30 21 * * *"   # 21:30 UTC = 07:30 AEST / 08:30 AEDT
+    - cron: "45 11 * * 1-5" # 11:45 am Sydney on weekdays, after the 11:30 am ABS releases
+      timezone: "Australia/Sydney"      # GitHub handles daylight saving
+    - cron: "45 14 * * 1-5" # 2:45 pm Sydney on weekdays, after the RBA's 2:30 pm decisions
+      timezone: "Australia/Sydney"
   workflow_dispatch:
   push:                        # GitHub often starts scheduled runs late; refresh as soon as the private blended estimate lands
     branches: [main]

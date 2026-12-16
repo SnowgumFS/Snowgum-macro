@@ -202,6 +202,12 @@ def run(cfg, ass):
     out["banner"] = {"cpi_headline_annual": headline_cpi(), "gdp_annual": ga}
     from . import gdp_live, inflation_trend
     out["gdp"] = gdp_live.daily(g, today)
+    try:                                         # the pre-release record and scoreboard; a fault is flagged but never stops the numbers
+        from . import official
+        official.update(out["gdp"], g, today)
+    except Exception as e:
+        print("::warning::pre-release record not updated:", type(e).__name__, e)
+        out["checks"].append(verify._res("pre-release GDP record updated", False, f"{type(e).__name__}: {str(e)[:200]}", critical=False))
     out["inflation_trend"] = inflation_trend.daily()
     print("Core inflation trend:", out["inflation_trend"].get("status"), out["inflation_trend"].get("reason", ""))
     print("GDP nowcast:", out["gdp"].get("status"), out["gdp"].get("reason", ""))
@@ -213,6 +219,9 @@ def run(cfg, ass):
     except Exception as e:
         print("::warning::plain-English wording not generated:", type(e).__name__, e)
         out["checks"].append(verify._res("plain-English wording generated", False, f"{type(e).__name__}: {str(e)[:200]}", critical=False))
+    from . import contract
+    gone = contract.missing(out)
+    out["checks"].append(verify._res("every field the approved page design needs is present", not gone, "missing: " + ", ".join(gone) if gone else f"{len(contract.NEEDS)} fields", critical=False))
     OUT.parent.mkdir(parents=True, exist_ok=True)
     OUT.write_text(json.dumps(out, separators=(",", ":"), default=float))
     try:

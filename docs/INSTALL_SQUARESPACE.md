@@ -1,86 +1,76 @@
-# Installing the Snowgum macro dashboard on snowgumfs.com (internal, password-protected page)
+# The macro dashboard on snowgumfs.com
 
-## What gets installed
-One Squarespace page containing a Code Block with two lines. Everything else (data, models, the page itself) lives in the
-GitHub repository and refreshes itself:
+The dashboard is live on a public page, https://www.snowgumfs.com/macro-dashboard. The page holds one Code Block with two lines. Everything else
+lives in GitHub and updates itself.
 
-| What | Where | When it updates |
-|---|---|---|
-| Data and model results (`docs/data/dashboard.json`) | GitHub, written by the `daily-macro-refresh` Action | Every morning, 08:30 AEDT (07:30 AEST) |
-| Model selection, ranges, component pass-through (`docs/data/nowcast_backtest.json`) | GitHub, `nowcast-backtest` Action | Weekly, Monday morning Sydney time |
-| The dashboard page (`docs/dashboard.html`) | GitHub, rebuilt by every daily run | Daily; served through the jsDelivr CDN |
-| The Squarespace page | Squarespace | Never needs editing |
+```html
+<div id="snowgum-macro"></div>
+<script src="https://cdn.jsdelivr.net/gh/SnowgumFS/Snowgum-macro@main/web/embed.js"></script>
+```
 
-## Before you start
-1. **Plan check.** Squarespace runs JavaScript in Code Blocks only on plans that allow custom code. If the preview shows the code
-   as text, or nothing at all, check the plan in Settings → Billing.
-2. **Run the daily refresh once** (`daily-macro-refresh` in GitHub Actions) so `docs/dashboard.html` exists. It does after
-   2 Dec 2026.
+If the block ever has to be rebuilt: edit the page, add a Code Block, choose HTML, paste those two lines, turn **Display Source** off and save.
+Squarespace runs scripts in Code Blocks only on plans that allow custom code.
 
-## Blending in the private survey indicators (one-off, about 5 minutes)
-The GDP nowcast is richer with the private survey indicators (NAB sub-indexes, Westpac-Melbourne Institute sub-indexes, S&P Global flash
-PMIs). Those values stay in the private repository. A daily job there (`gdp-blended`, 07:43 Sydney time) computes the estimate with them
-and publishes ONLY the blended estimates (no survey values, no input names; enforced by an allow-list in `pipeline/gdp_live.py`) to this
-repository as `docs/data/gdp_blended.json`. The 08:30 public refresh uses that file when it is less than two days old and otherwise falls
-back to public inputs; the GDP tile says which.
+## What updates, and when (Sydney time)
+| What | When |
+|---|---|
+| Data, estimates and wording | 8:30 am daily (7:30 am in winter), weekdays about 11:45 am and 2:45 pm, and whenever new survey data change the GDP estimate. GitHub usually starts these 40 minutes to 2 hours late |
+| Model tests and ranges | Monday morning |
+| Page design | Only when you approve a new release (next section) |
+| The Squarespace page | Never needs editing |
 
-It needs one token, which only you should create:
-1. GitHub → your profile picture → **Settings** → **Developer settings** → **Personal access tokens** → **Fine-grained tokens** → **Generate new token**.
-2. Resource owner **SnowgumFS**; Repository access **Only select repositories** → **SnowgumFS/Snowgum-macro** (the public one only);
-   Permissions → Repository → **Contents: Read and write**. Set an expiry you are comfortable with (and a reminder to renew it).
-3. Copy the token, then in the **private** repository **SnowgumFS/snowgum-macro-private** → **Settings** → **Secrets and variables** →
-   **Actions** → **New repository secret**: name `PUBLIC_REPO_TOKEN`, value the token.
-4. Run `gdp-blended` once from the private repository's Actions tab, then `daily-macro-refresh` in this one.
-If the token expires, `gdp-blended` fails with a clear message and the dashboard simply shows the public-input estimate until it is renewed.
+## Approving a new page design
+The site shows the design saved under a release tag, such as `v1.0.0`. The tag is named once, in `web/embed.js` (`RELEASE = "v1.0.0"`). Changes merged
+to `main` do not alter the live design until that line changes.
 
-## Steps
-1. In Squarespace, go to **Pages** and add a page in the **Not linked** section, so it does not appear in the site navigation.
-   Suggested title "Macro (internal)", URL slug `/macro-internal`. A blank page layout is best.
-2. Open the page's **settings** (the gear icon next to the page) and set a **page password**. Only people with the password can open it.
-3. Edit the page, add a **Code Block**, choose HTML, and paste exactly:
-
+1. **Look at the new design.** Every refresh builds it as `docs/dashboard.html` on `main`. To see it on your own site, use a hidden Squarespace page
+   with this Code Block:
    ```html
-   <div id="snowgum-macro"></div>
+   <div id="snowgum-macro" data-src="https://raw.githubusercontent.com/SnowgumFS/Snowgum-macro/main/docs/dashboard.html"></div>
    <script src="https://cdn.jsdelivr.net/gh/SnowgumFS/Snowgum-macro@main/web/embed.js"></script>
    ```
+2. **Tag it.** In GitHub: **Releases** → **Draft a new release** → **Choose a tag** → type the next number (for example `v1.1.0`) → **Create new
+   tag** → target `main` → **Publish release**. Never move or reuse an old tag.
+3. **Switch to it.** Change the `RELEASE` line in `web/embed.js` on `main`. The site follows within a few minutes.
+4. **To go back**, put the earlier tag in that line.
 
-   Turn **Display Source** off. Save the page.
-4. Open the page in a private browser window, enter the password, and run the checks below.
+No Squarespace change is needed. One small file, `web/embed.js`, is still read from `main`, because that is what lets you approve a design without
+editing Squarespace. For a complete freeze, replace `@main` with the tag in the Squarespace Code Block too; you would then have to edit
+Squarespace for every new design.
 
-The loader puts the dashboard in an isolated frame, so Squarespace's fonts and styles cannot interfere with it. The frame sizes itself to the content.
+A design that is frozen still reads live data, so fields it uses must not be removed. `pipeline/contract.py` lists them and every refresh checks them.
 
-## Checks after installing
-- The grey status bar under the four tiles starts with **"Live. Data as of …"** and shows today's date (or the latest business day), with all integrity checks passed.
-- The four tiles show values: GDP nowcast, Taylor Rule rate, Core inflation trend, Australian Sahm rule.
-- Clicking a tile opens its panel. In the GDP panel, the chart and the component table appear.
-- If the status bar says **"Preview mode"**, the data file could not be loaded. Check that the latest `daily-macro-refresh` run succeeded.
+## The token that publishes the blended GDP estimate
+`gdp-blended` in the private repository uses the private survey values and publishes only the resulting estimates here. It needs one token:
 
-## Updates and caching
-- **Data** refreshes daily with no action. The page reads the data file from GitHub at view time, with about a 5-minute cache.
-- **Page design changes** reach the site within about 5 minutes: the loader reads the page from GitHub's raw file server first and
-  uses jsDelivr only as a fallback. The jsDelivr copy is cleared automatically (`purge-cdn` workflow on every change, and after each
-  daily refresh). The loader script itself (`web/embed.js`) is served by jsDelivr; if it ever seems stale, run `purge-cdn` from the
-  Actions tab, or open `https://purge.jsdelivr.net/gh/SnowgumFS/Snowgum-macro@main/web/embed.js` in a browser.
-- To freeze the page at an approved version, replace `@main` in both the Code Block and `web/embed.js` with a release tag (for example `@v1.0`).
+1. GitHub → your profile picture → **Settings** → **Developer settings** → **Personal access tokens** → **Fine-grained tokens** → **Generate new token**.
+2. Resource owner **SnowgumFS**. **Only select repositories** → **Snowgum-macro** (the public one only). Permissions → Repository →
+   **Contents: Read and write**. Set an expiry date.
+3. In **snowgum-macro-private** → **Settings** → **Secrets and variables** → **Actions**, save it as `PUBLIC_REPO_TOKEN`.
+4. Run `gdp-blended` once from the private repository's Actions tab. The public refresh follows by itself.
 
-## Privacy and confidentiality
-- The **page password** controls who can open the page on snowgumfs.com.
-- The **repository is public**, so the data file and the page are also readable directly on GitHub by anyone who finds them. They contain only
-  results built from public ABS and RBA data (including NAB and Westpac-MI headlines as published by the RBA). **No private survey values** (NAB
-  confidence and forward orders, Flash PMI) are in the public repository; those live only in the private repository and its internal report.
-- If the results themselves must be private, the next step is to make the repository private and serve the data through an access-controlled
-  endpoint (for example a Cloudflare Worker that checks a token). That is a separate piece of work.
+The watchdog reminds you 30, 14, 7, 3 and 1 days before it expires. If it lapses, the page falls back to public data after two days and says so.
+
+## Alerts
+The `watchdog` job in the private repository checks both repositories twice a day. It keeps one GitHub issue, "Dashboard alert: action needed",
+assigned to you. GitHub emails you when it opens and when something new is added, as long as email is on under GitHub → **Settings** →
+**Notifications**. It closes itself when everything is clear.
+
+## What is public
+The page and this repository can be read by anyone. They hold results built from official data, and GDP estimates that also use private surveys.
+Survey values themselves are never published here.
 
 ## Compliance
-Before showing the page to anyone outside Snowgum, have it reviewed against your AFSL obligations (AFSL 229302): the page presents general
-economic information and model estimates, not advice. The model accuracy statements on the page (error against trend, significance tests) are
-generated from the backtests and update automatically. Review them as part of that sign-off.
+The page gives general economic information and model estimates, not advice. Snowgum Financial Services is a Corporate Authorised Representative
+(No. 001001581) of Peter Vickers Insurance Brokers Pty Ltd, AFSL 229302. The licensee has approved the dashboard. That approval does not cover
+the survey publishers' rights in their data. Have material changes to the wording or the models reviewed again.
 
 ## If something breaks
-| Symptom | Likely cause | Fix |
+| What you see | Likely cause | What to do |
 |---|---|---|
-| Code shows as text | Plan does not allow custom code, or Display Source is on | Check the plan, and turn Display Source off |
-| "The macro dashboard could not be loaded" | jsDelivr or GitHub unreachable, or `docs/dashboard.html` missing | Run `daily-macro-refresh`; retry later |
-| "Preview mode" in the status bar | Data file missing or the daily run failed | Open the latest `daily-macro-refresh` run in GitHub Actions |
-| GDP tile says "Awaiting first backtest" | `nowcast_backtest.json` missing | Run `nowcast-backtest`, then `daily-macro-refresh` |
-| Status bar says the backtest is stale | Weekly backtest failed for more than 45 days | Run `nowcast-backtest` and check its log |
+| Code shows as text | Display Source is on, or the plan does not allow custom code | Turn Display Source off; check the plan |
+| "The macro dashboard could not be loaded" | GitHub and jsDelivr both unreachable, or the tag in `web/embed.js` does not exist | Check the tag under Releases; try again later |
+| "Preview mode" in the status bar | The data file could not be read | Open the latest `daily-macro-refresh` run |
+| The GDP note says "Public data only today" | `gdp-blended` has not published for more than two days | Open its latest run in the private repository; check the token |
+| The status bar says the backtest is stale | The Monday test has failed for more than 45 days | Run `nowcast-backtest` and read its log |
+| Old design still showing after a switch | The CDN copy of `web/embed.js` | Run `purge-cdn` from the Actions tab |

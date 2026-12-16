@@ -1,41 +1,65 @@
-# Snowgum macro pipeline (Phase 1)
+# Snowgum macro dashboard
 
-Daily job that pulls official ABS and RBA data, verifies it, runs the models and writes
-`docs/data/dashboard.json`, which the dashboard page reads.
+The code, public data and page behind the Snowgum macro dashboard at https://www.snowgumfs.com/macro-dashboard (a public page). Scheduled
+jobs pull official ABS and RBA data, check it, run the models and write `docs/data/dashboard.json`, which the page reads.
 
-## What it does
-1. Fetches ABS (Data API, free, no key) and RBA (statistical-table CSV) series, selected by label terms in `config/series.yaml`.
-2. Archives a dated copy of each raw file whenever it changes (`archive/`). This builds a genuine real-time vintage record.
-3. Runs integrity checks (`pipeline/verify.py`): series identity pinned, no gaps or duplicates, value ranges, freshness,
-   revision size against the previous snapshot, and the Sahm code reproduced against the Fed's published US series (FRED).
-4. Runs the Taylor Rule inputs, the Australian Sahm rule, trigger levels and the threshold calibration (`pipeline/models.py`).
-5. Writes the JSON only if every critical check passes. Otherwise the job fails and the last good file stays live.
+**Anything merged to `main` runs in the next refresh.** Data and wording reach the live page within minutes. The page DESIGN does not: the site
+shows the design at the release tag named in `web/embed.js` (see `docs/INSTALL_SQUARESPACE.md`).
+
+## What the page shows
+| Card | Model | Code |
+|---|---|---|
+| GDP nowcast | Previous (until the ABS publishes it), current and next quarter. The model for each is the one with the lowest past error, shown beside a simple trend | `gdp_live.py`, `nowcast.py`, `nowcast_run.py`, `adjustment.py` |
+| GDP by part of spending | A bridge for each part of spending, inside the GDP technical notes | `component_model.py`, `components.py` |
+| Taylor Rule rate | Rule of thumb over the RBA's range for the neutral rate, with a full grid of assumptions | `models.py`, `plain.py` |
+| Core inflation trend | Trend in the quarterly trimmed mean, with 3- and 6-month momentum | `inflation_trend.py` |
+| Australian Sahm rule | Standard reading, and a threshold calibrated on Australian history | `models.py` |
+
+The plain-English sentences are written by rule from the same numbers (`plain.py`). `inflation_mct.py` (sector-by-sector trend) is built but not shown.
+
+## When it runs (Sydney time)
+| Job | Repository | When |
+|---|---|---|
+| `gdp-blended` | private | 7:43 am (6:43 am in winter); weekdays 11:45 am; after a survey collection that brought in something new; and 2:45 pm on the day before a GDP release |
+| `daily-macro-refresh` | public | 8:30 am (7:30 am in winter); weekdays 11:45 am and 2:45 pm; and whenever `gdp-blended` publishes |
+| `collect-surveys` | private | 1:40 pm (12:40 pm in winter) |
+| `nowcast-backtest`, `nowcast-private` | public, private | Monday morning |
+| `watchdog` | private | 10:30 am daily and 5:15 pm on weekdays |
+
+**GitHub starts scheduled jobs late.** Over 30 Nov to 16 Dec 2026 the delay was 38 to 130 minutes, typically a little over an hour. An
+11:45 am refresh will therefore usually land between 12:30 and 2 pm.
+
+## Safeguards
+1. Every series must match its pinned identity (`config/pinned.json`) and pass checks for gaps, duplicates, ranges, freshness and revisions
+   (`verify.py`). The Sahm code is checked against the Fed's published US series. If a critical check fails, nothing is published and the last good file stays.
+2. The test suite runs before every refresh.
+3. A dated copy of each raw file is kept whenever it changes (`archive/`).
+4. `watchdog.py` raises an alert for failed or missing runs, stale data, a release we missed, wrong calendar dates and an expiring token.
+5. Survey values stay in the private repository. Only an allow-list of results can be published (`gdp_live.sanitize`). Never put a survey
+   value, or anything it could be worked out from, in this repository, including tests, commit messages and logs.
+
+## Track record
+- `archive/gdp_official/`: the official estimate before each GDP release, one file per quarter. It is the last one made on the day before the
+  release, after that day's 11:30 am figures, and is settled against the first ABS figure and never changed (`official.py`).
+- September quarter 2026 is listed for the record (estimate 0.35, ABS 0.3). It came from an earlier method and was picked after the release from
+  nine test estimates, so it is not counted in the averages.
+- `docs/data/nowcast_backtest.json`: weekly out-of-sample test of every model against trend.
+
+## Second GDP method (trial, not shown on the page)
+`gdp_method2.py`, `gdp_trial.py`, `gdp_realtime.py` and `official_contrib.py` test a larger survey weight and building GDP from its parts. The trial
+runs each day and records privately. It will be judged at the GDP release of 3 March 2027 and does not replace the headline without approval.
+
+## Files kept by hand
+| File | When to update |
+|---|---|
+| `config/rba_statements.yaml` | After each RBA decision (next: 9 February 2027) |
+| `config/release_calendar.yaml` | When the watchdog says the ABS has listed a new date or moved one |
+| `config/assumptions.yaml` | When a better source is found. Each entry has a source and a verified flag; the Okun coefficient is not yet verified for Australia |
+| Flash PMI row in the private `inbox/` | Monthly |
 
 ## Commands
     pip install -r requirements.txt
-    pytest -q                              # model verification tests (no network needed)
-    python -m pipeline.build --discover    # FIRST RUN: lists candidate ABS flows and series so label terms can be tightened
-    python -m pipeline.build               # full daily build
-
-## First run
-Series are matched by label terms, not by guessed codes, so the first live run may stop with a message such as
-"matched 3 series (need exactly 1)". The message lists the candidates. Tighten `match` / `exclude` in `config/series.yaml`
-(or set `dataflow_id`) and rerun. After a successful run, resolved identities are pinned in `config/pinned.json`.
-
-## Assumptions
-`config/assumptions.yaml` holds judgements (NAIRU, r*, Okun coefficient, inflation target) with a source and a verified flag.
-Entries marked `verified: false` must be replaced with a cited primary source.
-
-## GDP nowcast
-- Weekly (`nowcast-backtest`, Sunday night UTC): full out-of-sample backtest of every model and benchmark; writes
-  `docs/data/nowcast_backtest.json` (per-quarter results and scores against the trend benchmark) and the report.
-- Daily (`daily-macro-refresh`, inside `pipeline.build`): `pipeline/gdp_live.py` picks the headline model per horizon by a fixed rule
-  (lowest out-of-sample RMSE, pandemic quarters excluded), runs it on data published by today for the calendar's previous (until the
-  ABS publishes it), current and next quarters, shows the trend benchmark beside it, and records the day's estimates in
-  `archive/gdp_daily/` so the last estimate before each GDP release can be scored. A failure here never blocks the other indicators.
-- Public inputs only. Survey values (NAB, Westpac-MI, Flash PMI) live in the private repository; its `nowcast-private` workflow
-  produces an internal report.
-- Diagnostics: `regime-test` (do indicators help at turning points), `check-components` (expenditure components add to GDP).
-
-## Not yet included
-Component (expenditure-side) GDP model, and the core inflation trend model.
+    pytest -q                              # tests (no network needed)
+    python -m pipeline.build               # full refresh
+    python -m pipeline.build --discover    # lists candidate series when an ABS label changes
+    python -m pipeline.watchdog --dry-run  # prints alerts without raising them (the run checks need GITHUB_TOKEN and PUBLIC_REPO_TOKEN)

@@ -14,7 +14,7 @@ Each day this module:
 Public inputs only: survey values stay in the private repository and never reach this file."""
 import json, pathlib
 import numpy as np, pandas as pd
-from . import nowcast, nowcast_run as R
+from . import nowcast, nowcast_run as R, official
 
 BACKTEST = pathlib.Path("docs/data/nowcast_backtest.json")
 VINTAGES = (pathlib.Path("archive/nowcast_vintages"), pathlib.Path("archive/gdp_daily"))   # weekly backtest-run vintages and the daily record
@@ -23,6 +23,8 @@ SIG = 0.10
 MAX_BACKTEST_AGE = 45            # days; an older backtest still drives the choice but is flagged
 RANGE = 0.68                     # coverage of the published range: 16th to 84th percentile of errors (about +/- 1 sd)
 Q_LO, Q_HI = (1 - RANGE) / 2, 1 - (1 - RANGE) / 2
+
+def now_sydney(): return pd.Timestamp.now(tz="Australia/Sydney").isoformat(timespec="minutes")
 
 def xq(p): return p.year + (p.quarter - 1) / 4
 
@@ -61,6 +63,13 @@ def last_preprint(g, model, vint=VINTAGES, release_lag=nowcast.GDP_LAG):
     if best is None: return None
     return {"quarter": str(q), "published": round(float(g[q]), 2), "estimate": round(best[1], 2), "error": round(best[1] - float(g[q]), 2),
             "vintage": best[0], "model": best[2]}
+
+def official_print(g, root=None):
+    """The latest published quarter beside its official pre-release estimate (pipeline/official.py), when one is on file."""
+    f = pathlib.Path(root or official.DIR) / f"{g.index[-1]}.json"
+    if not f.exists(): return None
+    r = json.loads(f.read_text()); p = float(g.iloc[-1])
+    return {"quarter": r["quarter"], "published": round(p, 2), "estimate": r["estimate"], "error": round(r["estimate"] - p, 2), "vintage": r["run_at"][:10], "model": r["model"]}
 
 def info_scale(blob, off, h):
     """How much wider (or narrower) the error is at today's distance from the quarter end than at the horizon's backtest date,
@@ -129,7 +138,8 @@ def build(g, panel, specs, today, blob=None, vint=VINTAGES, targets=None, level=
                               "as_of_days": r["off"], "weights": {k: round(float(w), 3) for k, w in sorted(r["weights"].items(), key=lambda kv: -kv[1])[:8]},
                               "score": sc, "beats_trend": bool(beats)}
     # the day's record, in the vintage-file shape, so the estimate made before each GDP release can be scored later
-    out["vintage"] = {"today": out["as_of"], "live": {}}
+    out["run_at"] = now_sydney()
+    out["vintage"] = {"today": out["as_of"], "run_at": out["run_at"], "live": {}}
     for h, x in rec.items():
         out["vintage"]["live"].setdefault(x["model"], {})[h] = {"target": x["target"], "point": x["point"]}
     L = {h: {"target": x["target"], "point": x["point"]} for h, x in out["horizons"].items()}
@@ -139,7 +149,7 @@ def build(g, panel, specs, today, blob=None, vint=VINTAGES, targets=None, level=
         if x.get("yoy_basis"): out["horizons"][h]["yoy_basis"] = x["yoy_basis"]
     if "prev" not in tq:
         hp = headline(blob, "prev")
-        out["last_print"] = last_preprint(g, hp[0], vint) if hp else None
+        out["last_print"] = official_print(g) or (last_preprint(g, hp[0], vint) if hp else None)
         if out["last_print"] and level is not None:
             q = pd.Period(out["last_print"]["quarter"], "Q")
             if q in level.index and (q - 4) in level.index:
@@ -166,7 +176,7 @@ BLENDED_BASIS = ("Public ABS and RBA data blended with private survey indicators
                  "Survey values are held privately; only the blended estimates are published here.")
 
 # Allow-list for what may leave the private repository: blended estimates and model metadata only, never an input value.
-SAFE_TOP = {"status", "as_of", "backtest_date", "backtest_age_days", "backtest_stale", "rule", "horizons", "last_print", "component_view", "backtest"}
+SAFE_TOP = {"status", "as_of", "run_at", "backtest_date", "backtest_age_days", "backtest_stale", "rule", "horizons", "last_print", "component_view", "backtest"}
 SAFE_H = {"target", "model", "point", "lo", "hi", "range", "sd", "trend", "as_of_days", "score", "beats_trend", "yoy", "yoy_basis", "components", "component_sources", "adjustment"}
 ADJ_DP = 1                   # the survey adjustment is published to this many decimals (0.1 points of quarterly growth)
 ROUND_ESTIMATE = False       # True: the blended estimate itself is built from the ROUNDED adjustment, so trend + adjustment = estimate on the page
@@ -246,6 +256,15 @@ def blended_main(argv=None):
     pathlib.Path(a.out).write_text(json.dumps(clean, default=float, separators=(",", ":")))
     print("blended estimate written:", {h: x.get("point") for h, x in clean["horizons"].items()})
 
+def drop_published(b, g):
+    """Between an 11:30 am GDP release and the next blended run, the blended file still carries an estimate for a quarter the ABS has now
+    published. It is dropped here, so the page never shows a forecast of a figure that is already out."""
+    x = (b.get("horizons") or {}).get("prev")
+    if x and pd.Period(x["target"], "Q") == g.index[-1]:
+        b["horizons"].pop("prev"); p = float(g.iloc[-1])
+        b["last_print"] = official_print(g) or {"quarter": x["target"], "published": round(p, 2), "estimate": x["point"], "error": round(x["point"] - p, 2), "vintage": b["as_of"], "model": x["model"]}
+    return b
+
 def daily(g, today):
     """Entry point for the daily build. Never raises: a failure here must not stop the Taylor and Sahm indicators publishing.
     Prefers the blended (private-survey) estimate when the private workflow has delivered a fresh one; otherwise public inputs only."""
@@ -253,8 +272,9 @@ def daily(g, today):
     from . import inputs
     b = blended(today)
     if b is not None:
+        b = drop_published(b, g)
         d = VINTAGES[1]; d.mkdir(parents=True, exist_ok=True)
-        rec = {"today": b["as_of"], "source": "blended", "live": {}}
+        rec = {"today": b["as_of"], "run_at": b.get("run_at"), "source": "blended", "live": {}}
         for h, x in b["horizons"].items():
             rec["live"].setdefault(x["model"], {})[h] = {"target": x["target"], "point": x["point"]}
         (d / f"{pd.Timestamp(today).date()}.json").write_text(json.dumps(rec, default=float))
