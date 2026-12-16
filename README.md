@@ -22,17 +22,20 @@ The plain-English sentences are written by rule from the same numbers (`plain.py
 |---|---|---|
 | `gdp-blended` | private | 7:43 am (6:43 am in winter); weekdays 11:45 am; after a survey collection that brought in something new; and 2:45 pm on the day before a GDP release |
 | `daily-macro-refresh` | public | 8:30 am (7:30 am in winter); weekdays 11:45 am and 2:45 pm; and whenever `gdp-blended` publishes |
+| `release-watch` | both | On jobs, inflation, GDP and Reserve Bank days only: starts about two hours early, waits for the figure, then starts the refresh within a minute or two |
+| `tests` | public | Full suite on every pull request, every change to code or settings, and Monday morning |
 | `collect-surveys` | private | 1:40 pm (12:40 pm in winter) |
 | `nowcast-backtest`, `nowcast-private` | public, private | Monday morning |
 | `watchdog` | private | 10:30 am daily and 5:15 pm on weekdays |
 
 **GitHub starts scheduled jobs late.** Over 30 Nov to 16 Dec 2026 the delay was 38 to 130 minutes, typically a little over an hour. An
-11:45 am refresh will therefore usually land between 12:30 and 2 pm.
+11:45 am refresh will therefore usually land between 12:30 and 2 pm. That is why `release-watch` exists; the fixed times are its backup.
 
 ## Safeguards
 1. Every series must match its pinned identity (`config/pinned.json`) and pass checks for gaps, duplicates, ranges, freshness and revisions
    (`verify.py`). The Sahm code is checked against the Fed's published US series. If a critical check fails, nothing is published and the last good file stays.
-2. The test suite runs before every refresh.
+2. Tests run before every refresh: the short set (`tests/conftest.py` lists it and says why it is safe) if the full suite has already passed on the
+   same code, otherwise the full suite. Library versions are fixed in `constraints.txt`.
 3. A dated copy of each raw file is kept whenever it changes (`archive/`).
 4. `watchdog.py` raises an alert for failed or missing runs, stale data, a release we missed, wrong calendar dates and an expiring token.
 5. Survey values stay in the private repository. Only an allow-list of results can be published (`gdp_live.sanitize`). Never put a survey
@@ -43,6 +46,7 @@ The plain-English sentences are written by rule from the same numbers (`plain.py
   release, after that day's 11:30 am figures, and is settled against the first ABS figure and never changed (`official.py`).
 - September quarter 2026 is listed for the record (estimate 0.35, ABS 0.3). It came from an earlier method and was picked after the release from
   nine test estimates, so it is not counted in the averages.
+- `docs/data/estimate_history.json`: the last estimate the page showed each day (`history.py`).
 - `docs/data/nowcast_backtest.json`: weekly out-of-sample test of every model against trend.
 
 ## Second GDP method (trial, not shown on the page)
@@ -54,6 +58,7 @@ runs each day and records privately. It will be judged at the GDP release of 3 M
 |---|---|
 | `config/rba_statements.yaml` | After each RBA decision (next: 9 February 2027) |
 | `config/release_calendar.yaml` | When the watchdog says the ABS has listed a new date or moved one |
+| `config/comparisons.yaml` | When another forecaster publishes; expired entries disappear by themselves (RBA: 9 February 2027) |
 | `config/assumptions.yaml` | When a better source is found. Each entry has a source and a verified flag; the Okun coefficient is not yet verified for Australia |
 | Flash PMI row in the private `inbox/` | Monthly |
 
@@ -62,4 +67,5 @@ runs each day and records privately. It will be judged at the GDP release of 3 M
     pytest -q                              # tests (no network needed)
     python -m pipeline.build               # full refresh
     python -m pipeline.build --discover    # lists candidate series when an ABS label changes
+    python tools/check_page.py             # page check at desktop and phone width before a design release (needs playwright)
     python -m pipeline.watchdog --dry-run  # prints alerts without raising them (the run checks need GITHUB_TOKEN and PUBLIC_REPO_TOKEN)

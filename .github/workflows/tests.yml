@@ -1,0 +1,28 @@
+name: tests
+# The full suite, on every pull request, on every change to code, settings or tests on main, and once a week. Data refreshes run the short set
+# only when this workflow has passed on identical code (pipeline/tested.py).
+on:
+  pull_request:
+  push:
+    branches: [main]
+    paths: ["pipeline/**", "tests/**", "config/**", "web/**", "pytest.ini", "requirements.txt", "constraints.txt", ".github/workflows/**"]
+  schedule:
+    - cron: "10 5 * * 1"       # 5:10 am Sydney on Mondays: catches anything that depends on the date
+      timezone: "Australia/Sydney"
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency: {group: "tests-${{ github.ref }}", cancel-in-progress: true}
+env:
+  TZ: Australia/Sydney
+jobs:
+  full:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with: {ref: "${{ github.event.pull_request.head.sha || github.sha }}"}
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12", cache: pip}
+      - run: pip install -r requirements.txt -c constraints.txt
+      - run: pytest -q --durations=10

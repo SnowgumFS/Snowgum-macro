@@ -15,6 +15,7 @@ concurrency:
   cancel-in-progress: false
 permissions:
   contents: write
+  actions: read                # to see whether the full test suite has passed on this code
 env:
   TZ: Australia/Sydney          # 'today' is the Sydney date (runners are on UTC, which is a day behind on Sydney mornings)
 jobs:
@@ -23,11 +24,17 @@ jobs:
     timeout-minutes: 45     # a stalled download fails the run instead of hanging
     steps:
       - uses: actions/checkout@v4
+        with: {fetch-depth: 0, filter: "blob:none"}      # full history of names, not contents: needed to compare this code with the tested code
       - uses: actions/setup-python@v5
         with: {python-version: "3.12", cache: pip}
-      - run: pip install -r requirements.txt
-      - name: Model verification tests
-        run: pytest -q
+      - run: pip install -r requirements.txt -c constraints.txt
+      - name: Has the full suite passed on this exact code?
+        id: code
+        env: {GITHUB_TOKEN: "${{ github.token }}"}
+        run: python3 pipeline/tested.py >> "$GITHUB_OUTPUT"
+      - name: Model verification tests (short set if it has, the full suite if not)
+        run: |
+          if [ "${{ steps.code.outputs.tested }}" = "true" ]; then pytest -q -m essential; else pytest -q; fi
       - name: Fetch, verify, model, write JSON
         run: python -m pipeline.build
       - name: Commit refreshed data
