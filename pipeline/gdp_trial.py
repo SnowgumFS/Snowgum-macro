@@ -1,7 +1,7 @@
 """Second GDP method: the short-history survey test (C8), the true early-quarter stage, and the daily live trial (C9). PRIVATE runs only.
 
-SHORT-HISTORY TEST, DECLARED BEFORE ITS FIRST RUN (16 Dec 2026). Some surveys (the PMIs above all) are standardised on few normal quarters,
-so a reading of -3 standard deviations rests on thin evidence. Variant 'reliability': each indicator's z-score counts with weight
+SHORT-HISTORY TEST, DECLARED BEFORE ITS FIRST RUN (16 Dec 2026). Some surveys are standardised on few normal quarters,
+so an extreme reading can rest on thin evidence. Variant 'reliability': each indicator's z-score counts with weight
 n / (n + 24), n being the normal quarters of its own past behind that z-score; indicators are averaged with those weights inside each
 group, and groups with the average weight of the indicators that report. Everything else is the survey rule of gdp_method2, unchanged.
 It is reported beside the plain index at 'now' and 'prev' and is not selected on the result: a lower RMSE only makes it a trial candidate.
@@ -71,15 +71,15 @@ def estimates(g, panel, specs, today, cfg, partials=None, official=None):
         X = nowcast.quarter_features_live(dp, {k: specs[k] for k in dp}, t, back); e = {"target": str(t), "trend": tr["point"]}
         for n, D in (("rule", AJ.diffusion(X, cfg, M.COVID)[0]), ("rule_rel", reliability_index(X, cfg))):
             if h == "next":                                                          # next quarter keeps the current rule
-                a = AJ.live(g, tr["point"], X, err, t, cfg, M.COVID)["adj"] if n == "rule" else None
+                a = AJ.live(g, tr["point"], X, err[err.index >= R.START], t, cfg, M.COVID)["adj"] if n == "rule" else None      # production fits from 2000Q1
             else:
                 b, d = M.slope(M.switch(D), err, past), D.get(t, np.nan); a = 0.0 if b is None or d != d else float(np.clip(b * M.switch(d), -M.CAP, M.CAP))
             if a is not None: e[n] = tr["point"] + a
-        if partials is not None and h == "prev": e.update(stage(partials, act, hist, err, t, tr["point"], e["rule"] - tr["point"], official))
+        if partials is not None and h == "prev": e.update(stage(partials, act, hist, err, t, tr["point"], e["rule"] - tr["point"], official, M.survey_adj(AJ.diffusion(X, cfg, M.COVID)[0], err)[0]))
         out[h] = {k: v if isinstance(v, str) else round(float(v), 3) for k, v in e.items()}
     return out
 
-def stage(P, act, hist, err, t, trend, adj, official):
+def stage(P, act, hist, err, t, trend, adj, official, past_adj=None):
     """gdp_method2 for the quarter awaiting its GDP print, at the latest stage for which every partial is out."""
     C, _, nom, cover = P; C = C.copy(); C.index = pd.PeriodIndex(C.index, freq="Q")
     if t not in C.index: return {}
@@ -88,7 +88,7 @@ def stage(P, act, hist, err, t, trend, adj, official):
     N = M.news(C); st = "d30"
     for s in ("d55", "d61", "d62"):
         if all(N.at[t, c] == N.at[t, c] for c in M.STAGES[s][1] + M.STAGES[s][2]): st = s
-    h = act.index.union([t]); tr = hist.reindex(h); tr[t] = trend; x = pd.Series(0.0, index=h)
+    h = act.index.union([t]); tr = hist.reindex(h); tr[t] = trend; x = (past_adj if past_adj is not None else pd.Series(dtype=float)).reindex(h).fillna(0.0)
     nom = nom.reindex(nom.index.union([t])); cover = cover.reindex(cover.index.union([t]))
     x[t] = adj; r = M.stage_backtest(act, tr, x, M.share_known(nom, cover, st), N, M.STAGES[st][1], M.STAGES[st][2]) if st != "d30" else None
     return {"stage_name": st, "stage": float(trend + adj) if r is None else float(r.at[t, "model"])}
