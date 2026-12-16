@@ -4,7 +4,7 @@ The code, public data and page behind the Snowgum macro dashboard at https://www
 jobs pull official ABS and RBA data, check it, run the models and write `docs/data/dashboard.json`, which the page reads.
 
 **Anything merged to `main` runs in the next refresh.** Data and wording reach the live page within minutes. The page DESIGN does not: the site
-shows the design at the release tag named in `web/embed.js` (see `docs/INSTALL_SQUARESPACE.md`).
+shows the approved version named in `web/embed.js` (see `docs/INSTALL_SQUARESPACE.md`).
 
 ## What the page shows
 | Card | Model | Code |

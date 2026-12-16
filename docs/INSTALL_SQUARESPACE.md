@@ -20,8 +20,8 @@ Squarespace runs scripts in Code Blocks only on plans that allow custom code.
 | The Squarespace page | Never needs editing |
 
 ## Approving a new page design
-The site shows the design saved under a release tag, such as `v1.0.0`. The tag is named once, in `web/embed.js` (`RELEASE = "v1.0.0"`). Changes merged
-to `main` do not alter the live design until that line changes.
+The site shows one saved version of the design, named once in `web/embed.js` (the `RELEASE` line). It can be a release tag, such as `v1.1.0`, or a
+full 40-character commit number. The first approved design (16 December 2026) is named by its commit. Changes merged to `main` do not alter the live design until that line changes.
 
 1. **Look at the new design.** Every refresh builds it as `docs/dashboard.html` on `main`. To see it on your own site, use a hidden Squarespace page
    with this Code Block:
@@ -32,7 +32,7 @@ to `main` do not alter the live design until that line changes.
 2. **Tag it.** In GitHub: **Releases** → **Draft a new release** → **Choose a tag** → type the next number (for example `v1.1.0`) → **Create new
    tag** → target `main` → **Publish release**. Never move or reuse an old tag.
 3. **Switch to it.** Change the `RELEASE` line in `web/embed.js` on `main`. The site follows within a few minutes.
-4. **To go back**, put the earlier tag in that line.
+4. **To go back**, put the earlier tag or commit in that line.
 
 No Squarespace change is needed. One small file, `web/embed.js`, is still read from `main`, because that is what lets you approve a design without
 editing Squarespace. For a complete freeze, replace `@main` with the tag in the Squarespace Code Block too; you would then have to edit
@@ -69,7 +69,7 @@ the survey publishers' rights in their data. Have material changes to the wordin
 | What you see | Likely cause | What to do |
 |---|---|---|
 | Code shows as text | Display Source is on, or the plan does not allow custom code | Turn Display Source off; check the plan |
-| "The macro dashboard could not be loaded" | GitHub and jsDelivr both unreachable, or the tag in `web/embed.js` does not exist | Check the tag under Releases; try again later |
+| "The macro dashboard could not be loaded" | GitHub and jsDelivr both unreachable, or the version named in `web/embed.js` does not exist | Check the `RELEASE` line; try again later |
 | "Preview mode" in the status bar | The data file could not be read | Open the latest `daily-macro-refresh` run |
 | The GDP note says "Public data only today" | `gdp-blended` has not published for more than two days | Open its latest run in the private repository; check the token |
 | The status bar says the backtest is stale | The Monday test has failed for more than 45 days | Run `nowcast-backtest` and read its log |

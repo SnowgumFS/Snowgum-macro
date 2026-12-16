@@ -103,7 +103,7 @@ def test_calendar_page_is_read_and_compared():
 # ---------- D4: the frozen design ----------
 def test_the_page_design_comes_from_a_release_and_the_data_from_main():
     e = open("web/embed.js").read(); t = open("web/dashboard.template.html").read()
-    assert re.search(r'RELEASE = "v\d+\.\d+\.\d+"', e) and "/main/docs/dashboard.html" not in e and "@main/docs" not in e and e.count("+ RELEASE +") == 2
+    assert re.search(r'RELEASE = "(v\d+\.\d+\.\d+|[0-9a-f]{40})"', e) and "/main/docs/dashboard.html" not in e and "@main/docs" not in e and e.count("+ RELEASE +") == 2
     assert "Snowgum-macro/main/docs/data/dashboard.json" in t
 
 def test_a_dropped_field_is_noticed():
