@@ -1,0 +1,32 @@
+# Other published forecasts shown beside Snowgum's in the GDP technical notes ("How we compare").
+# Rules: read the figure from the publisher's own page. State the period and the basis exactly. An entry disappears by itself on its expiry
+# date, so set that to the day the next edition is due. Leave an entry out if its quarter is unclear or its terms do not allow quoting.
+# measure: gdp | unemployment | trimmed_mean.   basis: annual (change over the year to the period) | quarterly (change in the quarter) | level
+# Not included: the Melbourne Institute GDP nowcast (see the private session log of 17 December 2026 for why).
+- measure: gdp
+  basis: annual
+  period: 2026Q4
+  value: 1.6
+  publisher: Reserve Bank of Australia
+  edition: Statement on Monetary Policy, November 2026
+  date: 2026-11-03
+  link: https://www.rba.gov.au/publications/smp/2026/nov/pdf/forecast-table-2026-11.pdf
+  expires: 2027-02-09          # the February statement is due with that day's decision
+- measure: unemployment
+  basis: level
+  period: 2026Q4
+  value: 4.7
+  publisher: Reserve Bank of Australia
+  edition: Statement on Monetary Policy, November 2026
+  date: 2026-11-03
+  link: https://www.rba.gov.au/publications/smp/2026/nov/pdf/forecast-table-2026-11.pdf
+  expires: 2027-02-09
+- measure: trimmed_mean
+  basis: annual
+  period: 2026Q4
+  value: 3.6
+  publisher: Reserve Bank of Australia
+  edition: Statement on Monetary Policy, November 2026
+  date: 2026-11-03
+  link: https://www.rba.gov.au/publications/smp/2026/nov/pdf/forecast-table-2026-11.pdf
+  expires: 2027-02-09

@@ -32,7 +32,18 @@
     });
   }
   load(0);
+  // Counts which cards are opened and whether the page is printed, using the site's own Google Analytics if it is there. Nothing is stored, no
+  // cookie is set and nothing about the visitor is read: only a fixed event name and the card's name are passed on. Without analytics it does nothing.
+  var ITEMS = { card_open: ["gdp", "tay", "mct", "sah"], print: ["page"] };
+  function count(kind, item) {
+    try {
+      if (!Object.prototype.hasOwnProperty.call(ITEMS, kind) || ITEMS[kind].indexOf(item) < 0) return;
+      if (typeof window.gtag === "function") window.gtag("event", "macro_" + kind, { macro_item: item });
+      else if (Array.isArray(window.dataLayer)) window.dataLayer.push({ event: "macro_" + kind, macro_item: item });
+    } catch (err) { /* counting must never disturb the page */ }
+  }
   window.addEventListener("message", function (e) {
+    if (e.source === f.contentWindow && e.data && typeof e.data.snowgumEvent === "string") count(e.data.snowgumEvent, e.data.item);
     if (e.source === f.contentWindow && e.data && typeof e.data.snowgumHeight === "number") f.style.height = (e.data.snowgumHeight + 24) + "px";
   });
 })();

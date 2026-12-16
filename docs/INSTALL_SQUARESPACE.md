@@ -14,7 +14,7 @@ Squarespace runs scripts in Code Blocks only on plans that allow custom code.
 ## What updates, and when (Sydney time)
 | What | When |
 |---|---|
-| Data, estimates and wording | 8:30 am daily (7:30 am in winter), weekdays about 11:45 am and 2:45 pm, and whenever new survey data change the GDP estimate. GitHub usually starts these 40 minutes to 2 hours late |
+| Data, estimates and wording | 8:30 am daily (7:30 am in winter), weekdays about 11:45 am and 2:45 pm, and whenever new survey data change the GDP estimate. GitHub usually starts these 40 minutes to 2 hours late. On jobs, inflation, GDP and Reserve Bank days a separate job waits for the figure and refreshes within minutes |
 | Model tests and ranges | Monday morning |
 | Page design | Only when you approve a new release (next section) |
 | The Squarespace page | Never needs editing |
@@ -31,7 +31,8 @@ full 40-character commit number. The first approved design (16 December 2026) is
    ```
 2. **Tag it.** In GitHub: **Releases** → **Draft a new release** → **Choose a tag** → type the next number (for example `v1.1.0`) → **Create new
    tag** → target `main` → **Publish release**. Never move or reuse an old tag.
-3. **Switch to it.** Change the `RELEASE` line in `web/embed.js` on `main`. The site follows within a few minutes.
+3. **Switch to it.** Change the `RELEASE` line in `web/embed.js` on `main`. The site follows once the CDN lets go of the old copy of that file: sometimes minutes,
+   at most about 12 hours.
 4. **To go back**, put the earlier tag or commit in that line.
 
 No Squarespace change is needed. One small file, `web/embed.js`, is still read from `main`, because that is what lets you approve a design without
@@ -55,6 +56,11 @@ The watchdog reminds you 30, 14, 7, 3 and 1 days before it expires. If it lapses
 The `watchdog` job in the private repository checks both repositories twice a day. It keeps one GitHub issue, "Dashboard alert: action needed",
 assigned to you. GitHub emails you when it opens and when something new is added, as long as email is on under GitHub → **Settings** →
 **Notifications**. It closes itself when everything is clear.
+
+## Usage counts
+When someone opens a card or uses the print button, the page passes a fixed name to your site's own Google Analytics, if it is running:
+`macro_card_open` (with `gdp`, `tay`, `mct` or `sah`) and `macro_print`. In Google Analytics look under **Reports** → **Engagement** → **Events**. Each
+card is counted once per visit to the page. No cookie is set, nothing is stored and nothing about the visitor is sent by this code.
 
 ## What is public
 The page and this repository can be read by anyone. They hold results built from official data, and GDP estimates that also use private surveys.
