@@ -81,3 +81,11 @@ def test_the_decision_table_is_ignored_unless_it_agrees_with_table_f1():
     assert f(*OLD)[0] is s and f(("8 May 2030", "+0.25", "4.50"), *OLD)[0] is s                                  # nothing new; arithmetic wrong
     assert f(("8 May 2030", "+0.25", "4.25"), ("3 Apr 2030", "0.00", "3.75"))[0] is s and rba.with_announced(s, [])[0] is s        # history disagrees; no table
     assert f(("19 Jun 2030", "0.00", "4.25"), ("8 May 2030", "+0.25", "4.25"), *OLD)[0] is s
+
+def test_new_schedules_are_watched_after_their_first_turn():
+    from pipeline import watchdog as D
+    good = {(r, w): [{"id": 1, "created_at": "2026-12-16T22:00:00Z", "conclusion": "success", "html_url": "u"}] for r, d in D.SCHEDULES.items() for w in d if w not in D.FIRST}
+    runs = {**good, **{(r, w): [] for r, d in D.SCHEDULES.items() for w in d if w in D.FIRST}}
+    assert D.check_runs(runs, pd.Timestamp("2026-12-17 10:00", tz="UTC")) == []
+    late = {k: [{**v[0], "created_at": "2026-12-28T22:00:00Z"}] if v else v for k, v in runs.items()}
+    assert {p["key"] for p in D.check_runs(late, pd.Timestamp("2026-12-29 10:00", tz="UTC"))} == {"late:tests.yml", "late:release-watch.yml"}

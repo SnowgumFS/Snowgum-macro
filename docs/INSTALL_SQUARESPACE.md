@@ -31,8 +31,8 @@ full 40-character commit number. The first approved design (16 December 2026) is
    ```
 2. **Tag it.** In GitHub: **Releases** → **Draft a new release** → **Choose a tag** → type the next number (for example `v1.1.0`) → **Create new
    tag** → target `main` → **Publish release**. Never move or reuse an old tag.
-3. **Switch to it.** Change the `RELEASE` line in `web/embed.js` on `main`. The site follows once the CDN lets go of the old copy of that file: sometimes minutes,
-   at most about 12 hours.
+3. **Switch to it.** Change the `RELEASE` line in `web/embed.js` on `main`. The site follows within about five minutes, because the page reads
+   that line fresh each time. (A browser still holding a loader saved before 17 December 2026 can take up to a week.)
 4. **To go back**, put the earlier tag or commit in that line.
 
 No Squarespace change is needed. One small file, `web/embed.js`, is still read from `main`, because that is what lets you approve a design without

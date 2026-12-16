@@ -16,7 +16,7 @@ header h1{font-size:24px;font-weight:600;letter-spacing:.02em}
 header p{margin:0;font-size:12px;flex-basis:100%;opacity:.85}
 .kp{display:flex;gap:10px;margin-left:auto;flex-wrap:wrap}
 .kp div{background:rgba(255,255,255,.13);border-radius:10px;padding:6px 12px;min-width:118px}
-.kp span{display:block;font-size:11px;letter-spacing:.03em;opacity:.85}.kp b{display:block;font-size:20px;font-weight:600;line-height:1.2}.kp i{display:block;font-size:10.5px;font-style:normal;opacity:.75}
+.kp span{display:block;font-size:11px;letter-spacing:.03em}.kp b{display:block;font-size:20px;font-weight:600;line-height:1.2}.kp i{display:block;font-size:10.5px;font-style:normal}
 main{max-width:1180px;margin:0 auto;padding:20px}
 .tn.abt{margin:0;border:0}
 .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
@@ -290,7 +290,7 @@ function chart(id,o){const W=860,H=300,L=46,R=14,T=12,B=26,el=$(id),inw=p=>p.fil
  if(o.wm)g+='<text x="'+W/2+'" y="'+H/2+'" text-anchor="middle" class="wm">'+o.wm+'</text>';
  el.innerHTML=g;
  $(id+"l").innerHTML=o.s.map(s=>'<span><i style="background:'+s.c+'"></i>'+s.n+'</span>').concat((o.hl||[]).map(h=>'<span><i style="background:'+h.c+'"></i>'+h.l+'</span>')).concat(o.tpts&&o.tpts.length?['<span><i style="width:10px;height:10px;border-radius:50%;background:var(--card);border:2px solid var(--tx)"></i>'+(o.tl||"Trend")+'</span>']:[]).join("")}
-function seg(id,opts,cur,fn){$(id).innerHTML=opts.map(([k,l])=>'<button class="sg'+(k===cur?" on":"")+'" data-k="'+k+'">'+l+"</button>").join("");$(id).querySelectorAll("button").forEach(b=>b.onclick=()=>fn(b.dataset.k))}
+function seg(id,opts,cur,fn){$(id).innerHTML=opts.map(([k,l])=>'<button class="sg'+(k===cur?" on":"")+'" aria-pressed="'+(k===cur)+'" data-k="'+k+'">'+l+"</button>").join("");$(id).querySelectorAll("button").forEach(b=>b.onclick=()=>fn(b.dataset.k))}
 function drawBT(){const D=BT||(DEMO?dBT:null);$("#bempty").hidden=!!D;$("#bwrap").hidden=!D;if(!D)return;
  const ks=mdl==="all"?["prev","now","next"]:[mdl],[x0,cut]=win(D.actual,btw),x1=cut+.95,demo=!BT,PJ=D.proj||{},FOC=bty==="focus",PAND=[[2020,2021.75]],
   GH=(!demo&&LIVE&&LIVE.gdp&&LIVE.gdp.horizons)||{};

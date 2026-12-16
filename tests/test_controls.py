@@ -71,7 +71,7 @@ def test_nothing_is_said_when_all_is_well():
     assert W.check_runs(all_good(), NOW) == [] and W.check_data(page(), {"as_of": "2026-12-17"}, {"labour_force": {"2026-11": dt.date(2026, 12, 17)}}, NOW) == []
 
 def test_failed_missing_and_unreadable_runs_are_reported():
-    r = all_good(); k = [x for x in r]; r[k[0]] = [run(3, "2026-12-16T23:00:00Z"), run(2, "2026-12-16T22:00:00Z", "failure")]; r[k[2]] = [run(4, "2026-12-14T22:00:00Z")]; r[k[3]] = None
+    r = all_good(); k = [(W.PUBLIC, "daily.yml"), None, (W.PRIVATE, "gdp-blended.yml"), (W.PRIVATE, "collect-surveys.yml")]; r[k[0]] = [run(3, "2026-12-16T23:00:00Z"), run(2, "2026-12-16T22:00:00Z", "failure")]; r[k[2]] = [run(4, "2026-12-14T22:00:00Z")]; r[k[3]] = None
     t = [p["text"] for p in W.check_runs(r, NOW)]; assert len(t) == 3 and "later run succeeded" in t[0] and "2.4 days" in t[1] and "could not be read" in t[2]
     r = all_good(); r[k[0]] = [run(3, "2026-12-16T23:00:00Z"), run(2, "2026-12-16T22:00:00Z", "cancelled")]; assert W.check_runs(r, NOW) == []
 
@@ -103,7 +103,7 @@ def test_calendar_page_is_read_and_compared():
 # ---------- D4: the frozen design ----------
 def test_the_page_design_comes_from_a_release_and_the_data_from_main():
     e = open("web/embed.js").read(); t = open("web/dashboard.template.html").read()
-    assert re.search(r'RELEASE = "(v\d+\.\d+\.\d+|[0-9a-f]{40})"', e) and "/main/docs/dashboard.html" not in e and "@main/docs" not in e and e.count("+ RELEASE +") == 2
+    assert re.search(r'RELEASE = "(v\d+\.\d+\.\d+|[0-9a-f]{40})"', e) and "main/docs/dashboard.html" not in e and "@main/docs" not in e and "from(RELEASE)" in e and "setTimeout(start, 2500)" in e
     assert "Snowgum-macro/main/docs/data/dashboard.json" in t
 
 def test_a_dropped_field_is_noticed():

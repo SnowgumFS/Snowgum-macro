@@ -15,9 +15,14 @@ def test_each_day_keeps_its_last_published_estimate_and_old_days_never_change(tm
 
 def test_the_line_starts_after_a_change_of_method_and_says_so(tmp_path):
     f = tmp_path / "h.json"
-    for d, p, m in (("2030-03-30", .9, "old"), ("2030-04-01", .4, "a"), ("2030-04-18", .3, "a")): g = H.update(G(p, m=m), CAL, d, f)
+    for d, p, m in (("2030-03-30", .9, "old"), ("2030-04-01", .4, "a"), ("2030-04-19", .3, "a")): g = H.update(G(p, m=m), CAL, d, f)
     h = g["history"]; assert [r[1] for r in h["rows"]] == [.4, .3] and h["before"] == {"date": "2030-03-30", "point": .9}
     assert h["releases"] == [{"date": "2030-04-02", "label": "RBA"}, {"date": "2030-04-18", "label": "Jobs and Inflation"}]           # only official releases inside the line, never a later one
+
+def test_a_release_due_today_is_marked_only_once_it_is_in_the_data(tmp_path):
+    f = tmp_path / "h.json"; H.update(G(.4), CAL, "2030-04-01", f); m = lambda day, **seen: [x["label"] for x in H.update(G(.4), CAL, day, f, seen)["history"]["releases"]]
+    assert m("2030-04-18", labour_force="2030-02", cpi="2030-02") == ["RBA"] and m("2030-04-18", labour_force="2030-03", cpi="2030-02") == ["RBA", "Jobs"] and m("2030-04-18", labour_force="2030-03", cpi="2030-03") == ["RBA", "Jobs and Inflation"]
+    assert m("2030-05-07", labour_force="2030-03", cpi="2030-03", rba="2030-04-02") == ["RBA", "Jobs and Inflation"] and m("2030-05-07", rba="2030-05-07")[-1] == "RBA" and len(m("2030-05-07", rba="2030-05-07")) == 3
 
 def test_a_quarter_is_followed_from_forecast_to_nowcast(tmp_path):
     f = tmp_path / "h.json"; a = G(.4); a["horizons"]["next"] = {"target": "2030Q2", "point": .5, "model": "a"}; H.update(a, CAL, "2030-04-01", f)

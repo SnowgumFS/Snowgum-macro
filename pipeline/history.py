@@ -18,8 +18,9 @@ def add(hist, new):
     keys = {(r["date"], r["quarter"]) for r in new}
     return sorted([r for r in hist if (r["date"], r["quarter"]) not in keys] + new, key=lambda r: (r["quarter"], r["date"]))
 
-def view(hist, quarter, cal, today):
-    """What the chart needs for one quarter."""
+def view(hist, quarter, cal, today, seen=None):
+    """What the chart needs for one quarter. seen: the latest period of each release that has reached our data (plain.markers), so that a release
+    due later today is not marked before it is out."""
     R = [r for r in hist if r["quarter"] == quarter]
     if not R: return None
     i = len(R) - 1
@@ -27,20 +28,22 @@ def view(hist, quarter, cal, today):
     line, t0, t1 = R[i:], pd.Timestamp(R[i]["date"]), pd.Timestamp(today)
     ev = {}
     for k, n in NAMES.items():
-        for p, d in (cal.get(k) or {}).items(): ev.setdefault(pd.Timestamp(d), []).append(n)
-    for d in cal.get("rba_decisions") or []: ev.setdefault(pd.Timestamp(d), []).append("RBA")
+        for p, d in (cal.get(k) or {}).items():
+            if pd.Timestamp(d) < t1 or str(p) <= str((seen or {}).get(k) or ""): ev.setdefault(pd.Timestamp(d), []).append(n)
+    for d in cal.get("rba_decisions") or []:
+        if pd.Timestamp(d) < t1 or str(pd.Timestamp(d).date()) <= str((seen or {}).get("rba") or ""): ev.setdefault(pd.Timestamp(d), []).append("RBA")
     return {"quarter": quarter, "rows": [[r["date"], r["point"], r["lo"], r["hi"]] for r in line], "public_days": [r["date"] for r in line if r["inputs"] != "blended"],
             "releases": [{"date": str(d.date()), "label": " and ".join(v)} for d, v in sorted(ev.items()) if t0 <= d <= t1],
             "before": {"date": R[i - 1]["date"], "point": R[i - 1]["point"]} if i else None}
 
-def update(G, cal, today, path=None):
+def update(G, cal, today, path=None, seen=None):
     """The daily build's one call: record today's estimates and attach the chart data for the current quarter."""
     f = pathlib.Path(path or FILE); hist = json.loads(f.read_text()) if f.exists() else []
     if G.get("status") != "ok": return G
     hist = add(hist, rows_of(G, today)); f.parent.mkdir(parents=True, exist_ok=True)
     f.write_text("[\n" + ",\n".join(json.dumps(r) for r in hist) + "\n]\n")
     now = (G.get("horizons") or {}).get("now")
-    if now: G["history"] = view(hist, now["target"], cal, today)
+    if now: G["history"] = view(hist, now["target"], cal, today, seen)
     return G
 
 def recover(path=FILE, src="docs/data/dashboard.json"):

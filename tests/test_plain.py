@@ -143,6 +143,21 @@ def test_summary_compares_with_the_figures_before_the_last_major_release(tmp_pat
     c = day_out("2030-04-24T02:00+00:00", "2030-03", 5.1, 0.31); c["latest"]["trimmed_mean_annual"] = {"period": "2030-03", "value": 3.4}
     s = go(c, b, f, "2030-04-24")["plain"]["summary"][1]; assert s == "Compared with just before the March inflation figures on 24 April, trimmed mean inflation over the year is unchanged at 3.4%."
 
+def test_a_source_that_steps_back_for_a_day_does_not_restart_the_comparison(tmp_path):
+    f = tmp_path / "b.json"; a = go(day_out("2030-04-17T22:00+00:00"), None, f, "2030-04-18"); b = go(day_out("2030-04-18T02:00+00:00", "2030-03", 5.1), a, f, "2030-04-18")
+    c = go(day_out("2030-04-18T04:00+00:00"), b, f, "2030-04-18"); d = go(day_out("2030-04-18T05:00+00:00", "2030-03", 5.1), c, f, "2030-04-18")
+    assert len(json.loads(f.read_text())) == 1 and d["plain"]["summary"][1] == b["plain"]["summary"][1]
+
+def test_two_releases_on_one_day_are_both_named(tmp_path):
+    f = tmp_path / "b.json"; a = go(OUT(), None, f, "2030-04-18"); o = day_out("2030-04-18T02:00+00:00", "2030-03", 5.1); o["latest"]["trimmed_mean_annual"] = {"period": "2030-03", "value": 3.2}
+    cal = {**CAL, "cpi": {"2030-03": "2030-04-18"}}; s = P.build(o, cash(("2029-06-01", 4.0)), R0, pd.Timestamp("2030-04-18"), a, None, cal, ST, f)["plain"]["summary"][1]
+    assert s == "Compared with just before the March jobs figures and the March inflation figures on 18 April, unemployment is 5.1%, up from 4.9% and trimmed mean inflation over the year is 3.2%, down from 3.4%."
+
+@pytest.mark.parametrize("v,words", [(0.3, "grew 0.3%"), (-0.2, "shrank 0.2%"), (0.0, "was flat"), (-0.04, "was flat")])
+def test_a_gdp_release_is_described_by_its_printed_figure(tmp_path, v, words):
+    f = tmp_path / "b.json"; a = go(OUT(), None, f, "2030-06-05"); o = OUT(); o["latest"] = {**o["latest"], "gdp_qoq": {"period": "2030Q1", "value": v}}
+    s = go(o, a, f, "2030-06-05")["plain"]["summary"][1]; assert s.startswith("Compared with just before the March quarter GDP figures on 5 June, the ABS has reported that the economy " + words) and " in the March quarter" in s
+
 def test_an_interest_rate_decision_is_a_major_release_too(tmp_path):
     f = tmp_path / "b.json"; before = cash(("2029-06-01", 4.0)); before = before[before.index <= "2030-04-02"]; a = go(OUT(), None, f, "2030-04-02", before)
     assert a["taylor"]["decision"]["date"] is None

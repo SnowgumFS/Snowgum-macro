@@ -212,7 +212,8 @@ def run(cfg, ass):
     out["inflation_trend"] = inflation_trend.daily()
     try:                                         # the estimate's history and the comparison table: extras, so a fault leaves them out and is flagged
         from . import history, compare, plain as _p
-        history.update(out["gdp"], yaml.safe_load(open(_p.CALENDAR)), today); out["comparisons"] = compare.build(out, today)
+        rel = yaml.safe_load(open(_p.CALENDAR)); seen = {**_p.markers(out), "rba": _p.rba_decision(cash, today, rel, {})["date"]}
+        history.update(out["gdp"], rel, today, seen=seen); out["comparisons"] = compare.build(out, today)
     except Exception as e:
         print("::warning::history or comparisons not updated:", type(e).__name__, e)
         out["checks"].append(verify._res("estimate history and comparisons updated", False, f"{type(e).__name__}: {str(e)[:200]}", critical=False))
