@@ -192,10 +192,10 @@ def sahm(H, cal, today):
     lv = [(US, "the US warning level"), (RBA_STAFF, "the higher level RBA researchers suggested for Australia")]
     below = [n for t, n in lv if x < t]
     if len(below) == 2:
-        s = [("Unemployment is rising, but not fast enough to pass" if x >= 0.2 else "Unemployment is not rising fast enough to pass") + " the US warning level or the higher level RBA researchers suggested for Australia."]
-    elif below: s = ["Unemployment is rising fast enough to pass the US warning level, but not the higher level RBA researchers suggested for Australia."]
-    elif x < thr: s = ["Unemployment is rising fast enough to pass the US warning level and the higher level RBA researchers suggested for Australia, but not Snowgum’s own."]
-    else: s = ["Unemployment is rising fast enough to pass the US warning level, the higher level RBA researchers suggested for Australia, and Snowgum’s own."]
+        s = [("Unemployment has risen, but not fast enough to pass" if x >= 0.2 else "Unemployment is not rising fast enough to pass") + " the US warning level or the higher level RBA researchers suggested for Australia."]
+    elif below: s = ["Unemployment has risen fast enough to pass the US warning level, but not the higher level RBA researchers suggested for Australia."]
+    elif x < thr: s = ["Unemployment has risen fast enough to pass the US warning level and the higher level RBA researchers suggested for Australia, but not Snowgum’s own."]
+    else: s = ["Unemployment has risen fast enough to pass the US warning level, the higher level RBA researchers suggested for Australia, and Snowgum’s own."]
     nxt = next((t for t in sorted({US, RBA_STAFF, thr}) if x < t), None)
     p, d = next_release(cal, "labour_force", w["last"], today)
     need = ((H.get("trigger_levels") or {}).get(f"{nxt}") or {}).get("h1") if nxt is not None else None
@@ -290,7 +290,9 @@ def summary(out, base, cal, today):
     if M.get("status") == "ok":
         t = rnd(M["trend"], 1); a.append(f"underlying inflation, near {pct(t)}, is {'above' if t > BAND[1] else 'below' if t < BAND[0] else 'inside'} the target band")
     av = [r[1] for r in out["sahm"]["series"][-4:]]; step = rnd(av[-1] - av[0], 2) if len(av) == 4 else 0
-    a.append(f"unemployment is {pct(L['unemployment_rate']['value'])}" + (" and rising" if step >= 0.1 else " and falling" if step <= -0.1 else ""))
+    way = 1 if step >= 0.1 else -1 if step <= -0.1 else 0; u = [rnd(r[-1], 1) for r in (out["sahm"].get("u") or [])[-2:]]
+    against = len(u) == 2 and way * (u[1] - u[0]) < 0        # the latest month moved against its three-month average: say which one is meant
+    a.append(f"unemployment is {pct(L['unemployment_rate']['value'])}" + ("" if not way else f", though its three-month average is still {'rising' if way > 0 else 'falling'}" if against else f" and {'rising' if way > 0 else 'falling'}"))
     s1 = cap("; ".join([", and ".join(a[:2]) if g and B else a[0]] + (a[2:] if g and B else a[1:]))) + "."
     s2 = looking_back(out, base, today)
     c = [("labour_force", L["unemployment_rate"]["period"], "M", lambda p: f"{month(p)} jobs figures"), ("cpi", L["trimmed_mean_annual"]["period"], "M", lambda p: f"{month(p)} inflation figures"),
