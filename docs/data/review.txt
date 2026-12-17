@@ -1,8 +1,8 @@
-SNOWGUM MACRO REVIEW  (generated 2026-12-16T23:53+00:00 UTC)
+SNOWGUM MACRO REVIEW  (generated 2026-12-17T01:01+00:00 UTC)
 
 LATEST OFFICIAL FIGURES
 
-unemployment_rate: 2026-05 4.40,  2026-06 4.45,  2026-07 4.50,  2026-08 4.67,  2026-09 4.74,  2026-10 4.86
+unemployment_rate: 2026-06 4.45,  2026-07 4.50,  2026-08 4.67,  2026-09 4.74,  2026-10 4.86,  2026-11 4.83
     source: M13: Unemployment rate | 3: Persons | 1599: Total (age) | 20: Seasonally Adjusted | AUS: Australia | M: Monthly | PCT: Percent
 gdp_qoq: 2025Q2 0.90,  2025Q3 0.40,  2025Q4 0.80,  2026Q1 0.30,  2026Q2 0.50,  2026Q3 0.30
     source: M2: Chain volume measures - Percentage changes | GPM: Gross domestic product | 20: Seasonally Adjusted | AUS: Australia | Q: Quarterly | PCT: Percent
@@ -13,28 +13,28 @@ cash_rate_target: 2026-12-09 4.85,  2026-12-10 4.85,  2026-12-11 4.85,  2026-12-
 
 TAYLOR RULE INPUTS AND RESULT
 
-inputs: cash=4.85, pi=3.8, u=4.86483265, nairu=4.9, rstar=1.0, pit=2.5, okun=2.0
-  taylor   : 5.49%   (cash rate 4.85%)
-  balanced : 5.52%   (cash rate 4.85%)
-  inertial : 4.95%   (cash rate 4.85%)
+inputs: cash=4.85, pi=3.8, u=4.83083193, nairu=4.9, rstar=1.0, pit=2.5, okun=2.0
+  taylor   : 5.52%   (cash rate 4.85%)
+  balanced : 5.59%   (cash rate 4.85%)
+  inertial : 4.96%   (cash rate 4.85%)
   UNVERIFIED assumptions still in use: okun
 
 SAHM RULE (monthly: 3-month average, its 12-month low, and the gap)
 
-  2025-09   avg 4.32   low 3.99   sahm 0.32
   2025-10   avg 4.33   low 3.99   sahm 0.33
   2025-11   avg 4.35   low 3.99   sahm 0.36
-  2025-12   avg 4.24   low 3.99   sahm 0.24
+  2025-12   avg 4.23   low 3.99   sahm 0.24
   2026-01   avg 4.16   low 4.01   sahm 0.15
   2026-02   avg 4.16   low 4.06   sahm 0.10
   2026-03   avg 4.22   low 4.07   sahm 0.15
-  2026-04   avg 4.36   low 4.07   sahm 0.29
+  2026-04   avg 4.37   low 4.07   sahm 0.29
   2026-05   avg 4.40   low 4.09   sahm 0.31
   2026-06   avg 4.45   low 4.16   sahm 0.29
   2026-07   avg 4.45   low 4.16   sahm 0.29
   2026-08   avg 4.54   low 4.16   sahm 0.38
   2026-09   avg 4.64   low 4.16   sahm 0.48
   2026-10   avg 4.76   low 4.16   sahm 0.60
+  2026-11   avg 4.81   low 4.16   sahm 0.65
 calibrated threshold (standard 3-month vs 12-month definition): 1.00; near-best range 0.60 to 1.15; episodes 4; leave-one-out caught 4 of 4; fit: 0 missed, 0 false alarms
 episodes used: GDP technical recessions ['1981-10', '1982-07', '1991-01', '2020-01']; unemployment surges ['1981-10', '1989-12', '2008-08', '2020-02']; merged ['1981-10', '1989-12', '2008-08', '2020-01']
 what each threshold would have done (standard definition): caught / missed / false alarms
@@ -42,7 +42,7 @@ what each threshold would have done (standard definition): caught / missed / fal
   0.30: 4 / 0 / 7   alarms at 1981-09, 1986-09, 1990-03, 1996-09, 2001-02, 2008-12, 2013-03, 2014-07, 2020-04, 2023-12, 2025-09
   0.40: 4 / 0 / 5   alarms at 1981-12, 1986-09, 1990-04, 2001-04, 2009-01, 2013-04, 2014-07, 2020-04, 2023-12, 2026-09   PENDING: 2026-09
   0.50: 4 / 0 / 4   alarms at 1982-02, 1986-11, 1990-06, 2001-04, 2009-01, 2013-06, 2014-11, 2020-05, 2026-10   PENDING: 2026-10
-  0.60: 4 / 0 / 1   alarms at 1982-03, 1990-06, 2001-05, 2009-02, 2020-05
+  0.60: 4 / 0 / 1   alarms at 1982-03, 1990-06, 2001-05, 2009-02, 2020-05, 2026-11   PENDING: 2026-11
   0.70: 4 / 0 / 1   alarms at 1982-04, 1990-07, 2001-05, 2009-02, 2020-05
   0.75: 4 / 0 / 1   alarms at 1982-04, 1990-07, 2001-06, 2009-02, 2020-05
   0.80: 4 / 0 / 1   alarms at 1982-04, 1990-07, 2001-06, 2009-02, 2020-05
@@ -52,19 +52,19 @@ what each threshold would have done (standard definition): caught / missed / fal
   1.20: 3 / 1 / 2   alarms at 1982-08, 1990-09, 1992-07, 2009-03, 2020-06
 sensitivity only: best over other smoothing/lookback choices = {'k': 3.0, 'lb': 15.0, 'thr': 1.1, 'hits': 4.0, 'misses': 0.0, 'false': 0.0, 'loss': 0.0}; leave-one-out caught 3
 unemployment needed for next print(s) to reach each threshold (None = cannot):
-  threshold 0.5: h1: 4.38, h2: 4.56, h3: 4.66
-  threshold 0.75: h1: 5.13, h2: 4.94, h3: 4.91
-  threshold 1.0: h1: 5.88, h2: 5.31, h3: 5.16
+  threshold 0.5: h1: 4.29, h2: 4.58, h3: 4.66
+  threshold 0.75: h1: 5.04, h2: 4.95, h3: 4.91
+  threshold 1.0: h1: 5.79, h2: 5.33, h3: 5.16
 
 INTEGRITY CHECKS
 
 PASS  unemployment_rate: identity matches pinned  -  M13: Unemployment rate | 3: Persons | 1599: Total (age) | 20: Seasonally Adjusted | AUS: Australia | M: Monthly | PCT: Percent
 PASS  gdp_qoq: identity matches pinned  -  M2: Chain volume measures - Percentage changes | GPM: Gross domestic product | 20: Seasonally Adjusted | AUS: Australia | Q: Quarterly | PCT: Percent
 PASS  trimmed_mean_annual: identity matches pinned  -  3: Percentage change from previous year | 999902: Trimmed Mean | 20: Seasonally Adjusted | 50: Australia | M: Monthly | PCT: Percent
-PASS  unemployment_rate: no gaps or duplicates  -  585 obs
+PASS  unemployment_rate: no gaps or duplicates  -  586 obs
 PASS  unemployment_rate: values within [0,25]  -  min 3.43, max 11.22
-PASS  unemployment_rate: fresh  -  latest 2026-10, 46 days old (limit 56)
-PASS  unemployment_rate: revisions vs previous snapshot  -  max revision 0.00 (tolerance 1.0)
+PASS  unemployment_rate: fresh  -  latest 2026-11, 16 days old (limit 56)
+PASS  unemployment_rate: revisions vs previous snapshot  -  max revision 0.01 (tolerance 1.0)
 PASS  gdp_qoq: no gaps or duplicates  -  195 obs
 PASS  gdp_qoq: values within [-12,12]  -  min -7.10, max 3.60
 PASS  gdp_qoq: fresh  -  latest 2026Q3, 77 days old (limit 160)

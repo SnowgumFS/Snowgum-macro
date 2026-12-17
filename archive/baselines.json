@@ -45,5 +45,51 @@
    ]
   },
   "recovered": "from commit c4d4480, the last file published before the decision"
+ },
+ {
+  "events": [
+   {
+    "kind": "labour_force",
+    "period": "2026-11",
+    "date": "2026-12-17"
+   }
+  ],
+  "figures_from": "2026-12-16T23:53+00:00",
+  "values": {
+   "unemployment": [
+    "2026-10",
+    4.9
+   ],
+   "cash": [
+    "",
+    4.85
+   ],
+   "trimmed": [
+    "2026-10",
+    3.8
+   ],
+   "sahm": [
+    "2026-10",
+    0.6
+   ],
+   "gdp_official": [
+    "2026Q3",
+    0.3
+   ],
+   "inflation": [
+    "2026Q3",
+    3.8
+   ],
+   "gdp_now": [
+    "2026Q4",
+    0.22,
+    "trend_adj/blended"
+   ],
+   "gdp_next": [
+    "2027Q1",
+    0.35,
+    "trend_adj/blended"
+   ]
+  }
  }
 ]
