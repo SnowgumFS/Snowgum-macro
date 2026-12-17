@@ -15,6 +15,7 @@
 {"date": "2026-12-15", "quarter": "2026Q4", "point": 0.25, "lo": -0.02, "hi": 0.63, "model": "trend_adj", "inputs": "blended"},
 {"date": "2026-12-16", "quarter": "2026Q4", "point": 0.22, "lo": -0.04, "hi": 0.61, "model": "trend_adj", "inputs": "blended"},
 {"date": "2026-12-17", "quarter": "2026Q4", "point": 0.22, "lo": -0.05, "hi": 0.6, "model": "trend_adj", "inputs": "blended"},
+{"date": "2026-12-18", "quarter": "2026Q4", "point": 0.22, "lo": -0.05, "hi": 0.6, "model": "trend_adj", "inputs": "blended"},
 {"date": "2026-12-02", "quarter": "2027Q1", "point": 0.41, "lo": null, "hi": null, "model": "ridge_cv_trend", "inputs": "public"},
 {"date": "2026-12-03", "quarter": "2027Q1", "point": 0.36, "lo": 0.08, "hi": 0.7, "model": "trend_adj", "inputs": "blended"},
 {"date": "2026-12-04", "quarter": "2027Q1", "point": 0.36, "lo": 0.08, "hi": 0.7, "model": "trend_adj", "inputs": "blended"},
@@ -30,5 +31,6 @@
 {"date": "2026-12-14", "quarter": "2027Q1", "point": 0.36, "lo": 0.09, "hi": 0.7, "model": "trend_adj", "inputs": "blended"},
 {"date": "2026-12-15", "quarter": "2027Q1", "point": 0.36, "lo": 0.09, "hi": 0.7, "model": "trend_adj", "inputs": "blended"},
 {"date": "2026-12-16", "quarter": "2027Q1", "point": 0.35, "lo": 0.08, "hi": 0.69, "model": "trend_adj", "inputs": "blended"},
-{"date": "2026-12-17", "quarter": "2027Q1", "point": 0.35, "lo": 0.07, "hi": 0.69, "model": "trend_adj", "inputs": "blended"}
+{"date": "2026-12-17", "quarter": "2027Q1", "point": 0.35, "lo": 0.07, "hi": 0.69, "model": "trend_adj", "inputs": "blended"},
+{"date": "2026-12-18", "quarter": "2027Q1", "point": 0.35, "lo": 0.07, "hi": 0.69, "model": "trend_adj", "inputs": "blended"}
 ]
