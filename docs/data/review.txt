@@ -1,4 +1,4 @@
-SNOWGUM MACRO REVIEW  (generated 2026-12-17T01:02+00:00 UTC)
+SNOWGUM MACRO REVIEW  (generated 2026-12-17T01:04+00:00 UTC)
 
 LATEST OFFICIAL FIGURES
 
@@ -64,7 +64,7 @@ PASS  trimmed_mean_annual: identity matches pinned  -  3: Percentage change from
 PASS  unemployment_rate: no gaps or duplicates  -  586 obs
 PASS  unemployment_rate: values within [0,25]  -  min 3.43, max 11.22
 PASS  unemployment_rate: fresh  -  latest 2026-11, 16 days old (limit 56)
-PASS  unemployment_rate: revisions vs previous snapshot  -  max revision 0.01 (tolerance 1.0)
+PASS  unemployment_rate: revisions vs previous snapshot  -  max revision 0.00 (tolerance 1.0)
 PASS  gdp_qoq: no gaps or duplicates  -  195 obs
 PASS  gdp_qoq: values within [-12,12]  -  min -7.10, max 3.60
 PASS  gdp_qoq: fresh  -  latest 2026Q3, 77 days old (limit 160)
