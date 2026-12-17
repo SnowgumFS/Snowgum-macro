@@ -83,7 +83,7 @@ def test_inflation_pace(m3, words):
 def H(x, thr=1.0, need=5.1):
     return {"watch": {"av": 4.0 + x, "la": 4.0, "last": "2030-02", "uo": 4.9}, "calibrated": {"thr": thr}, "trigger_levels": {f"{k}": {"h1": need} for k in (0.5, 0.75, thr)}, "series": [[0, 4.5, 4, x]] * 4}
 
-@pytest.mark.parametrize("x,yes,no", [(0.1, ["not rising fast enough"], ["Snowgum"]), (0.3, ["is rising, but not fast enough to pass the US"], []), (0.49, ["not fast enough"], []),
+@pytest.mark.parametrize("x,yes,no", [(0.1, ["not rising fast enough"], ["Snowgum"]), (0.3, ["has risen, but not fast enough to pass the US"], []), (0.49, ["not fast enough"], []),
                                       (0.5, ["pass the US warning level, but not the higher level RBA"], ["Snowgum"]), (0.74, ["but not the higher level RBA"], []),
                                       (0.75, ["but not Snowgum’s own"], []), (0.99, ["but not Snowgum’s own"], []), (1.0, ["and Snowgum’s own"], ["but not"])])
 def test_sahm_names_exactly_the_levels_passed(x, yes, no):
@@ -210,3 +210,17 @@ def test_no_warning_without_the_flag(flag):
 def test_the_warning_survives_a_missing_record_and_a_negative_estimate(monkeypatch):
     s = P.build(OUT(gdp=weak(-0.2)), cash(("2029-06-01", 4.0)), R0, TODAY, None, None, CAL, ST, NONE)["plain"]["summary"][0]; assert "risk of a fall" not in s and "below zero" in s
     monkeypatch.setattr(P, "WEAK_RECORD", NONE); t = P.gdp(weak(), None, CAL, TODAY); assert "higher than normal." in t and "past quarters" not in t
+
+@pytest.mark.parametrize("avg,u,now,words", [
+    ((4.5, 4.6, 4.7, 4.8), (4.86, 4.83), 4.83, "unemployment is 4.8%, though its three-month average is still rising."), ((4.5, 4.6, 4.7, 4.8), (4.83, 4.86), 4.86, "unemployment is 4.9% and rising."),
+    ((4.5, 4.6, 4.7, 4.8), (4.81, 4.79), 4.79, "unemployment is 4.8% and rising."), ((4.8, 4.7, 4.6, 4.5), (4.4, 4.52), 4.52, "unemployment is 4.5%, though its three-month average is still falling."),
+    ((4.8, 4.8, 4.8, 4.8), (4.9, 4.8), 4.8, "unemployment is 4.8%."), ((4.5, 4.6, 4.7, 4.8), None, 4.8, "unemployment is 4.8% and rising.")])
+def test_the_jobless_direction_never_contradicts_the_latest_month(avg, u, now, words):
+    o = OUT(); o["sahm"] = {**o["sahm"], "series": [[2030 + i / 12, a, 4.0, a - 4.0] for i, a in enumerate(avg)]}; o["latest"]["unemployment_rate"]["value"] = now
+    if u: o["sahm"]["u"] = [[2030.1, u[0]], [2030.2, u[1]]]
+    else: o["sahm"].pop("u", None)
+    assert P.build(o, cash(("2029-06-01", 4.0)), R0, TODAY, None, None, CAL, ST, NONE)["plain"]["summary"][0].endswith(words)
+
+@pytest.mark.parametrize("gap", [0.3, 0.6, 0.8, 1.2])
+def test_the_sahm_card_says_has_risen_so_a_small_monthly_dip_does_not_contradict_it(gap):
+    t = P.sahm(H(gap), CAL, TODAY); assert t.startswith("Unemployment has risen") and "is rising" not in t
