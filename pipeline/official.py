@@ -51,17 +51,23 @@ def settle(g, root=None, level=None, today=None):
         f.write_text(json.dumps(r, indent=1) + "\n"); done.append(r["quarter"])
     return done
 
+def exact(r):
+    """First-published growth worked out from the ABS dollar figures, to 0.01 points. Used only if it agrees with the published figure, which the ABS
+    rounds to 0.1; otherwise None, and the published figure is used."""
+    p, x = r.get("published"), r.get("published_unrounded")
+    return x if p is not None and x is not None and abs(x - p) <= 0.0501 else None
+
 def scoreboard(root=None, current=None):
     """Every official estimate beside the ABS figure and trend, newest first, with average misses once any quarter is settled."""
     rows = [json.loads(f.read_text()) for f in sorted(pathlib.Path(root or DIR).glob("*.json"), reverse=True)]
     if not rows: return None
     out = []
     for r in rows:
-        p, n = r.get("published"), r.get("note")
-        miss = lambda v: None if p is None or v is None else round(abs(v - p), 2)
+        p, n, x = r.get("published"), r.get("note"), exact(r); ref = p if x is None else x      # misses are measured against the figure before rounding
+        miss = lambda v: None if ref is None or v is None else round(abs(v - ref), 2)
         a, b = miss(r["estimate"]), miss(r.get("trend"))
         if n is None and current and r["model"] != current: n = "Made by a different method from today’s headline."
-        out.append({"quarter": r["quarter"], "estimate": r["estimate"], "trend": r.get("trend"), "published": p, "miss": a, "trend_miss": b,
+        out.append({"quarter": r["quarter"], "estimate": r["estimate"], "trend": r.get("trend"), "published": p, "published_exact": x, "miss": a, "trend_miss": b,
                     "counts": r.get("counts", True), "closer": None if a is None or b is None else "estimate" if a < b else "trend" if b < a else "equal", "made": r["run_at"][:10], "timing": r["made"], "note": n})
     s = [r for r in out if r["closer"] and r["counts"]]                       # a record marked counts: false is shown but not averaged
     return {"rows": out, "settled": len(s), "enough": len(s) >= FEW, "mean_miss": round(sum(r["miss"] for r in s) / len(s), 2) if s else None,

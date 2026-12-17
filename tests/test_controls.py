@@ -47,13 +47,22 @@ def test_the_release_morning_is_the_fallback_and_an_unknown_date_saves_nothing(t
 def test_first_published_figure_is_kept_for_good(tmp_path):
     O.save(est("2027-03-02T12:50+11:00", 0.21), CAL, tmp_path); g = pd.Series([0.3, 0.4], index=pd.period_range("2026Q3", periods=2, freq="Q"))
     assert O.settle(g.iloc[:1], tmp_path) == [] and O.settle(g, tmp_path) == ["2026Q4"]; g.iloc[-1] = 0.9
-    assert O.settle(g, tmp_path) == [] and O.scoreboard(tmp_path)["rows"][0] == {"quarter": "2026Q4", "estimate": 0.21, "trend": 0.45, "published": 0.4, "miss": 0.19, "trend_miss": 0.05, "counts": True, "closer": "trend", "made": "2027-03-02", "timing": "final", "note": None}
+    assert O.settle(g, tmp_path) == [] and O.scoreboard(tmp_path)["rows"][0] == {"quarter": "2026Q4", "estimate": 0.21, "trend": 0.45, "published": 0.4, "published_exact": None, "miss": 0.19, "trend_miss": 0.05, "counts": True, "closer": "trend", "made": "2027-03-02", "timing": "final", "note": None}
     assert O.save(est("2027-03-02T18:00+11:00", 0.4), CAL, tmp_path) is None                                   # nothing can be rewritten after the fact
 
 def test_september_2026_is_shown_but_not_counted():
     s = O.scoreboard("archive/gdp_official"); r = s["rows"][-1]; e = json.load(open("archive/nowcast_vintages/2026-12-01.json"))["live"]
     assert (r["quarter"], r["estimate"], r["published"], r["trend"]) == ("2026Q3", 0.35, 0.3, 0.47) and "not today’s" in r["note"] and not r["counts"]
     assert round(e["combo_anchored_ex"]["prev"]["point"], 2) == 0.35 and round(e["trend_only"]["prev"]["point"], 2) == 0.47
+
+def test_misses_are_measured_before_the_abs_rounds(tmp_path):
+    g = pd.Series([0.3, 0.4], index=pd.period_range("2026Q3", periods=2, freq="Q")); L = pd.Series([100000.0, 100438.0], index=g.index)
+    O.save(est("2027-03-02T12:50+11:00", 0.42), CAL, tmp_path); O.settle(g, tmp_path, L); r = O.scoreboard(tmp_path)["rows"][0]
+    assert (r["published"], r["published_exact"], r["miss"], r["trend_miss"], r["closer"]) == (0.4, 0.44, 0.02, 0.01, "trend")
+    assert O.exact({"published": 0.4, "published_unrounded": 0.46}) is None and O.exact({"published": 0.4}) is None and O.exact({"published": None, "published_unrounded": 0.4}) is None      # a figure that cannot round to the published one is not used
+
+def test_september_2026_shows_both_figures():
+    r = O.scoreboard("archive/gdp_official")["rows"][-1]; assert (r["published"], r["published_exact"], r["miss"], r["trend_miss"]) == (0.3, 0.34, 0.01, 0.13)
 
 def test_a_published_quarter_is_never_still_shown_as_a_forecast(tmp_path, monkeypatch):
     monkeypatch.setattr(O, "DIR", tmp_path); g = pd.Series([0.3, 0.4], index=pd.period_range("2026Q3", periods=2, freq="Q")); b = {**est("2027-03-03T08:00+11:00", 0.21), "as_of": "2027-03-03"}
