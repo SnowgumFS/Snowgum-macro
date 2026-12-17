@@ -113,9 +113,9 @@ def test_a_negative_estimate_is_called_shrinking_only_when_the_whole_range_is(po
 
 def test_likely_is_said_only_when_past_ranges_earned_it():
     x = {"point": 0.22, "lo": -0.04, "hi": 0.61}
-    assert P.gdp_shown(x, {"share": 0.75, "n": 59}) == {"about": "about 0.2%", "range": "0.0% to 0.6%", "word": "likely range"}
-    assert P.gdp_shown(x, {"share": 0.60, "n": 59})["word"] == "range" and P.gdp_shown(x, None)["word"] == "range" and P.gdp_shown({"point": -0.35}, None) == {"about": "about -0.4%", "range": None, "word": "range"}
-    assert P.gdp_shown({"point": -0.04}, None)["about"] == "about zero"
+    assert P.gdp_shown(x, {"share": 0.75, "n": 59}) == {"about": "0.22%", "range": "-0.04% to 0.61%", "word": "likely range"}
+    assert P.gdp_shown(x, {"share": 0.60, "n": 59})["word"] == "range" and P.gdp_shown(x, None)["word"] == "range" and P.gdp_shown({"point": -0.35}, None) == {"about": "-0.35%", "range": None, "word": "range"}
+    assert P.gdp_shown({"point": -0.04}, None)["about"] == "-0.04%"
     assert "likely" not in P.gdp(GR(-0.1, -0.4, 0.3, share=0.5), None, CAL, TODAY)
 
 def test_rounding_is_the_same_as_on_the_page():
@@ -138,7 +138,7 @@ def test_summary_compares_with_the_figures_before_the_last_major_release(tmp_pat
     assert b["plain"]["summary"][1] == "Compared with just before the March jobs figures on 18 April, unemployment is 5.1%, up from 4.9%."
     for d, g in (("2030-04-18", 0.31), ("2030-04-19", 0.31), ("2030-04-22", 0.31)):                                              # later refreshes keep the same comparison, not yesterday's
         b = go(day_out(f"{d}T05:00+00:00", "2030-03", 5.1, g), b, f, d)
-        assert b["plain"]["summary"][1] == "Compared with just before the March jobs figures on 18 April, unemployment is 5.1%, up from 4.9% and our March quarter growth estimate has moved from about 0.4% to about 0.3%."
+        assert b["plain"]["summary"][1] == "Compared with just before the March jobs figures on 18 April, unemployment is 5.1%, up from 4.9% and our March quarter growth estimate has moved from 0.42% to 0.31%."
     assert len(json.loads(f.read_text())) == 1
     c = day_out("2030-04-24T02:00+00:00", "2030-03", 5.1, 0.31); c["latest"]["trimmed_mean_annual"] = {"period": "2030-03", "value": 3.4}
     s = go(c, b, f, "2030-04-24")["plain"]["summary"][1]; assert s == "Compared with just before the March inflation figures on 24 April, trimmed mean inflation over the year is unchanged at 3.4%."
@@ -174,7 +174,7 @@ def test_changes_report_new_data_rolls_and_ignore_tiny_moves():
     b["unemployment"] = ["2030-03", 5.1]; b["cash"] = ["", 4.25]; b["gdp_official"] = ["2030Q1", -0.2]
     b["gdp_now"], b["gdp_next"] = ["2030Q2", 0.1, m], ["2030Q3", 0.4, m]                      # quarters rolled on: compare like with like
     assert P.changes(b, a) == ["the ABS has reported that the economy shrank 0.2% in the March quarter", "the cash rate has gone from 4.00% to 4.25%", "unemployment is 5.1%, up from 4.9%",
-                               "our June quarter growth estimate has moved from about 0.4% to about 0.1%"]
+                               "our June quarter growth estimate has moved from 0.40% to 0.10%"]
 
 def test_the_recovered_baseline_matches_what_was_published():
     b = json.loads(pathlib.Path("archive/baselines.json").read_text())

@@ -84,7 +84,8 @@ def official_print(g, root=None):
     f = pathlib.Path(root or official.DIR) / f"{g.index[-1]}.json"
     if not f.exists(): return None
     r = json.loads(f.read_text()); p = float(g.iloc[-1])
-    return {"quarter": r["quarter"], "published": round(p, 2), "estimate": r["estimate"], "error": round(r["estimate"] - p, 2), "vintage": r["run_at"][:10], "model": r["model"]}
+    x = official.exact({**r, "published": p}); ref = p if x is None else x
+    return {"quarter": r["quarter"], "published": round(p, 2), "published_exact": x, "estimate": r["estimate"], "error": round(r["estimate"] - ref, 2), "vintage": r["run_at"][:10], "model": r["model"]}
 
 def info_scale(blob, off, h):
     """How much wider (or narrower) the error is at today's distance from the quarter end than at the horizon's backtest date,

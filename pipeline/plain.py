@@ -105,8 +105,6 @@ def due(d, today):
     return "" if d is None else " due today" if d == pd.Timestamp(today) else f" due on {day(d, today)}"
 
 # ---------- one function per card ----------
-def about(x): return "about zero" if rnd(x, 1) == 0 else f"about {pct(x)}"
-
 def weak_record(path=None):
     """How often growth fell in past quarters when surveys were this weak, and otherwise. None if the file is missing: the count is then left out."""
     try: r = yaml.safe_load(open(path or WEAK_RECORD)); return r if all(isinstance(r[k], int) for k in ("weak_falls", "weak_quarters", "other_falls", "other_quarters", "weak_range_held")) else None
@@ -120,11 +118,12 @@ def risk(x, rec):
     return s
 
 def gdp_shown(x, record=None):
-    """What the card prints for one horizon: a figure and range rounded to 0.1 points, and the word that past performance supports."""
+    """What the card prints for one horizon: the estimate and range to 0.01 points (Matthew, 17 December 2026), and the word that past performance
+    supports. The key is still called 'about' because saved page designs read it by that name."""
     lo, hi = x.get("lo"), x.get("hi"); word = "likely range" if record and record["share"] >= LIKELY else "range"
     if x.get("weak_surveys"):                          # the same rule applied to weak quarters, where ranges have held less often
         w = weak_record(); word = word if w and w["weak_range_held"] / w["weak_quarters"] >= LIKELY else "range"
-    return {"about": about(x["point"]), "range": None if lo is None or hi is None else f"{pct(lo)} to {pct(hi)}", "word": word}
+    return {"about": pct(x["point"], 2), "range": None if lo is None or hi is None else f"{pct(lo, 2)} to {pct(hi, 2)}", "word": word}
 
 def gdp_lead(x, word="range"):
     """(first sentence of the card, the same idea as a clause for the summary), for an estimate x with a trend."""
@@ -235,7 +234,7 @@ def changes(new, old, kinds=()):
     for k in ("gdp_prev", "gdp_now", "gdp_next"):
         o = est.get(new[k][0]) if k in new else None
         if o and o[2:] == new[k][2:] and abs(rnd(new[k][1] - o[1], 2)) >= MOVE and rnd(new[k][1], 1) != rnd(o[1], 1):
-            out.append(f"our {qname(new[k][0])} growth estimate has moved from {about(o[1])} to {about(new[k][1])}")
+            out.append(f"our {qname(new[k][0])} growth estimate has moved from {pct(o[1], 2)} to {pct(new[k][1], 2)}")
     if has("inflation") and old["inflation"][1] != new["inflation"][1]: out.append(f"our inflation trend has moved from {pct(old['inflation'][1])} to {pct(new['inflation'][1])}")
     return out
 
