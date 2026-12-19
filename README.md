@@ -33,7 +33,8 @@ The plain-English sentences are written by rule from the same numbers (`plain.py
 
 ## Safeguards
 1. Every series must match its pinned identity (`config/pinned.json`) and pass checks for gaps, duplicates, ranges, freshness and revisions
-   (`verify.py`). The Sahm code is checked against the Fed's published US series. If a critical check fails, nothing is published and the last good file stays.
+   (`verify.py`). The Sahm code is checked against the Fed's published US series. If that US site cannot be read, the last
+   comparison that passed stands while the Sahm code is unchanged, and is flagged after 30 days. If a critical check fails, nothing is published and the last good file stays.
 2. Tests run before every refresh: the short set (`tests/conftest.py` lists it and says why it is safe) if the full suite has already passed on the
    same code, otherwise the full suite. Library versions are fixed in `constraints.txt`.
 3. A dated copy of each raw file is kept whenever it changes (`archive/`).
