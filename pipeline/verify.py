@@ -1,5 +1,5 @@
 """Integrity checks. Any failed critical check stops publication; the last good file stays live."""
-import io
+import hashlib, inspect, io, json, pathlib
 import numpy as np, pandas as pd
 from .http import get
 from .models import sahm
@@ -35,9 +35,21 @@ def _fred(sid):
     s.index = pd.PeriodIndex(pd.to_datetime(df.iloc[:, 0]), freq="M")
     return s.dropna()
 
-def check_sahm_vs_fred(tol=0.15, months=60):
-    """Our Sahm code must reproduce the Fed's published US series. Picks the window convention that matches."""
-    u, ref = _fred("UNRATE"), _fred("SAHMREALTIME")
+SAHM_RECORD = pathlib.Path("archive/sahm_check.json")      # the last time the comparison with FRED was actually made and passed
+SAHM_RECORD_DAYS = 30                                      # older than this, the check is flagged (and the watchdog raises an alert)
+
+def _sahm_code(): return hashlib.sha256(inspect.getsource(sahm).encode()).hexdigest()
+
+def check_sahm_vs_fred(today=None, tol=0.15, months=60):
+    """Our Sahm code must reproduce the Fed's published US series. Picks the window convention that matches.
+    This tests our code, not our data: no US figure feeds the dashboard. So when FRED cannot be read, the last comparison that passed still
+    stands, provided the Sahm code is exactly the code it tested. It is flagged once that comparison is over SAHM_RECORD_DAYS old. A comparison
+    that is made and fails, or changed code that cannot be compared, stops publication."""
+    name, today = "Sahm code reproduces FRED SAHMREALTIME", pd.Timestamp(today or pd.Timestamp.today()).normalize()
+    try:
+        u, ref = _fred("UNRATE"), _fred("SAHMREALTIME")
+    except Exception as e:
+        return _sahm_from_record(name, today, e)
     best = None
     for inc in (True, False):
         mine = sahm(u, include_current=inc)["sahm"]
@@ -45,5 +57,19 @@ def check_sahm_vs_fred(tol=0.15, months=60):
         err = (mine[c] - ref[c]).abs().max()
         if best is None or err < best[1]:
             best = (inc, err)
-    return _res("Sahm code reproduces FRED SAHMREALTIME", best[1] <= tol,
+    ok = bool(best[1] <= tol)
+    if ok:
+        SAHM_RECORD.parent.mkdir(parents=True, exist_ok=True)
+        SAHM_RECORD.write_text(json.dumps({"verified_on": str(today.date()), "include_current": best[0], "max_abs_difference": round(float(best[1]), 3), "sahm_code_sha256": _sahm_code()}, indent=1) + "\n")
+    return _res(name, ok,
                 f"include_current={best[0]}, max abs difference {best[1]:.3f} over {months} months (tolerance {tol}; real-time vs revised data explains small gaps)"), best[0]
+
+def _sahm_from_record(name, today, why):
+    print("::warning::FRED could not be read, so the Sahm code was not compared today:", why)
+    r = json.loads(SAHM_RECORD.read_text()) if SAHM_RECORD.exists() else None
+    if r is None or r["sahm_code_sha256"] != _sahm_code():
+        reason = "there is no earlier comparison on file" if r is None else f"the Sahm code has changed since the last comparison ({r['verified_on']})"
+        return _res(name, False, f"FRED could not be read and {reason}"), bool(r and r["include_current"])
+    age = (today - pd.Timestamp(r["verified_on"])).days
+    return _res(name, age <= SAHM_RECORD_DAYS, f"FRED could not be read today. Last compared {r['verified_on']} ({age} days ago, limit {SAHM_RECORD_DAYS}) on the same code: "
+                f"include_current={r['include_current']}, max abs difference {r['max_abs_difference']:.3f}", critical=False), r["include_current"]

@@ -149,7 +149,7 @@ def run(cfg, ass):
         if prev.exists():
             old = pd.Series(json.loads(prev.read_text()))
             checks.append(verify.check_revisions(name, pd.Series({str(k): v for k, v in s.items()}), old, spec.get("revision_tol", 1.0)))
-    fred_check, inc = verify.check_sahm_vs_fred()
+    fred_check, inc = verify.check_sahm_vs_fred(today)
     checks.append(fred_check)
     bad = [c for c in checks if c["critical"] and not c["ok"]]
     if bad:
