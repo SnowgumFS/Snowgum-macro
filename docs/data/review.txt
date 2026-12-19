@@ -1,4 +1,4 @@
-SNOWGUM MACRO REVIEW  (generated 2026-12-19T22:01+00:00 UTC)
+SNOWGUM MACRO REVIEW  (generated 2026-12-19T22:39+00:00 UTC)
 
 LATEST OFFICIAL FIGURES
 
@@ -76,7 +76,7 @@ PASS  trimmed_mean_annual: revisions vs previous snapshot  -  max revision 0.00 
 PASS  cash_rate_target: values within [0,20]  -  min 0.10, max 4.85
 PASS  cash_rate_target: fresh  -  latest 2026-12-17 00:00:00, 3 days old (limit 10)
 PASS  cash_rate_target: revisions vs previous snapshot  -  max revision 0.00 (tolerance 1.0)
-PASS  Sahm code reproduces FRED SAHMREALTIME  -  include_current=False, max abs difference 0.130 over 60 months (tolerance 0.15; real-time vs revised data explains small gaps)
+PASS  Sahm code reproduces FRED SAHMREALTIME  -  FRED could not be read today. Last compared 2026-12-19 (1 days ago, limit 30) on the same code: include_current=False, max abs difference 0.130
 PASS  gdp_annual: chain-volume level agrees with published q/q growth  -  ANA_EXP chain-volume GDP to 2026Q3: q/q 0.34% vs published 0.3% (2026Q3); year-ended 1.91%
 PASS  release calendar covers the next jobs, inflation and RBA dates  -  config/release_calendar.yaml, checked 2026-12-16
 PASS  RBA statement matches the latest decision  -  latest decision 2026-12-08 (held); statement on file
