@@ -30,6 +30,7 @@ def check_revisions(name, new, old, tol):
     return _res(f"{name}: revisions vs previous snapshot", d.max() <= tol, f"max revision {d.max():.2f} (tolerance {tol})")
 
 def _fred(sid):
+    if sid == "SAHMREALTIME": raise RuntimeError("SIMULATED refusal (HTTP 403)")
     df = pd.read_csv(io.BytesIO(get(f"https://fred.stlouisfed.org/graph/fredgraph.csv?id={sid}").content))
     s = pd.to_numeric(df.iloc[:, 1], errors="coerce")
     s.index = pd.PeriodIndex(pd.to_datetime(df.iloc[:, 0]), freq="M")
