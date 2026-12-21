@@ -38,5 +38,5 @@
 {"date": "2026-12-18", "quarter": "2027Q1", "point": 0.35, "lo": 0.07, "hi": 0.69, "model": "trend_adj", "inputs": "blended"},
 {"date": "2026-12-19", "quarter": "2027Q1", "point": 0.35, "lo": 0.07, "hi": 0.69, "model": "trend_adj", "inputs": "blended"},
 {"date": "2026-12-20", "quarter": "2027Q1", "point": 0.35, "lo": 0.07, "hi": 0.69, "model": "trend_adj", "inputs": "blended"},
-{"date": "2026-12-21", "quarter": "2027Q1", "point": 0.35, "lo": 0.07, "hi": 0.69, "model": "trend_adj", "inputs": "blended"}
+{"date": "2026-12-21", "quarter": "2027Q1", "point": 0.35, "lo": 0.07, "hi": 0.68, "model": "trend_adj", "inputs": "blended"}
 ]
