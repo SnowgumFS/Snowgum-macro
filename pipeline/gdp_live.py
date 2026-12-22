@@ -60,7 +60,7 @@ def fall_odds(g, panel, specs, tq):
         try:
             rec[h] = risk.record(index_history(panel, specs, h=h), g, h); x = risk.live_odds(index_history(panel, specs, t, back), g, t)
             print(f"odds of a fall, {h} {t}: record ok {rec[h]['ok']}, skill {rec[h].get('brier_skill')}, area {rec[h].get('auc')}, held out {rec[h].get('held_out')}")
-            if x and rec[h]["ok"]: odds[h] = x
+            if x and rec[h]["ok"]: odds[h] = {**x, "since": risk.last_as_high(rec[h]["rows"], x["pct"], t) if x["pct"] >= risk.HIGH else None}
         except Exception as e: print("::warning::odds of a fall not worked out:", h, type(e).__name__, e)
     return odds, rec.get("now")
 
@@ -84,6 +84,18 @@ def headline(blob, h, candidates=CANDIDATES, min_n=40):
         if sc and sc["n"] >= min_n and (best is None or sc["rmse"] < best[1]["rmse"]):
             best = (v, sc)
     return best
+
+CONTINUITY = False               # AWAITING THE OWNER'S DECISION, needed before 1 January 2027. True: see steady() below. False: today's behaviour
+def steady(blob, best, h):
+    """Continuity rule (built and tested on 22 December 2026, switched off). When a quarter ends, 'prev' takes over from 'now' and may use another model, so the
+    estimate can step with no news. With the rule on, the model already tracking the quarter stays unless the newcomer beats it by more than luck would give
+    (Diebold-Mariano p below 0.10 on the same quarters). best: (model, score) as headline() returns it."""
+    inc = headline(blob, "now")
+    if not CONTINUITY or h != "prev" or best is None or inc is None or inc[0] == best[0]: return best
+    sc = blob.get("scores", {}).get(inc[0], {}).get("prev"); a, b = (errors(blob, m, "prev", 10 ** 6) for m in (best[0], inc[0])); q = a.index.intersection(b.index)
+    if sc is None or len(q) < 40: return best
+    p = nowcast.dm_test(b[q].values, a[q].values, h=nowcast.DM_H["prev"])[1]; better = float((a[q] ** 2).mean()) < float((b[q] ** 2).mean())
+    return best if better and p == p and p < SIG else (inc[0], sc)
 
 def errors(blob, v, h, n=40):
     rows = [(pd.Period(q, "Q"), a - m) for q, a, m in blob["variants"].get(v, {}).get(h, [])]
@@ -169,6 +181,7 @@ def build(g, panel, specs, today, blob=None, vint=VINTAGES, targets=None, level=
     rec = {}; odds, turning = fall_odds(g, panel, specs, tq)
     for h, (t, back) in tq.items():
         hb = headline(blob, h, [c for c in CANDIDATES if targets or not R.VARIANTS[c].get("components")])
+        hb = steady(blob, hb, h)
         if hb is None: continue
         v, sc = hb
         r = run_live(g, panel, specs, today, v, h, t, back, targets, blob)
@@ -188,7 +201,7 @@ def build(g, panel, specs, today, blob=None, vint=VINTAGES, targets=None, level=
                               "as_of_days": r["off"], "weights": {k: round(float(w), 3) for k, w in sorted(r["weights"].items(), key=lambda kv: -kv[1])[:8]},
                               "score": sc, "beats_trend": bool(beats)}
         x = out["horizons"][h]
-        if h in odds: x["fall_odds"] = {k: odds[h][k] for k in ("pct", "usual")}; rec[h]["fall_odds"] = round(odds[h]["exact"], 3)
+        if h in odds: x["fall_odds"] = {k: odds[h][k] for k in ("pct", "usual", "since")}; rec[h]["fall_odds"] = round(odds[h]["exact"], 3)
         if v == "trend_adj" and tr is not None: x["drivers"] = drivers(tr["point"], r.get("adjustment"))
         if h == "prev":                                     # once a quarter ends a different model takes over: show what the old one says on the same data, so the step is never read as news
             hn = headline(blob, "now")

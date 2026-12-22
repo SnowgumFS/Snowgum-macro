@@ -117,6 +117,13 @@ def headline_gdp(g_pub):
         print("annual GDP for the banner not available:", e)         # the banner shows a dash; nothing to verify
         return None, None
 
+def okun_check(inputs, ass):
+    """What the range of Australian estimates of the Okun coefficient would do to the rule at the central assumptions."""
+    o = ass["okun"]
+    if "low" not in o: return None
+    at = lambda k: round(models.taylor(inputs["rstar"], inputs["nairu"], inputs["pi"], inputs["u"], inputs["pit"], k, rule="balanced"), 2)
+    return {"low": o["low"], "high": o["high"], "base": at(o["value"]), "at_low": at(o["low"]), "at_high": at(o["high"])}
+
 def run(cfg, ass):
     today, prov, checks, S = pd.Timestamp.today().normalize(), {}, [], {}
     pins = json.loads(PIN.read_text()) if PIN.exists() else {}
@@ -210,6 +217,10 @@ def run(cfg, ass):
         print("::warning::pre-release record not updated:", type(e).__name__, e)
         out["checks"].append(verify._res("pre-release GDP record updated", False, f"{type(e).__name__}: {str(e)[:200]}", critical=False))
     out["inflation_trend"] = inflation_trend.daily()
+    try:                                         # new and moved ABS release dates are taken straight from the ABS calendar, so nobody has to type them in
+        from . import release_dates, plain as _c
+        for t in release_dates.update(_c.CALENDAR, today): print("release calendar:", t)
+    except Exception as e: print("::warning::release calendar not updated:", type(e).__name__, e)
     try:                                         # the estimate's history and the comparison table: extras, so a fault leaves them out and is flagged
         from . import history, compare, plain as _p
         rel = yaml.safe_load(open(_p.CALENDAR)); seen = {**_p.markers(out), "rba": _p.rba_decision(cash, today, rel, {})["date"]}
@@ -227,11 +238,16 @@ def run(cfg, ass):
     except Exception as e:
         print("::warning::plain-English wording not generated:", type(e).__name__, e)
         out["checks"].append(verify._res("plain-English wording generated", False, f"{type(e).__name__}: {str(e)[:200]}", critical=False))
+    out["taylor"]["okun_check"] = okun_check(inputs, ass)
     from . import contract
     gone = contract.missing(out)
     out["checks"].append(verify._res("every field the approved page design needs is present", not gone, "missing: " + ", ".join(gone) if gone else f"{len(contract.NEEDS)} fields", critical=False))
     OUT.parent.mkdir(parents=True, exist_ok=True)
     OUT.write_text(json.dumps(out, separators=(",", ":"), default=float))
+    try:                                         # the same figures as plain tables, and the methods page with today's test results
+        from . import downloads
+        downloads.write(out, OUT.parent / "csv", pathlib.Path("docs/METHODS.md"))
+    except Exception as e: print("::warning::downloads not written:", type(e).__name__, e)
     try:
         from . import render_page
         render_page.render()

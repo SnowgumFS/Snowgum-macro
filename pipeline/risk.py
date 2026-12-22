@@ -206,6 +206,11 @@ def live_odds(D, g, target):
     if len(d) < 80: return None
     p, _ = logit_p(d, float(D[target])); return {"pct": rounded(p), "usual": int(round(float((d["actual"] < FALL).mean()) * 100)), "exact": p}
 
+def last_as_high(rows, pct, target, gap=8):
+    """The latest past quarter whose odds were at least today's, if it is at least two years back; otherwise None, because 'highest since' would say little."""
+    past = [q for q, p, _ in rows if p >= pct]
+    return past[-1] if past and (pd.Period(target, "Q") - pd.Period(past[-1], "Q")).n >= gap else None
+
 def main(argv=None):
     ap = argparse.ArgumentParser(); ap.add_argument("--series", required=True, help="adjust_regimes.json, start 1985Q1 (private)"); ap.add_argument("--out", required=True); a = ap.parse_args(argv)
     rows, S, J = run(json.loads(pathlib.Path(a.series).read_text())["series"])
