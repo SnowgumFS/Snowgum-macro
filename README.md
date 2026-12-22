@@ -78,5 +78,6 @@ for 1 January 2027). With the switch on, the model already tracking the quarter 
     pytest -q                              # tests (no network needed)
     python -m pipeline.build               # full refresh
     python -m pipeline.build --discover    # lists candidate series when an ABS label changes
-    python tools/check_page.py             # page check at desktop and phone width before a design release (needs playwright)
+    python tools/check_page.py             # page check at desktop, website and phone width before a design release (needs playwright)
+    python tools/check_print.py            # the printout must fit on one page (needs playwright and pypdf)
     python -m pipeline.watchdog --dry-run  # prints alerts without raising them (the run checks need GITHUB_TOKEN and PUBLIC_REPO_TOKEN)
