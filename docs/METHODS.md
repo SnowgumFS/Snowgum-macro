@@ -1,6 +1,6 @@
 # Snowgum macro dashboard: methods and current test results
 
-Rewritten by the pipeline at every refresh. This copy: 2026-12-22 21:21 UTC. 23 of 23 data checks passed.
+Rewritten by the pipeline at every refresh. This copy: 2026-12-22 22:08 UTC. 23 of 23 data checks passed.
 
 Written for an economist who wants to check the work. The code is in this repository; every rule named here can be read there.
 
