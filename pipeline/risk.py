@@ -154,6 +154,58 @@ def text(S, J):
             L.append("")
     return "\n".join(L + ["PASSES: " + json.dumps(J)])
 
+# ---------- live use ----------
+# RESULT OF THE ONE RUN (22 December 2026). No range rule passed, so the page's range is unchanged. The logistic odds passed the odds mark at prev and now:
+# Brier score 16% and 15% better than the benchmark in real time, 10% and 9% held out; area under the curve 0.92 and 0.89, 0.76 and 0.72 held out. At next
+# it did not reach 0.70 held out, so no odds are given for the next quarter. The live odds are the logit rule, refitted at every run on the same definitions.
+STEP, LOW, HIGH = 5, 10, 20                     # odds are published to the nearest STEP points; the record is grouped below LOW, LOW to HIGH, and HIGH or more
+LIVE = ("prev", "now")
+FIRST = pd.Period("1985Q1", "Q")
+
+def joined(D, g):
+    """Index and published growth side by side, pandemic out, from 1985."""
+    d = pd.DataFrame({"D": D, "actual": g}).dropna(); d = d[d.index >= FIRST]
+    return d[(d.index < COVID[0]) | (d.index > COVID[1])]
+
+def logit_p(past, d):
+    k = fit(np.zeros(len(past)), past["D"], past["actual"]); return float(1 / (1 + np.exp(-(k["a"] + k["b"] * d)))), k["clim"]
+
+def replay(d, h, start="1991Q1", held=False):
+    """(quarter, odds, benchmark, fell) for every scored quarter: in real time, or with each five-year block held out."""
+    out = []; block = lambda q: (q.year - 1985) // 5
+    for t in d.index:
+        past = d[[block(q) != block(t) for q in d.index]] if held else d[d.index <= t - AGE[h]]
+        if (not held and t < pd.Period(start, "Q")) or len(past) < MIN_FIT: continue
+        p, c = logit_p(past, d.at[t, "D"]); out.append((t, p, c, bool(d.at[t, "actual"] < FALL)))
+    return out
+
+def skill(rows):
+    p, c, f = (np.array([r[i] for r in rows], dtype=float) for i in (1, 2, 3)); b = float(np.mean((c - f) ** 2))
+    return {"brier_skill": 1 - float(np.mean((p - f) ** 2)) / b if b else None, "auc": auc(p, f > 0)}
+
+def rounded(p): return int(min(95, max(STEP, STEP * round(p * 100 / STEP))))
+
+def record(D, g, h="now"):
+    """The track record of the odds, re-scored at every run. 'ok' is the same pass mark as in the test: if the odds stop beating the benchmark as history grows
+    or is revised, they come off the page by themselves. Index values are not included, only odds rounded to STEP points."""
+    d = joined(D, g)
+    if len(d) < 80: return {"ok": False, "reason": "too little history"}
+    a, b = replay(d, h), replay(d, h, held=True); A, B = skill(a), skill(b)
+    ok = bool(A["brier_skill"] is not None and B["brier_skill"] is not None and A["brier_skill"] > 0 and B["brier_skill"] > 0 and (B["auc"] or 0) >= 0.70)
+    bins = []
+    for lo, hi in ((0, LOW), (LOW, HIGH), (HIGH, 100)):
+        x = [r for r in a if lo <= r[1] * 100 < hi or (hi == 100 and r[1] >= 1)]; bins.append({"lo": lo, "hi": hi, "n": len(x), "falls": int(sum(r[3] for r in x))})
+    return {"ok": ok, "horizon": h, "from": str(a[0][0]), "to": str(a[-1][0]), "n": len(a), "falls": int(sum(r[3] for r in a)), "brier_skill": round(A["brier_skill"], 2), "auc": round(A["auc"], 2) if A["auc"] is not None else None,
+            "held_out": {"brier_skill": round(B["brier_skill"], 2), "auc": round(B["auc"], 2) if B["auc"] is not None else None, "n": len(b), "falls": int(sum(r[3] for r in b))},
+            "bins": bins, "rows": [[str(r[0]), rounded(r[1]), int(r[3])] for r in a], "step": STEP}
+
+def live_odds(D, g, target):
+    """Today's odds for a quarter, from the live index and its own history on the same information pattern. None when the index cannot be read."""
+    if target not in D.index or D[target] != D[target]: return None
+    d = joined(D, g); d = d[d.index < target]
+    if len(d) < 80: return None
+    p, _ = logit_p(d, float(D[target])); return {"pct": rounded(p), "usual": int(round(float((d["actual"] < FALL).mean()) * 100)), "exact": p}
+
 def main(argv=None):
     ap = argparse.ArgumentParser(); ap.add_argument("--series", required=True, help="adjust_regimes.json, start 1985Q1 (private)"); ap.add_argument("--out", required=True); a = ap.parse_args(argv)
     rows, S, J = run(json.loads(pathlib.Path(a.series).read_text())["series"])
