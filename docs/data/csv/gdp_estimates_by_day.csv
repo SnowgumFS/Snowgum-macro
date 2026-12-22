@@ -20,6 +20,7 @@ date,quarter,estimate_qoq_pct,range_low,range_high,model,inputs
 2026-12-20,2026Q4,0.22,-0.05,0.6,trend_adj,blended
 2026-12-21,2026Q4,0.22,-0.05,0.6,trend_adj,blended
 2026-12-22,2026Q4,0.22,-0.05,0.6,trend_adj,blended
+2026-12-23,2026Q4,0.22,-0.05,0.6,trend_adj,blended
 2026-12-02,2027Q1,0.41,,,ridge_cv_trend,public
 2026-12-03,2027Q1,0.36,0.08,0.7,trend_adj,blended
 2026-12-04,2027Q1,0.36,0.08,0.7,trend_adj,blended
@@ -41,3 +42,4 @@ date,quarter,estimate_qoq_pct,range_low,range_high,model,inputs
 2026-12-20,2027Q1,0.35,0.07,0.69,trend_adj,blended
 2026-12-21,2027Q1,0.35,0.07,0.68,trend_adj,blended
 2026-12-22,2027Q1,0.35,0.07,0.68,trend_adj,blended
+2026-12-23,2027Q1,0.35,0.07,0.68,trend_adj,blended
