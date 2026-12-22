@@ -41,6 +41,40 @@ def weak_surveys(r, g, panel, specs, t, back, h, blob):
         except Exception as e: print("survey weakness not assessed:", h, type(e).__name__)
     return None if D is None or D != D else bool(D <= WEAK)
 
+def index_history(panel, specs, t=None, back=0, h=None):
+    """The diffusion index by quarter: on today's ragged edge for target t, or on the fixed calendar of horizon h."""
+    from . import adjustment as AJ
+    cfg = AJ.load_cfg(); dp = {k: v for k, v in panel.items() if k in cfg["indicators"]}; sp = {k: specs[k] for k in dp}
+    X = nowcast.quarter_features(dp, sp, h) if h else nowcast.quarter_features_live(dp, sp, t, back)
+    return AJ.diffusion(X, cfg, R.COVID)[0]
+
+def fall_odds(g, panel, specs, tq):
+    """({horizon: odds}, track record). Only with the private surveys in the panel, because that is what was tested; the record is re-scored every time and
+    the odds are withheld for a horizon that no longer passes. Extras: a fault leaves them out."""
+    from . import adjustment as AJ, risk
+    ind = AJ.load_cfg()["indicators"]
+    if not any(ind[k]["group"] in SURVEY_GROUPS for k in panel if k in ind): return {}, None
+    odds, rec = {}, {}
+    for h, (t, back) in tq.items():
+        if h not in risk.LIVE: continue
+        try:
+            rec[h] = risk.record(index_history(panel, specs, h=h), g, h); x = risk.live_odds(index_history(panel, specs, t, back), g, t)
+            print(f"odds of a fall, {h} {t}: record ok {rec[h]['ok']}, skill {rec[h].get('brier_skill')}, area {rec[h].get('auc')}, held out {rec[h].get('held_out')}")
+            if x and rec[h]["ok"]: odds[h] = {**x, "since": risk.last_as_high(rec[h]["rows"], x["pct"], t) if x["pct"] >= risk.HIGH else None}
+        except Exception as e: print("::warning::odds of a fall not worked out:", h, type(e).__name__, e)
+    return odds, rec.get("now")
+
+SURVEY_SPLIT = (("labour", "housing_credit"), ("business", "pmi", "consumer"))
+def drivers(trend, a):
+    """The estimate as a sum: usual growth, what official jobs, housing and credit data add, and what surveys add. Surveys are always pooled across at least two
+    publishers, or nothing is split. The official part can be worked out from public data, so the split says no more about the surveys than the total does."""
+    if trend is None or not a or a.get("D") is None or not a.get("groups"): return None
+    G = {k: v for k, v in a["groups"].items() if v is not None}; adj = float(a.get("applied", a["adj"]))
+    if sum(k in G for k in SURVEY_SPLIT[1]) < 2 or not G: return None
+    D = sum(G.values()) / len(G); per = adj / D if abs(D) > 0.05 else (a.get("beta") or 0.0)
+    off = round(sum(G[k] for k in SURVEY_SPLIT[0] if k in G) / len(G) * per, 2); tot = round(round(trend + adj, 2) - round(trend, 2), 2)
+    return {"trend": round(trend, 2), "official": off + 0.0, "surveys": round(tot - off, 2) + 0.0}
+
 def xq(p): return p.year + (p.quarter - 1) / 4
 
 def headline(blob, h, candidates=CANDIDATES, min_n=40):
@@ -50,6 +84,18 @@ def headline(blob, h, candidates=CANDIDATES, min_n=40):
         if sc and sc["n"] >= min_n and (best is None or sc["rmse"] < best[1]["rmse"]):
             best = (v, sc)
     return best
+
+CONTINUITY = False               # AWAITING THE OWNER'S DECISION, needed before 1 January 2027. True: see steady() below. False: today's behaviour
+def steady(blob, best, h):
+    """Continuity rule (built and tested on 22 December 2026, switched off). When a quarter ends, 'prev' takes over from 'now' and may use another model, so the
+    estimate can step with no news. With the rule on, the model already tracking the quarter stays unless the newcomer beats it by more than luck would give
+    (Diebold-Mariano p below 0.10 on the same quarters). best: (model, score) as headline() returns it."""
+    inc = headline(blob, "now")
+    if not CONTINUITY or h != "prev" or best is None or inc is None or inc[0] == best[0]: return best
+    sc = blob.get("scores", {}).get(inc[0], {}).get("prev"); a, b = (errors(blob, m, "prev", 10 ** 6) for m in (best[0], inc[0])); q = a.index.intersection(b.index)
+    if sc is None or len(q) < 40: return best
+    p = nowcast.dm_test(b[q].values, a[q].values, h=nowcast.DM_H["prev"])[1]; better = float((a[q] ** 2).mean()) < float((b[q] ** 2).mean())
+    return best if better and p == p and p < SIG else (inc[0], sc)
 
 def errors(blob, v, h, n=40):
     rows = [(pd.Period(q, "Q"), a - m) for q, a, m in blob["variants"].get(v, {}).get(h, [])]
@@ -132,9 +178,10 @@ def build(g, panel, specs, today, blob=None, vint=VINTAGES, targets=None, level=
     out = {"status": "ok", "as_of": str(pd.Timestamp(today).date()), "backtest_date": blob["today"], "backtest_age_days": age,
            "backtest_stale": age > MAX_BACKTEST_AGE, "rule": "Headline model per horizon = lowest out-of-sample RMSE (pandemic quarters "
            "excluded) in the latest backtest; the trend benchmark is shown alongside.", "horizons": {}, "inputs": sorted(panel)}
-    rec = {}
+    rec = {}; odds, turning = fall_odds(g, panel, specs, tq)
     for h, (t, back) in tq.items():
         hb = headline(blob, h, [c for c in CANDIDATES if targets or not R.VARIANTS[c].get("components")])
+        hb = steady(blob, hb, h)
         if hb is None: continue
         v, sc = hb
         r = run_live(g, panel, specs, today, v, h, t, back, targets, blob)
@@ -153,11 +200,22 @@ def build(g, panel, specs, today, blob=None, vint=VINTAGES, targets=None, level=
                               "component_sources": r.get("sources"), "adjustment": r.get("adjustment"), "weak_surveys": weak_surveys(r, g, panel, specs, t, back, h, blob),
                               "as_of_days": r["off"], "weights": {k: round(float(w), 3) for k, w in sorted(r["weights"].items(), key=lambda kv: -kv[1])[:8]},
                               "score": sc, "beats_trend": bool(beats)}
+        x = out["horizons"][h]
+        if h in odds: x["fall_odds"] = {k: odds[h][k] for k in ("pct", "usual", "since")}; rec[h]["fall_odds"] = round(odds[h]["exact"], 3)
+        if v == "trend_adj" and tr is not None: x["drivers"] = drivers(tr["point"], r.get("adjustment"))
+        if h == "prev":                                     # once a quarter ends a different model takes over: show what the old one says on the same data, so the step is never read as news
+            hn = headline(blob, "now", [c for c in CANDIDATES if targets or not R.VARIANTS[c].get("components")])
+            try: o = run_live(g, panel, specs, today, hn[0], h, t, back, targets, blob) if hn and hn[0] != v else None
+            except Exception as e: o = None; print("::warning::the earlier method was not run for comparison:", type(e).__name__, e)      # a comparison only: never stops the estimate
+            if o is not None: x["handover"] = {"model": hn[0], "point": round(o["point"], 2)}
     # the day's record, in the vintage-file shape, so the estimate made before each GDP release can be scored later
     out["run_at"] = now_sydney()
     out["vintage"] = {"today": out["as_of"], "run_at": out["run_at"], "live": {}}
     for h, x in rec.items():
         out["vintage"]["live"].setdefault(x["model"], {})[h] = {"target": x["target"], "point": x["point"]}
+    for h, x in rec.items():
+        if "fall_odds" in x: out["vintage"].setdefault("fall_odds", {})[h] = {"target": x["target"], "p": x["fall_odds"]}
+    if turning and turning.get("ok"): out["turning"] = turning
     L = {h: {"target": x["target"], "point": x["point"]} for h, x in out["horizons"].items()}
     R.add_yoy(g, L, level)
     for h, x in L.items():
@@ -192,8 +250,8 @@ BLENDED_BASIS = ("Public ABS and RBA data blended with private survey indicators
                  "Survey values are held privately; only the blended estimates are published here.")
 
 # Allow-list for what may leave the private repository: blended estimates and model metadata only, never an input value.
-SAFE_TOP = {"status", "as_of", "run_at", "backtest_date", "backtest_age_days", "backtest_stale", "rule", "horizons", "last_print", "component_view", "backtest"}
-SAFE_H = {"target", "model", "point", "lo", "hi", "range", "sd", "trend", "as_of_days", "score", "beats_trend", "yoy", "yoy_basis", "components", "component_sources", "adjustment", "weak_surveys"}
+SAFE_TOP = {"status", "as_of", "run_at", "backtest_date", "backtest_age_days", "backtest_stale", "rule", "horizons", "last_print", "component_view", "backtest", "turning"}
+SAFE_H = {"target", "model", "point", "lo", "hi", "range", "sd", "trend", "as_of_days", "score", "beats_trend", "yoy", "yoy_basis", "components", "component_sources", "adjustment", "weak_surveys", "fall_odds", "drivers", "handover"}
 ADJ_DP = 1                   # the survey adjustment is published to this many decimals (0.1 points of quarterly growth)
 ROUND_ESTIMATE = False       # True: the blended estimate itself is built from the ROUNDED adjustment, so trend + adjustment = estimate on the page
 
@@ -252,8 +310,9 @@ def blended_main(argv=None):
     ap = argparse.ArgumentParser()
     ap.add_argument("--private-store", required=True); ap.add_argument("--blob", required=True)
     ap.add_argument("--out", required=True); ap.add_argument("--vintages", required=True)
+    ap.add_argument("--as-of", default="", help="rehearsal only: pretend today is this date (write the result somewhere private)")
     a = ap.parse_args(argv)
-    today = pd.Timestamp.today().normalize()
+    today = pd.Timestamp(a.as_of) if a.as_of else pd.Timestamp.today().normalize()
     g, _ = R.load_gdp(yaml.safe_load(open("config/series.yaml")))
     panel, specs, rows, _ = inputs.load(yaml.safe_load(open("config/nowcast_inputs.yaml")), today)
     use = {n for n, i, raw, s, sp, err in rows if not err and inputs.assess(raw, s, sp, today)[0]}

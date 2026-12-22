@@ -22,7 +22,13 @@ rstar:
 pit: {value: 2.5, source: "Midpoint of the RBA 2-3% inflation target", verified: true}
 okun:
   value: 2.0
+  low: 2.8
+  high: 3.7
   source: >-
-    Conventional Taylor-rule mapping from the unemployment gap to the output gap (Okun coefficient 2, as in Rudebusch
-    2009 and the Atlanta Fed Taylor Rule utility). No Australian primary estimate is cited yet.
+    Conventional Taylor-rule mapping from the unemployment gap to the output gap (Okun coefficient 2, as in Rudebusch 2009 and the Atlanta Fed Taylor Rule
+    utility). It is a convention, not an Australian estimate. Australian evidence, found 22 December 2026: RBA Research Discussion Paper 2015-14 (Lancaster and
+    Tulip, 'Okun's Law and Potential Output', Table 1 and text) puts the long-run effect of 1 per cent more output on unemployment at -0.27 points with constant
+    coefficients and about -0.35 to -0.36 at the end of its sample. Turned over, that is 2.8 to 3.7 points of output for each point of unemployment, given here
+    as low and high. The page shows what that range would do to the answer. Turning a regression over overstates the link, so it is an upper guide.
+    https://www.rba.gov.au/publications/rdp/2015/2015-14/estimation.html
   verified: false

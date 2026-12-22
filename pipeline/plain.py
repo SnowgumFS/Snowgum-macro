@@ -74,7 +74,7 @@ def fetch_business_move():
     except Exception as e:
         print("business conditions for the plain wording not available:", e); return None
 
-def rba_decision(cash, today, cal, statements):
+def rba_decision(cash, today, cal, statements, link=None):
     """The latest decision, read from the cash rate series itself: what it did on the last scheduled date, or the date of the last change if
     that is later. The statement is attached only if it belongs to that same meeting, so it cannot outlive it."""
     cash = cash.dropna().sort_index(); cash.index = pd.DatetimeIndex(cash.index)
@@ -89,6 +89,7 @@ def rba_decision(cash, today, cal, statements):
             out.update(date=str(d.date()), action="held" if step == 0 else "raised" if step > 0 else "cut")
             st = statements.get(str(d.date()))
             if st: out.update(says=st["says"], source=st["source"])
+            elif link: out["source"] = link(str(d.date()))
     if len(chg) and (not past or chg.index[-1] > past[-1] + pd.Timedelta(days=4)):        # a change outside the published schedule
         out.update(date=str((chg.index[-1] - pd.Timedelta(days=1)).date()), says=None, source=None,
                    action="raised" if float(cash.diff().loc[chg.index[-1]]) > 0 else "cut")
@@ -110,8 +111,16 @@ def weak_record(path=None):
     try: r = yaml.safe_load(open(path or WEAK_RECORD)); return r if all(isinstance(r[k], int) for k in ("weak_falls", "weak_quarters", "other_falls", "other_quarters", "weak_range_held")) else None
     except (OSError, KeyError, TypeError): return None
 
+def odds_phrase(x):
+    """The odds of a fall, as printed. Odds at the ends of the scale are given as limits, because they are rounded to 5 points."""
+    o = x.get("fall_odds")
+    return None if not o else "5% or less" if o["pct"] <= 5 else "95% or more" if o["pct"] >= 95 else f"about {o['pct']}%"
+
 def risk(x, rec):
-    """The warning for a quarter with unusually weak surveys. It states what happened before; it is not a forecast."""
+    """The warning for a quarter with unusually weak surveys. With tested odds (pipeline/risk.py) it gives them; without, it states what happened before."""
+    o = x.get("fall_odds")
+    if o and (x.get("weak_surveys") or o["pct"] >= 10):
+        return f"We put the chance of a fall in GDP at {odds_phrase(x)}, against about {o['usual']}% in a typical quarter" + (", because surveys and other early data are unusually weak." if x.get("weak_surveys") else ".")
     if not x.get("weak_surveys"): return None
     s = "Surveys and other early data are unusually weak, so the risk of a fall is higher than normal."
     if rec: s += f" Growth fell in {rec['weak_falls']} of the {rec['weak_quarters']} past quarters when they were this weak, and in {rec['other_falls']} of the other {rec['other_quarters']}."
@@ -137,6 +146,21 @@ def gdp_lead(x, word="range"):
     gap = rnd(rnd(p, 2) - rnd(x["trend"], 2), 2)
     how = "weaker than" if gap <= -GAP else "stronger than" if gap >= GAP else "about as"
     return f"Growth looks {how} usual this quarter.", f"growth looks {how} usual this quarter"
+
+def handover(G):
+    """Said while a quarter that has ended is estimated by a different model from the one that tracked it: how much of the step is the change of method."""
+    x = ((G or {}).get("horizons") or {}).get("prev") or {}; o = x.get("handover")
+    if not o or abs(rnd(rnd(x["point"], 2) - rnd(o["point"], 2), 2)) < MOVE: return None
+    return (f"The {qname(x['target'])} has ended, so a different method now estimates it: {pct(x['point'], 2)}. On the same data, the method used during the quarter "
+            f"gives {pct(o['point'], 2)}. That gap is the change of method, not news about the economy.")
+
+def gdp_card(G, cal, today):
+    """The card's text where the page also draws the odds: the same words without repeating the figures beside them."""
+    x = G["horizons"]["now"]; s = [gdp_lead(x, "range")[0]]
+    if x.get("weak_surveys"): s.append("Surveys and other early data are unusually weak, which raises the chance of a fall.")
+    _, d = next_release(cal, "gdp", pd.Period(x["target"], "Q") - 1, today, "Q")
+    s.append(f"The official {qname(x['target'])} figure is{due(d, today)}." if d is not None else f"The ABS has not yet published the {qname(x['target'])} figure.")
+    return " ".join(s)
 
 def gdp(G, move, cal, today):
     if not G or G.get("status") != "ok" or "now" not in (G.get("horizons") or {}): return None
@@ -278,6 +302,41 @@ def looking_back(out, base, today):
     ev = base["events"]; ch = changes(headlines(out), base["values"], [e["kind"] for e in ev])
     return f"Compared with just before {join([event_name(e) for e in ev])} on {day(ev[0]['date'], today)}, " + (join(ch[:3]) if ch else "none of the main readings has changed materially") + "."
 
+# ---------- the verdict: four one-word readings and one headline ----------
+# Every word is chosen by a fixed line on a figure the page prints. tone: bad (needs attention), watch, good; it only picks a colour and never stands alone.
+AT_RISK = 20                 # odds of a fall, in %, from which growth is called at risk: the top group in the track record (pipeline/risk.py)
+SAY = {("weak", "above"): ("Growth looks weak while inflation is too high.", "That is a hard mix for the Reserve Bank: lower rates would support growth but could keep inflation up."),
+       ("weak", "inside"): ("Growth looks weak and inflation is inside the target band.", "With inflation in its band, the Reserve Bank has more room to respond to weak growth."),
+       ("weak", "below"): ("Growth looks weak and inflation is below target.", "Both point the same way: towards lower interest rates."),
+       ("steady", "above"): ("Growth looks about normal, but inflation is too high.", "Inflation is the larger problem of the two for the Reserve Bank."),
+       ("steady", "inside"): ("Growth looks about normal and inflation is inside the target band.", "Neither gives the Reserve Bank a strong reason to move."),
+       ("steady", "below"): ("Growth looks about normal and inflation is below target.", "Low inflation leaves the Reserve Bank room to lower rates."),
+       ("strong", "above"): ("Growth looks strong and inflation is too high.", "Both point the same way: towards higher interest rates."),
+       ("strong", "inside"): ("Growth looks strong and inflation is inside the target band.", "The question is whether strong growth pushes inflation up from here."),
+       ("strong", "below"): ("Growth looks strong and inflation is below target.", "That is a comfortable mix for the Reserve Bank.")}
+
+def verdict(out):
+    """{headline, why, tiles}. Each tile: the reading in a word or two, which way it is moving, and its tone. A missing input leaves its tile without a word."""
+    T, G, M, H, r = {}, out.get("gdp") or {}, out.get("inflation_trend") or {}, out["sahm"], out["taylor"]["range"]; g = i = None
+    x = (G.get("horizons") or {}).get("now") if G.get("status") == "ok" else None
+    if x and x.get("trend") is not None:
+        gap = rnd(rnd(x["point"], 2) - rnd(x["trend"], 2), 2); g = "weak" if gap <= -GAP or rnd(x["point"], 1) <= 0 else "strong" if gap >= GAP else "steady"
+        o = (x.get("fall_odds") or {}).get("pct")
+        shaky = g != "weak" and (o or 0) >= AT_RISK          # growth near normal, but a fall is well above its usual odds: never call that simply normal
+        T["growth"] = {"word": "Weak" if g == "weak" else "At risk" if shaky else "Strong" if g == "strong" else "Normal", "tone": "bad" if g == "weak" else "watch" if shaky else "good", "note": f"{qname(x['target'])} estimate {pct(x['point'], 2)}" + (f"; {odds_phrase(x)} chance of a fall" if o else "")}
+    if M.get("status") == "ok":
+        t = rnd(M["trend"], 1); i = "above" if t > BAND[1] else "below" if t < BAND[0] else "inside"; m3 = (M.get("momentum") or {}).get("m3")
+        d = 0 if m3 is None else rnd(rnd(m3, 1) - t, 1)
+        T["inflation"] = {"word": {"above": "Too high", "inside": "In the band", "below": "Too low"}[i], "tone": "bad" if i == "above" else "watch" if i == "below" else "good",
+                          "note": f"underlying trend {pct(t)}" + ("; latest months faster" if d >= PACE else "; latest months slower" if d <= -PACE else "")}
+    w = H["watch"]; s, thr = rnd(w["av"] - w["la"], 2), rnd(H["calibrated"]["thr"], 2)
+    k = 0 if s < US else 1 if s < RBA_STAFF else 2 if s < thr else 3
+    T["jobs"] = {"word": ("Steady", "Softening", "Weakening", "Falling fast")[k], "tone": ("good", "watch", "bad", "bad")[k], "note": f"3-month average up {s:.2f} points from its low"}
+    c = rnd(out["latest"]["cash_rate_target"]["value"], 2); k = "Below the rule" if c < r["low"] else "Above the rule" if c > r["high"] else "In line"
+    T["rates"] = {"word": k, "tone": "good" if k == "In line" else "watch", "note": f"rule of thumb {pct(r['low'], 1, True)} to {pct(r['high'], 1, True)}"}
+    head, why = SAY.get((g, i), (None, None))
+    return {"headline": head, "why": why, "tiles": T}
+
 def summary(out, base, cal, today):
     L, B = out["latest"], (out.get("banner") or {}).get("gdp_annual")
     a = []
@@ -310,16 +369,20 @@ def checks(dec, cal, today):
     """Non-critical integrity checks, so the two hand-kept files cannot go stale unnoticed."""
     today = pd.Timestamp(today); sched = [pd.Timestamp(d) for d in cal["rba_decisions"]]
     ok1 = any(d > today for d in sched) and all(any(pd.Timestamp(x) >= today for x in (cal.get(k) or {}).values()) for k in ("labour_force", "cpi"))
-    ok2 = dec["says"] is not None or dec["date"] is None
+    ok2 = dec["says"] is not None or dec["source"] is not None or dec["date"] is None
     r = lambda n, ok, t: {"check": n, "ok": bool(ok), "detail": t, "critical": False}
     return [r("release calendar covers the next jobs, inflation and RBA dates", ok1, f"config/{CALENDAR.name}, checked {cal.get('checked')}"),
-            r("RBA statement matches the latest decision", ok2, f"latest decision {dec['date']} ({dec['action']}); " + ("statement on file" if dec["says"] else f"no statement on file, so none is shown: add it to config/{STATEMENTS.name}"))]
+            r("RBA statement matches the latest decision", ok2, f"latest decision {dec['date']} ({dec['action']}); " + ("statement on file" if dec["says"] else "linked to the Bank's own statement, found automatically" if dec["source"] else f"no statement on file and none found on the Bank's site: add it to config/{STATEMENTS.name}"))]
 
 def build(out, cash, rstar, today, prev_out=None, move=None, cal=None, statements=None, baselines=None):
     """Adds out['plain'], out['taylor']['range'] and the two checks. Raises nothing that should stop the numbers being published."""
     cal = cal or yaml.safe_load(open(CALENDAR)); statements = {str(k): v for k, v in (statements if statements is not None else yaml.safe_load(open(STATEMENTS)) or {}).items()}
     today = pd.Timestamp(today).normalize()
-    dec = rba_decision(cash, today, cal, statements)
+    def link(d):
+        from . import release_dates
+        try: return release_dates.rba_statement(d)
+        except Exception as e: print("the Reserve Bank's statement was not found:", type(e).__name__); return None
+    dec = rba_decision(cash, today, cal, statements, link)
     rng = taylor_range(out["taylor"]["inputs"], rstar)
     parts = {"gdp": gdp(out.get("gdp"), move, cal, today), "taylor": taylor(rng, dec, cal, today),
              "inflation": inflation(out.get("inflation_trend"), cal, today, out["latest"]["trimmed_mean_annual"]["period"]), "sahm": sahm(out["sahm"], cal, today)}
@@ -327,6 +390,6 @@ def build(out, cash, rstar, today, prev_out=None, move=None, cal=None, statement
     base = baseline(out, prev_out, cal, today, baselines)
     G = out.get("gdp") or {}; shown = {h: gdp_shown(x, (G.get("range_record") or {}).get(h)) for h, x in (G.get("horizons") or {}).items()} if G.get("status") == "ok" else {}
     s = summary({**out, "plain_parts": parts}, base, cal, today)
-    out["plain"] = {"as_of": str(today.date()), "summary": s, **parts, "gdp_shown": shown, "business_conditions": move, "baseline": base}
+    out["plain"] = {"as_of": str(today.date()), "summary": s, **parts, "gdp_card": gdp_card(G, cal, today) if parts["gdp"] and (G["horizons"]["now"].get("fall_odds")) else None, "gdp_handover": handover(G), "verdict": verdict(out), "gdp_shown": shown, "business_conditions": move, "baseline": base}
     out["checks"] += checks(dec, cal, today)
     return out

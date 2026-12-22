@@ -68,7 +68,12 @@ def test_a_published_quarter_is_never_still_shown_as_a_forecast(tmp_path, monkey
     monkeypatch.setattr(O, "DIR", tmp_path); g = pd.Series([0.3, 0.4], index=pd.period_range("2026Q3", periods=2, freq="Q")); b = {**est("2027-03-03T08:00+11:00", 0.21), "as_of": "2027-03-03"}
     assert "prev" in G.drop_published(json.loads(json.dumps(b)), g.iloc[:1])["horizons"]; x = G.drop_published(b, g); assert "prev" not in x["horizons"] and x["last_print"]["published"] == 0.4 and x["last_print"]["estimate"] == 0.21
 
-def test_the_run_time_is_the_only_new_published_field(): assert "run_at" in G.SAFE_TOP and len(G.SAFE_TOP) == 11
+def test_the_published_fields_are_exactly_these():
+    """The allow-list, written out in full: adding a field is a decision made here, never a side effect. 'turning' (22 December 2026) holds odds rounded to 5 points and
+    test scores; 'drivers' pools at least two survey publishers; neither holds the index, a weight or a survey value (tests/test_risk.py)."""
+    assert G.SAFE_TOP == {"status", "as_of", "run_at", "backtest_date", "backtest_age_days", "backtest_stale", "rule", "horizons", "last_print", "component_view", "backtest", "turning"}
+    assert G.SAFE_H == {"target", "model", "point", "lo", "hi", "range", "sd", "trend", "as_of_days", "score", "beats_trend", "yoy", "yoy_basis", "components", "component_sources", "adjustment", "weak_surveys",
+                        "fall_odds", "drivers", "handover"}
 
 # ---------- D3: the watchdog ----------
 NOW = utc("2026-12-17 06:30")                                   # 5:30 pm in Sydney

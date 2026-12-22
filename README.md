@@ -10,6 +10,7 @@ shows the approved version named in `web/embed.js` (see `docs/INSTALL_SQUARESPAC
 | Card | Model | Code |
 |---|---|---|
 | GDP nowcast | Previous (until the ABS publishes it), current and next quarter. The model for each is the one with the lowest past error, shown beside a simple trend | `gdp_live.py`, `nowcast.py`, `nowcast_run.py`, `adjustment.py` |
+| Chance of a fall in GDP | Logistic odds from the survey index, re-scored at every run and withdrawn if they stop beating the long-run average | `risk.py` |
 | GDP by part of spending | A bridge for each part of spending, inside the GDP technical notes | `component_model.py`, `components.py` |
 | Taylor Rule rate | Rule of thumb over the RBA's range for the neutral rate, with a full grid of assumptions | `models.py`, `plain.py` |
 | Core inflation trend | Trend in the quarterly trimmed mean, with 3- and 6-month momentum | `inflation_trend.py` |
@@ -39,7 +40,9 @@ The plain-English sentences are written by rule from the same numbers (`plain.py
    same code, otherwise the full suite. Library versions are fixed in `constraints.txt`.
 3. A dated copy of each raw file is kept whenever it changes (`archive/`).
 4. `watchdog.py` raises an alert for failed or missing runs, stale data, a release we missed, wrong calendar dates and an expiring token.
-5. Survey values stay in the private repository. Only an allow-list of results can be published (`gdp_live.sanitize`). Never put a survey
+5. The odds of a fall must keep passing their own test (Brier score better than the benchmark in real time and with five-year blocks held out, area under the curve
+   of at least 0.70 held out). If they fail, the page drops them by itself.
+6. Survey values stay in the private repository. Only an allow-list of results can be published (`gdp_live.sanitize`). Never put a survey
    value, or anything it could be worked out from, in this repository, including tests, commit messages and logs.
 
 ## Track record
@@ -54,11 +57,18 @@ The plain-English sentences are written by rule from the same numbers (`plain.py
 `gdp_method2.py`, `gdp_trial.py`, `gdp_realtime.py` and `official_contrib.py` test a larger survey weight and building GDP from its parts. The trial
 runs each day and records privately. It will be judged at the GDP release of 3 March 2027 and does not replace the headline without approval.
 
+## Methods page and downloads
+`docs/METHODS.md` and `docs/data/csv/` are rewritten at every refresh from the published file (`downloads.py`). Do not edit them.
+
+## A decision waiting for the owner
+`CONTINUITY` in `gdp_live.py` is off. When a quarter ends, a different model takes over its estimate, which can move the figure with no news (0.22% to 0.39% in the rehearsal
+for 1 January 2027). With the switch on, the model already tracking the quarter stays unless the newcomer is better by more than luck. Until then the page states the gap.
+
 ## Files kept by hand
 | File | When to update |
 |---|---|
-| `config/rba_statements.yaml` | After each RBA decision (next: 9 February 2027) |
-| `config/release_calendar.yaml` | When the watchdog says the ABS has listed a new date or moved one |
+| `config/rba_statements.yaml` | Optional. Without an entry the card links to the Bank's own statement, found automatically; an entry adds a few of our words |
+| `config/release_calendar.yaml` | ABS dates update themselves at each refresh (`release_dates.update`). By hand only: Reserve Bank dates for 2028 |
 | `config/comparisons.yaml` | When another forecaster publishes; expired entries disappear by themselves (RBA: 9 February 2027) |
 | `config/assumptions.yaml` | When a better source is found. Each entry has a source and a verified flag; the Okun coefficient is not yet verified for Australia |
 | Flash PMI row in the private `inbox/` | Monthly |

@@ -5,7 +5,7 @@ has already passed the FULL suite in the `tests` workflow. Otherwise, or if that
 import json, os, subprocess, sys, urllib.request
 
 REPO = "SnowgumFS/Snowgum-macro"
-CODE = ["pipeline", "tests", "config", "web", "pytest.ini", "requirements.txt", "constraints.txt", ":(exclude)config/pinned.json"]      # the bot itself updates pinned.json
+CODE = ["pipeline", "tests", "config", "web", "pytest.ini", "requirements.txt", "constraints.txt", ":(exclude)config/pinned.json", ":(exclude)config/release_calendar.yaml"]      # the bot itself updates these two
 
 def passed(token):
     """Commits on which the full suite passed, newest first."""
