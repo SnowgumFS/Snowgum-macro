@@ -1,6 +1,6 @@
 # Snowgum macro dashboard: methods and current test results
 
-Rewritten by the pipeline at every refresh. This copy: 2026-12-22 03:48 UTC. 23 of 23 data checks passed.
+Rewritten by the pipeline at every refresh. This copy: 2026-12-22 03:49 UTC. 23 of 23 data checks passed.
 
 Written for an economist who wants to check the work. The code is in this repository; every rule named here can be read there.
 
@@ -18,6 +18,23 @@ Written for an economist who wants to check the work. The code is in this reposi
 **Read this as it is:** a ratio near 1 means the point estimate is about as accurate as a simple trend. No model has yet beaten trend by a margin that could not be luck.
 
 **Range.** The middle 68% of the model's own latest 40 out-of-sample errors, scaled for the point in the quarter. A wider range for weak quarters was tested on 22 December 2026 with rules fixed in advance. It did not improve accuracy, so it was not adopted (`pipeline/risk.py`).
+
+## 2. Odds of a fall in GDP
+
+A logistic curve in one index of surveys, jobs, housing and credit data, refitted at every run on published quarters since 1985, pandemic left out. A fall is growth the ABS prints as below zero. The rules and pass marks were committed before the first run; the designer had already seen which past quarters had falls, which is why each rule also had to pass with whole five-year blocks held out.
+
+| Test | Quarters | Falls | Brier score against the benchmark | Area under the ROC curve |
+|---|---|---|---|---|
+| Real time, 1991Q1 to 2026Q3 | 135 | 6 | 15% better | 0.89 |
+| Five-year blocks held out | 159 | 10 | 9% better | 0.72 |
+
+| Odds given at the time | Quarters | GDP fell in |
+|---|---|---|
+| 0% to 10% | 78 | 0 |
+| 10% to 20% | 43 | 2 |
+| 20% to 100% | 14 | 4 |
+
+**Limits.** There are only 6 falls in the real-time test, so the odds are uncertain and are rounded to 5 points. The past figures use today's version of GDP and of the surveys the RBA republishes, not the first prints. The test is re-scored at every run. If the odds stop beating the benchmark, or the held-out area drops below 0.70, they come off the page by themselves.
 
 ## 3. Taylor Rule
 
@@ -46,6 +63,7 @@ Official series come from the ABS Data API and the RBA statistical tables. Priva
 |---|---|
 | [gdp_estimates_by_day.csv](https://raw.githubusercontent.com/SnowgumFS/Snowgum-macro/main/docs/data/csv/gdp_estimates_by_day.csv) | Every daily GDP estimate the page has shown |
 | [gdp_backtest.csv](https://raw.githubusercontent.com/SnowgumFS/Snowgum-macro/main/docs/data/csv/gdp_backtest.csv) | Out-of-sample estimates beside published GDP |
+| [gdp_fall_odds.csv](https://raw.githubusercontent.com/SnowgumFS/Snowgum-macro/main/docs/data/csv/gdp_fall_odds.csv) | Odds of a fall in GDP as they would have been given at the time |
 | [core_inflation_trend.csv](https://raw.githubusercontent.com/SnowgumFS/Snowgum-macro/main/docs/data/csv/core_inflation_trend.csv) | Core inflation trend, real time |
 | [sahm_rule.csv](https://raw.githubusercontent.com/SnowgumFS/Snowgum-macro/main/docs/data/csv/sahm_rule.csv) | Sahm rule reading for Australia |
 | [taylor_rule_inputs.csv](https://raw.githubusercontent.com/SnowgumFS/Snowgum-macro/main/docs/data/csv/taylor_rule_inputs.csv) | Taylor Rule inputs in use |
