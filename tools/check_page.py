@@ -39,7 +39,7 @@ def main():
     with sync_playwright() as p:
         b = p.chromium.launch()
         for name, data in C.items():
-            for w, h in ((1200, 900), (375, 812)):
+            for w, h in ((1200, 900), (942, 900), (375, 812)):      # 942 is the width the website gives the page on a laptop
                 pg = b.new_page(viewport={"width": w, "height": h}); err = []; pg.on("pageerror", lambda e: err.append(str(e)))
                 def route(r):
                     if r.request.url.startswith(URL): return r.fulfill(body=json.dumps(data), content_type="application/json", headers={"access-control-allow-origin": "*"}) if data else r.fulfill(status=404)
