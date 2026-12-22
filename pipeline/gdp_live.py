@@ -204,10 +204,10 @@ def build(g, panel, specs, today, blob=None, vint=VINTAGES, targets=None, level=
         if h in odds: x["fall_odds"] = {k: odds[h][k] for k in ("pct", "usual", "since")}; rec[h]["fall_odds"] = round(odds[h]["exact"], 3)
         if v == "trend_adj" and tr is not None: x["drivers"] = drivers(tr["point"], r.get("adjustment"))
         if h == "prev":                                     # once a quarter ends a different model takes over: show what the old one says on the same data, so the step is never read as news
-            hn = headline(blob, "now")
-            if hn and hn[0] != v:
-                o = run_live(g, panel, specs, today, hn[0], h, t, back, targets, blob)
-                if o is not None: x["handover"] = {"model": hn[0], "point": round(o["point"], 2)}
+            hn = headline(blob, "now", [c for c in CANDIDATES if targets or not R.VARIANTS[c].get("components")])
+            try: o = run_live(g, panel, specs, today, hn[0], h, t, back, targets, blob) if hn and hn[0] != v else None
+            except Exception as e: o = None; print("::warning::the earlier method was not run for comparison:", type(e).__name__, e)      # a comparison only: never stops the estimate
+            if o is not None: x["handover"] = {"model": hn[0], "point": round(o["point"], 2)}
     # the day's record, in the vintage-file shape, so the estimate made before each GDP release can be scored later
     out["run_at"] = now_sydney()
     out["vintage"] = {"today": out["as_of"], "run_at": out["run_at"], "live": {}}
