@@ -9,7 +9,7 @@ shows the approved version named in `web/embed.js` (see `docs/INSTALL_SQUARESPAC
 ## What the page shows
 | Card | Model | Code |
 |---|---|---|
-| GDP nowcast | Previous (until the ABS publishes it), current and next quarter. The model for each is the one with the lowest past error, shown beside a simple trend | `gdp_live.py`, `nowcast.py`, `nowcast_run.py`, `adjustment.py` |
+| GDP nowcast | Previous (until the ABS publishes it), current and next quarter. The model for each is the one with the lowest past error (a quarter that has ended keeps its model unless another is clearly better), shown beside a simple trend | `gdp_live.py`, `nowcast.py`, `nowcast_run.py`, `adjustment.py` |
 | Chance of a fall in GDP | Logistic odds from the survey index, re-scored at every run and withdrawn if they stop beating the long-run average | `risk.py` |
 | GDP by part of spending | A bridge for each part of spending, inside the GDP technical notes | `component_model.py`, `components.py` |
 | Taylor Rule rate | Rule of thumb over the RBA's range for the neutral rate, with a full grid of assumptions | `models.py`, `plain.py` |
@@ -60,9 +60,10 @@ runs each day and records privately. It will be judged at the GDP release of 3 M
 ## Methods page and downloads
 `docs/METHODS.md` and `docs/data/csv/` are rewritten at every refresh from the published file (`downloads.py`). Do not edit them.
 
-## A decision waiting for the owner
-`CONTINUITY` in `gdp_live.py` is off. When a quarter ends, a different model takes over its estimate, which can move the figure with no news (0.22% to 0.39% in the rehearsal
-for 1 January 2027). With the switch on, the model already tracking the quarter stays unless the newcomer is better by more than luck. Until then the page states the gap.
+## Which model estimates a quarter that has ended
+`CONTINUITY` in `gdp_live.py` is on (owner's decision, 27 December 2026). The model that tracked a quarter stays until the ABS publishes it, unless another
+is better by more than luck (Diebold-Mariano p below 0.10, re-tested at every run). Without it the December 2026 quarter would have moved from 0.22% to 0.39% on
+1 January 2027 with no news (rehearsal of 22 December). To go back, set it to `False`.
 
 ## Files kept by hand
 | File | When to update |
