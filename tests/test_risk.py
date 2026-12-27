@@ -54,10 +54,12 @@ def blob():
     v = {"trend_adj": {"prev": row(1, 0), "now": row(1, 0)}, "combo_anchored_ex": {"prev": row(0.98, 0.1), "now": row(1.1, 0)}}
     return {"variants": v, "scores": {m: {h: {"n": 80, "rmse": 0.4 if m == "trend_adj" else (0.39 if h == "prev" else 0.45)} for h in ("prev", "now")} for m in v}}
 
-def test_the_continuity_rule_is_off_until_the_owner_decides(monkeypatch):
+def test_a_quarter_that_has_ended_keeps_its_model_unless_another_is_clearly_better(monkeypatch):
     b = blob(); best = L.headline(b, "prev", list(b["scores"])); assert best[0] == "combo_anchored_ex"
-    assert L.CONTINUITY is False and L.steady(b, best, "prev") == best
-    monkeypatch.setattr(L, "CONTINUITY", True); assert L.steady(b, best, "prev")[0] == "trend_adj" and L.steady(b, best, "now") == best
+    assert L.CONTINUITY is True                                             # owner's decision, 27 December 2026
+    assert L.steady(b, best, "prev") == ("trend_adj", b["scores"]["trend_adj"]["prev"]) and L.steady(b, best, "now") == best
+    assert L.steady(b, best, "prev", ["combo_anchored_ex"]) == best         # a model that cannot run today is never kept
+    monkeypatch.setattr(L, "CONTINUITY", False); assert L.steady(b, best, "prev") == best; monkeypatch.setattr(L, "CONTINUITY", True)
     b["variants"]["combo_anchored_ex"]["prev"] = [[q, a, a - 0.1 * (a - m)] for q, a, m in b["variants"]["trend_adj"]["prev"]]
     assert L.steady(b, best, "prev")[0] == "combo_anchored_ex"             # a newcomer that is clearly better still takes over
 

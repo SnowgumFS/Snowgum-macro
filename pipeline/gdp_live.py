@@ -4,7 +4,8 @@ The weekly `nowcast-backtest` workflow writes docs/data/nowcast_backtest.json (p
 Each day this module:
   1. picks the HEADLINE model per horizon by a fixed rule: the lowest out-of-sample RMSE, pandemic quarters excluded, among the
      candidate models (benchmarks excluded) in the latest backtest. The choice and its score against the trend benchmark are published,
-     including whether the difference is statistically meaningful (Diebold-Mariano p < 0.10);
+     including whether the difference is statistically meaningful (Diebold-Mariano p < 0.10). One exception, for a quarter that has
+     ended: the model that tracked it stays unless the newcomer beats it by more than luck would give (steady() below);
   2. runs that model live for the calendar's previous (if unpublished), current and next quarters, on the data's actual ragged edge:
      every release published by today is used the day it lands, with no release-date assumption (nowcast.quarter_features_live);
   3. runs the trend benchmark alongside, so the reader can always see how far the model leans away from trend;
@@ -85,12 +86,13 @@ def headline(blob, h, candidates=CANDIDATES, min_n=40):
             best = (v, sc)
     return best
 
-CONTINUITY = False               # AWAITING THE OWNER'S DECISION, needed before 1 January 2027. True: see steady() below. False: today's behaviour
-def steady(blob, best, h):
-    """Continuity rule (built and tested on 22 December 2026, switched off). When a quarter ends, 'prev' takes over from 'now' and may use another model, so the
+CONTINUITY = True                # owner's decision, 27 December 2026 (replaces keeping the blend, 16 December). False: lowest past error only, as before
+def steady(blob, best, h, candidates=CANDIDATES):
+    """Continuity rule (built and tested on 22 December 2026, switched on 27 December 2026). When a quarter ends, 'prev' takes over from 'now' and may use another model, so the
     estimate can step with no news. With the rule on, the model already tracking the quarter stays unless the newcomer beats it by more than luck would give
-    (Diebold-Mariano p below 0.10 on the same quarters). best: (model, score) as headline() returns it."""
-    inc = headline(blob, "now")
+    (Diebold-Mariano p below 0.10 on the same quarters). best: (model, score) as headline() returns it; candidates: the models that
+    can run on today's data."""
+    inc = headline(blob, "now", candidates)
     if not CONTINUITY or h != "prev" or best is None or inc is None or inc[0] == best[0]: return best
     sc = blob.get("scores", {}).get(inc[0], {}).get("prev"); a, b = (errors(blob, m, "prev", 10 ** 6) for m in (best[0], inc[0])); q = a.index.intersection(b.index)
     if sc is None or len(q) < 40: return best
@@ -177,11 +179,12 @@ def build(g, panel, specs, today, blob=None, vint=VINTAGES, targets=None, level=
     age = (pd.Timestamp(today) - pd.Timestamp(blob["today"])).days
     out = {"status": "ok", "as_of": str(pd.Timestamp(today).date()), "backtest_date": blob["today"], "backtest_age_days": age,
            "backtest_stale": age > MAX_BACKTEST_AGE, "rule": "Headline model per horizon = lowest out-of-sample RMSE (pandemic quarters "
-           "excluded) in the latest backtest; the trend benchmark is shown alongside.", "horizons": {}, "inputs": sorted(panel)}
+           "excluded) in the latest backtest" + ("; for a quarter that has ended, the model that tracked it stays unless another is better by more than luck "
+           "(Diebold-Mariano p below 0.10)" if CONTINUITY else "") + "; the trend benchmark is shown alongside.", "horizons": {}, "inputs": sorted(panel)}
     rec = {}; odds, turning = fall_odds(g, panel, specs, tq)
     for h, (t, back) in tq.items():
-        hb = headline(blob, h, [c for c in CANDIDATES if targets or not R.VARIANTS[c].get("components")])
-        hb = steady(blob, hb, h)
+        can = [c for c in CANDIDATES if targets or not R.VARIANTS[c].get("components")]
+        hb = steady(blob, headline(blob, h, can), h, can)
         if hb is None: continue
         v, sc = hb
         r = run_live(g, panel, specs, today, v, h, t, back, targets, blob)
@@ -203,7 +206,7 @@ def build(g, panel, specs, today, blob=None, vint=VINTAGES, targets=None, level=
         x = out["horizons"][h]
         if h in odds: x["fall_odds"] = {k: odds[h][k] for k in ("pct", "usual", "since")}; rec[h]["fall_odds"] = round(odds[h]["exact"], 3)
         if v == "trend_adj" and tr is not None: x["drivers"] = drivers(tr["point"], r.get("adjustment"))
-        if h == "prev":                                     # once a quarter ends a different model takes over: show what the old one says on the same data, so the step is never read as news
+        if h == "prev":                                     # if a different model takes over once a quarter ends: show what the old one says on the same data, so the step is never read as news
             hn = headline(blob, "now", [c for c in CANDIDATES if targets or not R.VARIANTS[c].get("components")])
             try: o = run_live(g, panel, specs, today, hn[0], h, t, back, targets, blob) if hn and hn[0] != v else None
             except Exception as e: o = None; print("::warning::the earlier method was not run for comparison:", type(e).__name__, e)      # a comparison only: never stops the estimate
@@ -222,7 +225,7 @@ def build(g, panel, specs, today, blob=None, vint=VINTAGES, targets=None, level=
         out["horizons"][h]["yoy"] = x["yoy"]
         if x.get("yoy_basis"): out["horizons"][h]["yoy_basis"] = x["yoy_basis"]
     if "prev" not in tq:
-        hp = headline(blob, "prev")
+        hp = steady(blob, headline(blob, "prev"), "prev")
         out["last_print"] = official_print(g) or (last_preprint(g, hp[0], vint) if hp else None)
         if out["last_print"] and level is not None:
             q = pd.Period(out["last_print"]["quarter"], "Q")
@@ -233,7 +236,7 @@ def build(g, panel, specs, today, blob=None, vint=VINTAGES, targets=None, level=
     act = [[round(xq(q), 4), round(float(v), 2)] for q, v in g.items() if q >= pd.Period("1995Q1", "Q")]
     models, proj = {}, {}
     for h in R.HORIZONS:
-        mv = out["horizons"][h]["model"] if h in out["horizons"] else (headline(blob, h) or [None])[0]
+        mv = out["horizons"][h]["model"] if h in out["horizons"] else (steady(blob, headline(blob, h), h) or [None])[0]
         if mv: models[h] = [[round(xq(pd.Period(q, "Q")), 4), round(m, 2)] for q, a, m in blob["variants"][mv][h]]
         if h in out["horizons"]:
             x = out["horizons"][h]

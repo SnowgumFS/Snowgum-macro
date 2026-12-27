@@ -27,7 +27,8 @@ def methods(out, T):
     L = ["# Snowgum macro dashboard: methods and current test results", "", f"Rewritten by the pipeline at every refresh. This copy: {out['generated_at'][:16].replace('T', ' ')} UTC. "
          f"{sum(c['ok'] for c in out['checks'])} of {len(out['checks'])} data checks passed.", "", "Written for an economist who wants to check the work. The code is in this repository; every rule named here can be read there.", ""]
     L += ["## 1. GDP estimate", "", "**Target.** Quarterly growth in ABS chain-volume GDP, seasonally adjusted.", "", "**Models.** Several are run each week, out of sample and with only data published at each date. For each quarter the page uses the one with the smallest past error, "
-          "pandemic quarters left out, and always shows a simple trend beside it.", "", "| Quarter | Target | Model | Quarters tested | Error (RMSE) | Trend's error | Ratio | p (Diebold-Mariano) |", "|---|---|---|---|---|---|---|---|"]
+          "pandemic quarters left out, and always shows a simple trend beside it. One exception: once a quarter has ended, the model that tracked it stays until the ABS publishes, unless "
+          "another model has been better by more than luck would give (Diebold-Mariano p below 0.10). Without this the estimate could jump on the first day of a new quarter with no news. Added 27 December 2026.", "", "| Quarter | Target | Model | Quarters tested | Error (RMSE) | Trend's error | Ratio | p (Diebold-Mariano) |", "|---|---|---|---|---|---|---|---|"]
     for h, x in (G.get("horizons") or {}).items():
         s = x.get("score") or {}; L.append(f"| {h} | {x['target']} | `{x['model']}` | {s.get('n')} | {n(s.get('rmse'), 3)} | {n(s.get('rmse_trend'), 3)} | {n(s.get('ratio'))} | {n(s.get('dm_p'))} |")
     L += ["", "**Read this as it is:** a ratio near 1 means the point estimate is about as accurate as a simple trend. No model has yet beaten trend by a margin that could not be luck."
